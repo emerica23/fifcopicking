@@ -1,118 +1,96 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+// import 'react-native-gesture-handler';
+import React, { useEffect } from 'react';
+import {StyleSheet, Text, SafeAreaView, ImageBackground, KeyboardAvoidingView} from 'react-native';
+import {NavigationContainer} from '@react-navigation/native';
+import {AuthProvider} from './src/context/AuthContext';
+import {Navigator} from './src/navigator/Navigator';
+import { StackNavigator } from './src/navigator/StackNavigator';
+import { HellowWorldScreen } from './src/presentation/screens/HelloWorldScren';
+import { CounterScreen } from './src/presentation/screens/CounterScreen';
+import { CounterM3Screen } from './src/presentation/screens/CounterM3Screen';
+import { PaperProvider } from 'react-native-paper';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import IonIcon from 'react-native-vector-icons/Ionicons';
 
-import React from 'react';
-import type {PropsWithChildren} from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+const AppState = ({children}: any) => {
 
-import {
-  Colors,
-  DebugInstructions,
-  Header,
-  LearnMoreLinks,
-  ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
+  try {
+    return (
+      <AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
+      </AuthProvider>
+    );
+  } catch (err) {
+    console.error(err);
+  }
+};
 
-type SectionProps = PropsWithChildren<{
-  title: string;
-}>;
+const App = () => {
+  useEffect(() => {
+    const rutas = [
+      {
+        id: 1,
+        title: 'ZWM_SOLICITA_GUIA_V2',
+        url: 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_SOLICITA_GUIA_V2',
 
-function Section({children, title}: SectionProps): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-  return (
-    <View style={styles.sectionContainer}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          {
-            color: isDarkMode ? Colors.white : Colors.black,
-          },
-        ]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.sectionDescription,
-          {
-            color: isDarkMode ? Colors.light : Colors.dark,
-          },
-        ]}>
-        {children}
-      </Text>
-    </View>
-  );
-}
+      },
+      {
+        id: 2,
+        title: 'ZWM_CAUSAS_RECHAZO_V2',
+        url: 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CAUSAS_RECHAZO_V2',
 
-function App(): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
+      },
+      
+    ];    
+    AsyncStorage.setItem('rutas', JSON.stringify(rutas));  
+  }, []);
+    
+  try {
+    return (
+      <PaperProvider
+        settings={{
+          icon: (props) => <IonIcon {...props }/>
+        }}
+      >
+      <KeyboardAvoidingView style={{flex:1}} enabled={true} behavior={'padding'} >
+      <SafeAreaView style={styles.container}>
+        <NavigationContainer>
+          {/* <ImageBackground source={require('./src/assets/FifcoBackground2.png')} style={styles.backgroundImage}>           */}
+          <AppState>
+            <Navigator/>
+            {/* <StackNavigator/> */}
+          </AppState>
+          {/* </ImageBackground> */}
+        </NavigationContainer>        
+      </SafeAreaView>
+      </KeyboardAvoidingView>
+      </PaperProvider>      
+    );
+  } catch (err) {
+    console.log(err.message);
+  }
+};
 
-  const backgroundStyle = {
-    backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
-  };
-
-  return (
-    <SafeAreaView style={backgroundStyle}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
-      />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        style={backgroundStyle}>
-        <Header />
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-          }}>
-          <Section title="Paso uno">
-            Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-            screen and then come back to see your edits.
-          </Section>
-          <Section title="See Your Changes">
-            <ReloadInstructions />
-          </Section>
-          <Section title="Debug">
-            <DebugInstructions />
-          </Section>
-          <Section title="Learn More">
-            Read the docs to discover what to do next:
-          </Section>
-          <LearnMoreLinks />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
-}
 
 const styles = StyleSheet.create({
-  sectionContainer: {
-    marginTop: 32,
-    paddingHorizontal: 24,
+  container: {
+    flex: 1,
+    marginTop:10
   },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
+  title:{
+    fontSize:45, 
+    textAlign:'center',
+    color:'black',
+    padding:20
   },
-  sectionDescription: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  highlight: {
-    fontWeight: '700',
-  },
+  backgroundImage: {
+    flex: 1,
+    resizeMode: 'cover', // Para que la imagen cubra todo el área disponible
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+  },  
+
 });
 
 export default App;
