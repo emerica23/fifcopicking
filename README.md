@@ -1,3 +1,6 @@
+## Esta App si esta logrando realizar el login con Azure AD
+
+
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
 # Getting Started
@@ -77,3 +80,35 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+
+
+## Paquetes a instalar
+yarn add @react-navigation/native
+yarn add react-native-screens react-native-safe-area-context
+Seguir los pasos de configuraciones del sitio https://reactnavigation.org/docs/getting-started
+yarn add @react-navigation/native-stack
+yarn add @react-navigation/stack
+yarn add react-native-gesture-handler
+Seguir los pasos de configuraciones del sitio https://reactnavigation.org/docs/stack-navigator
+yarn add @react-native-masked-view/masked-view
+yarn add react-native-paper
+yarn add react-native-screens react-native-safe-area-context
+yarn add react-native-vector-icons
+
+yarn add @react-navigation/native-stack
+yarn add @react-native-async-storage/async-storage
+yarn add date-fns
+yarn add zustand
+yarn add react-native-dotenv
+yarn add metro-react-native-babel-preset
+
+yarn add @react-navigation/drawer
+Seguir los pasos de configuracion del sitio https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started
+yarn add react-native-gesture-handler react-native-reanimated
+
+yarn add @microsoft/microsoft-graph-types
+yarn add @microsoft/microsoft-graph-client
+yarn add @babel/core @babel/preset-env @babel/preset-flow --dev
+yarn add @babel/plugin-proposal-class-properties --dev
+yarn add @babel/preset-typescript --dev

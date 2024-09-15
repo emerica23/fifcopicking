@@ -1,118 +1,113 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+// In App.js in a new project
 
-import React from 'react';
-import type {PropsWithChildren} from 'react';
+import * as React from 'react';
+import { NavigationContainer, ParamListBase} from '@react-navigation/native';
 import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+  createStackNavigator,
+  StackNavigationProp,
+  StackScreenProps,
+} from '@react-navigation/stack';
 
-import {
-  Colors,
-  DebugInstructions,
-  Header,
-  LearnMoreLinks,
-  ReloadInstructions,
-} from 'react-native/Libraries/NewAppScreen';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {HomeScreen} from './src/screen/HomeScreen';
+import {LoginScreen} from './src/screen/LoginScreen';
+import {RegaliasScreen} from './src/screen/RegaliasScreen';
+import { AuthContext } from './auth/AuthContext';
+import { AuthManager } from './auth/AuthManager';
+import AuthLoadingScreen from './src/screen/AuthLoadingScreen';
+import SignInScreen from './src/screen/SignInScreen';
+import DrawerMenuContent from './menus/DrawerMenu';
 
-type SectionProps = PropsWithChildren<{
-  title: string;
-}>;
+export type StackParamList = {
+  Loading: undefined;
+  SignIn: StackScreenProps<StackParamList, 'SignIn'>;
+  Main: StackScreenProps<StackParamList, 'Main'>;
+};
 
-function Section({children, title}: SectionProps): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-  return (
-    <View style={styles.sectionContainer}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          {
-            color: isDarkMode ? Colors.white : Colors.black,
-          },
-        ]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.sectionDescription,
-          {
-            color: isDarkMode ? Colors.light : Colors.dark,
-          },
-        ]}>
-        {children}
-      </Text>
-    </View>
+// const Stack = createNativeStackNavigator();
+const Stack = createStackNavigator<StackParamList>();
+
+type Props = {
+  _navigation: StackNavigationProp<ParamListBase>;
+};
+
+export default function App({}: Props) {
+  const [state, dispatch] = React.useReducer(
+    (prevState: any, action: any) => {
+      switch (action.type) {
+        case 'RESTORE_TOKEN':
+          return {
+            ...prevState,
+            userToken: action.token,
+            isLoading: false,
+          };
+        case 'SIGN_IN':
+          return {
+            ...prevState,
+            isSignOut: false,
+            userToken: action.token,
+          };
+        case 'SIGN_OUT':
+          return {
+            ...prevState,
+            isSignOut: true,
+            userToken: null,
+          };
+      }
+    },
+    {
+      isLoading: true,
+      isSignOut: false,
+      userToken: null,
+    },
   );
-}
 
-function App(): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
+  React.useEffect(() => {
+    const bootstrapAsync = async () => {
+      let userToken = null;
 
-  const backgroundStyle = {
-    backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
-  };
+      try {
+        // Recuperar el token de usuario almacenado
+        userToken = await AuthManager.getAccessTokenAsync();
+      } catch (e) {
+        // Maneja el error de recuperación de token
+        console.error('Error al restaurar el token:', e);
+      }
+      // TEMPORARY
+      dispatch({type: 'RESTORE_TOKEN', token: userToken});
+    };
 
-  return (
-    <SafeAreaView style={backgroundStyle}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={backgroundStyle.backgroundColor}
-      />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        style={backgroundStyle}>
-        <Header />
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-          }}>
-          <Section title="Paso uno">
-            Edit <Text style={styles.highlight}>App.tsx</Text> to change this
-            screen and then come back to see your edits.
-          </Section>
-          <Section title="See Your Changes">
-            <ReloadInstructions />
-          </Section>
-          <Section title="Debug">
-            <DebugInstructions />
-          </Section>
-          <Section title="Learn More">
-            Read the docs to discover what to do next:
-          </Section>
-          <LearnMoreLinks />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    bootstrapAsync();
+  }, []);
+
+  const authContext = React.useMemo(
+    () => ({
+      signIn: async () => {
+        await AuthManager.signInAsync();
+        const token = await AuthManager.getAccessTokenAsync();
+        dispatch({type: 'SIGN_IN', token: token});
+      },
+      signOut: async () => {
+        await AuthManager.signOutAsync();
+        dispatch({type: 'SIGN_OUT'});
+      },
+    }),
+    [],
   );
+
+  return (    
+    <AuthContext.Provider value={authContext}>
+      <NavigationContainer>
+        <Stack.Navigator initialRouteName="Loading">
+          {state.isLoading ? (
+            <Stack.Screen name="Loading" component={AuthLoadingScreen} />
+          ) : state.userToken == null ? (
+            <Stack.Screen name="SignIn" component={LoginScreen} />
+          ) : (
+            <Stack.Screen name="Main" component={DrawerMenuContent} />
+          )}
+        </Stack.Navigator>
+      </NavigationContainer>
+    </AuthContext.Provider>
+  );  
 }
-
-const styles = StyleSheet.create({
-  sectionContainer: {
-    marginTop: 32,
-    paddingHorizontal: 24,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-  },
-  sectionDescription: {
-    marginTop: 8,
-    fontSize: 18,
-    fontWeight: '400',
-  },
-  highlight: {
-    fontWeight: '700',
-  },
-});
-
-export default App;
