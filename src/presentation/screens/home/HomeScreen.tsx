@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import React from 'react';
 import { Button, Layout, Text } from '@ui-kitten/components';
 import { Icon } from 'react-native-paper';
@@ -14,16 +13,3 @@ export const HomeScreen = () => {
       </Layout>
     )
 }
-=======
-import React from "react"
-import { Text, View } from "react-native"
-import { styles } from "../../../config/app-theme"
-
-export const HomeScreen = () =>{
-    return (
-        <View style={styles.container}>
-            <Text>HomeScreen</Text>
-        </View>
-    )
-}
->>>>>>> 250242813a4531d375cd0e23b8efffb7db778c27
