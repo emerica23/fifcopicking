@@ -21,11 +21,13 @@ export const authLogin = async(email:string, password:string) =>{
 
     email = email.toLowerCase();
     try{
-        const { data } = await testloApi.post<AuthResponse>('auth/login',{
+        let { data } = await testloApi.post<AuthResponse>('auth/login',{
             email,
             password,
         });
-
+        //data = {"user":"Giovanni","token":""};
+        console.log('Respuesta de authlogin', data);
+        
         return returnUserToken(data);
     }catch (error){
         console.log(error);
