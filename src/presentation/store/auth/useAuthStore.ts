@@ -10,7 +10,7 @@ export interface AuthState {
     token?: string;
     user?: User;
 
-    login: (email:string, password: string) => Promise<boolean>;    
+    login: () => Promise<boolean>;    
 }
 
 export const useAuthStore = create<AuthState>()( (set, get)=>({
@@ -28,6 +28,6 @@ export const useAuthStore = create<AuthState>()( (set, get)=>({
         // TODO: Save token and user in storage        
         
         set({ status:'authenticated', token:resp.token, user:resp.user});
-        return false;
+        return true;
     }
 }))

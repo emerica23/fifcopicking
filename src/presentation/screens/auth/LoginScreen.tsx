@@ -25,17 +25,11 @@ export const LoginScreen = ({navigation}:Props)=> {
     const { height } = useWindowDimensions();
 
     const onLogin = async() =>{
-        // if ( form.email.length === 0 || form.password.length === 0){
-        //     return;
-        // }
         setIsPosting(true);
 
-        // const wasSuccessful = await login(form.email, form.password);
-        console.log('Haciendo login....');
-        // const wasSuccessful = await AuthManager.signInAsync();
-        const wasSuccessful = await authLogin();
+        // const wasSuccessful = await authLogin();
+        const wasSuccessful = await login();
         setIsPosting(false);
-        console.log('Datos del usuario: ', wasSuccessful?.user);
 
         if (wasSuccessful) {return;}
 
@@ -52,26 +46,8 @@ export const LoginScreen = ({navigation}:Props)=> {
             </Layout>
             {/* Inputs */}
             <Layout style={{ marginTop:20}}>
-                <Input
-                    placeholder="Correo electronico"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    value={form.email}
-                    onChangeText={ (email) => setForm({ ...form, email})}
-                    accessoryLeft={<MyIcon name="email-outline"/>}
-                    style={{marginBottom:10}}
-                />
-                <Input
-                    placeholder="Contrasena"
-                    autoCapitalize="none"
-                    secureTextEntry
-                    value={form.password}
-                    onChangeText={ (password) => setForm({ ...form, password})}
-                    style={{marginBottom:10}}
-                />
+                <Text>...</Text>
             </Layout>
-
-            <Text>{ JSON.stringify(form, null,2)}</Text>
 
             { /* space */ }
             <Layout style={{height:10}}/>
