@@ -1,7 +1,7 @@
 import React, {useContext} from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
 
-import {AuthContext} from '../context/AuthContext';
+// import {AuthContext} from '../context/AuthContext';
 
 import {LoginScreen} from '../screens/LoginScreen';
 import {ProductsNavigator} from './ProductsNavigator';
@@ -9,11 +9,12 @@ import { ModalidadNavigator } from './ModalidadNavigator';
 // import { ModalidadLoginNavigator } from './ModalidadLoginNavigator';
 import { StackNavigator } from './StackNavigator';
 import { TopTabNavigator } from './TopTabNavigator';
+import { AuthContext } from '../actions/auth/AuthContext';
 
 const Stack = createStackNavigator();
 
 export const Navigator = () => {
-  const {status} = useContext(AuthContext);
+  const {} = useContext(AuthContext);
   // const status = 'authenticated';
 
   return (

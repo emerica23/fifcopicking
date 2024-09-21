@@ -31,13 +31,20 @@ export const authLogin = async() =>{
             idtyp: decoded?.idtyp || '',
             token: data.accessToken,
         };
-        
         const respuesta = returnUserToken(authResponse);
         return respuesta;
-
-        // return decoded;
     }catch (error){
         console.log(error);
+        return null;
+    }
+};
+
+export const authCheckStatus = async() => {
+    try{
+        const resp =  await AuthManager.getAccessTokenAsync();
+        return resp;
+    }catch(error){
+        console.log({error});
         return null;
     }
 };

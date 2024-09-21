@@ -9,6 +9,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import React from 'react';
 import { StackNavigator } from './presentation/navigation/StackNavigator';
 import { useColorScheme } from 'react-native';
+import { AuthProvider } from './context/AuthContext';
 
 export const ProductsApp = () => {
     const colorScheme = useColorScheme();
@@ -33,7 +34,9 @@ export const ProductsApp = () => {
                     }
                 }}
                 >
-                    <StackNavigator/>
+                    <AuthProvider>
+                        <StackNavigator/>
+                    </AuthProvider>
                 </NavigationContainer>
             </ApplicationProvider>
         </>

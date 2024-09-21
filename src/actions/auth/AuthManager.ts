@@ -2,7 +2,7 @@
 // Licensed under the MIT license.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {authorize, refresh, AuthConfiguration} from 'react-native-app-auth';
+import {authorize, refresh, revoke, AuthConfiguration} from 'react-native-app-auth';
 import {compareAsc, parseISO, sub} from 'date-fns';
 
 import {AuthConfig} from './AuthConfig';
@@ -18,6 +18,16 @@ const config: AuthConfiguration = {
     tokenEndpoint: AuthConfig.serviceConfiguration.tokenEndpoint,
   },
 };
+
+
+const defaultAuthState = {
+  hasLoggedInOnce: false,
+  provider: '',
+  accessToken: '',
+  accessTokenExpirationDate: '',
+  refreshToken: '',
+};
+ 
 
 export class AuthManager {
   static signInAsync = async () => {
@@ -68,8 +78,8 @@ export class AuthManager {
       }
 
       // Not expired, just return saved access token
-      const accessToken = await AsyncStorage.getItem('userToken');
-      return accessToken;
+      const accessToken = await AsyncStorage.getItem('token');
+      return {'token':accessToken,'user':AsyncStorage.getItem('user')};
     }
 
     return null;
