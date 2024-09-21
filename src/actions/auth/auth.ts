@@ -1,14 +1,14 @@
-import { testloApi } from "../../config/api/tesloApi"
 import { User } from "../../domain/entities/user";
 import type { AuthResponse } from "../../infraestructure/interfaces/auth.responses";
+import { decodeToken } from "../../services/jwtService";
+import { AuthManager } from './AuthManager';
 
 const returnUserToken = (data: AuthResponse) => {
     const user: User = {
         id: data.id,
-        email: data.email,
-        fullName: data.fullName,
-        isActive: data.isActive,
-        roles: data.roles,
+        upn: data.upn,
+        name: data.name,
+        idtyp: data.idtyp            
     };
 
     return {
@@ -17,18 +17,25 @@ const returnUserToken = (data: AuthResponse) => {
     };
 };
 
-export const authLogin = async(email:string, password:string) =>{
+// export const authLogin = async(email:string, password:string) =>{
+export const authLogin = async() =>{
 
-    email = email.toLowerCase();
     try{
-        let { data } = await testloApi.post<AuthResponse>('auth/login',{
-            email,
-            password,
-        });
-        //data = {"user":"Giovanni","token":""};
-        console.log('Respuesta de authlogin', data);
+        const data = await AuthManager.signInAsync();
+        const decoded = decodeToken(data.accessToken);
+
+        const authResponse: AuthResponse = {
+            id: '123',
+            upn: decoded?.upn || '',
+            name: decoded?.name || '',
+            idtyp: decoded?.idtyp || '',
+            token: data.accessToken,
+        };
         
-        return returnUserToken(data);
+        const respuesta = returnUserToken(authResponse);
+        return respuesta;
+
+        // return decoded;
     }catch (error){
         console.log(error);
         return null;

@@ -2,9 +2,8 @@
 
 export interface AuthResponse {
     id: string;
-    email: string;
-    fullName: string;
-    isActive: boolean;
-    roles: string[];
+    upn: string;
+    name: string;
+    idtyp: string;
     token: string;
 }

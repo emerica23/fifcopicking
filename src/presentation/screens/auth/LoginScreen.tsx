@@ -8,7 +8,9 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParams } from '../../navigation/StackNavigator';
 import { API_URL, STAGE } from '@env';
 import { useAuthStore } from '../../store/auth/useAuthStore';
-import { AuthManager } from '../../../../auth/AuthManager';
+import { AuthManager } from '../../../actions/auth/AuthManager';
+import { decodeToken } from '../../../services/jwtService';
+import { authLogin } from '../../../actions/auth/auth';
 
 interface Props extends StackScreenProps<RootStackParams, 'LoginScreen'>{}
 
@@ -30,9 +32,10 @@ export const LoginScreen = ({navigation}:Props)=> {
 
         // const wasSuccessful = await login(form.email, form.password);
         console.log('Haciendo login....');
-        const wasSuccessful = await AuthManager.signInAsync();
+        // const wasSuccessful = await AuthManager.signInAsync();
+        const wasSuccessful = await authLogin();
         setIsPosting(false);
-        console.log('Resultado del signIn ', wasSuccessful);
+        console.log('Datos del usuario: ', wasSuccessful?.user);
 
         if (wasSuccessful) {return;}
 
