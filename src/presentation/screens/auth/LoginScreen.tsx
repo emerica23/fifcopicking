@@ -8,6 +8,7 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParams } from '../../navigation/StackNavigator';
 import { API_URL, STAGE } from '@env';
 import { useAuthStore } from '../../store/auth/useAuthStore';
+import { AuthManager } from '../../../../auth/AuthManager';
 
 interface Props extends StackScreenProps<RootStackParams, 'LoginScreen'>{}
 
@@ -22,16 +23,18 @@ export const LoginScreen = ({navigation}:Props)=> {
     const { height } = useWindowDimensions();
 
     const onLogin = async() =>{
-        if ( form.email.length ===0 || form.password.length ===0){
-            return;
-        }
+        // if ( form.email.length === 0 || form.password.length === 0){
+        //     return;
+        // }
         setIsPosting(true);
+
         // const wasSuccessful = await login(form.email, form.password);
         console.log('Haciendo login....');
-        const wasSuccessful = null;
+        const wasSuccessful = await AuthManager.signInAsync();
         setIsPosting(false);
+        console.log('Resultado del signIn ', wasSuccessful);
 
-        if (wasSuccessful) return;
+        if (wasSuccessful) {return;}
 
         Alert.alert('Error','Usuario o contrasena incorrectos');
     }

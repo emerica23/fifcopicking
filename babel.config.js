@@ -2,8 +2,8 @@
 
 module.exports = {
   presets: [
-    "module:metro-react-native-babel-preset",
-    ["@babel/preset-flow", {allowDeclareFields: true}],
+    'module:metro-react-native-babel-preset',
+    ['@babel/preset-flow', {allowDeclareFields: true}],
   ],
   plugins: [
     'react-native-reanimated/plugin',
@@ -14,6 +14,6 @@ module.exports = {
         path: '.env',
         },
     ],
-    ['@babel/plugin-transform-private-methods', {'loose': true}]
+    ['@babel/plugin-transform-private-methods', {'loose': true}],
   ],
 };
