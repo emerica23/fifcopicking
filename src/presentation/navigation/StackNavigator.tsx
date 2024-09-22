@@ -6,7 +6,6 @@ import { HomeScreen } from '../screens/home/HomeScreen';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { ProductScreen } from '../screens/product/ProductScreen';
 import { LoadingScreen } from '../screens/loading/LoadingScreen';
-import { opacity } from 'react-native-reanimated/lib/typescript/Colors';
 
 export type RootStackParams = {
     LoadingScreen : undefined;
@@ -28,18 +27,32 @@ const fadeAnimation: StackCardStyleInterpolator = ({ current}) => {
 
 export const StackNavigator = () => {
   return (
-    <Stack.Navigator 
+    <Stack.Navigator
         initialRouteName="LoadingScreen"
         screenOptions={{
           headerShown: false,
           // cardStyleInterpolator: fadeAnimation,
         }}
     >
-      <Stack.Screen options={{cardStyleInterpolator: fadeAnimation}} name="LoadingScreen" component={LoadingScreen} />
-      <Stack.Screen options={{cardStyleInterpolator: fadeAnimation}} name="LoginScreen" component={LoginScreen} />
-      <Stack.Screen options={{cardStyleInterpolator: fadeAnimation}} name="RegisterScreen" component={RegisterScreen} />
-      <Stack.Screen options={{cardStyleInterpolator: fadeAnimation}} name="HomeScreen" component={HomeScreen} />
-      <Stack.Screen name="ProductScreen" component={ProductScreen} />
+      <Stack.Screen 
+        options={{cardStyleInterpolator: fadeAnimation}} 
+        name="LoadingScreen" 
+        component={LoadingScreen} />
+      <Stack.Screen 
+        options={{cardStyleInterpolator: fadeAnimation}} 
+        name="LoginScreen" 
+        component={LoginScreen} />
+      <Stack.Screen 
+        options={{cardStyleInterpolator: fadeAnimation}} 
+        name="RegisterScreen" 
+        component={RegisterScreen} />
+      <Stack.Screen 
+        options={{cardStyleInterpolator: fadeAnimation}} 
+        name="HomeScreen" 
+        component={HomeScreen} />
+      <Stack.Screen 
+        name="ProductScreen" 
+        component={ProductScreen} />
     </Stack.Navigator>
   );
 }

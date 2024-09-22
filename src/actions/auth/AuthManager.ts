@@ -34,7 +34,8 @@ export class AuthManager {
     const result = await authorize(config);
 
     // Store the access token, refresh token, and expiration time in storage
-    await AsyncStorage.setItem('userToken', result.accessToken);
+    // await AsyncStorage.setItem('userToken', result.accessToken);
+    await AsyncStorage.setItem('token', result.accessToken);
     // await AsyncStorage.setItem('refreshToken', result.refreshToken);
     await AsyncStorage.setItem('expireTime', result.accessTokenExpirationDate);
     return result;
@@ -42,7 +43,8 @@ export class AuthManager {
 
   static signOutAsync = async () => {
     // Clear storage
-    await AsyncStorage.removeItem('userToken');
+    // await AsyncStorage.removeItem('userToken');
+    await AsyncStorage.removeItem('token');
     // await AsyncStorage.removeItem('refreshToken');
     await AsyncStorage.removeItem('expireTime');
   };
@@ -59,26 +61,21 @@ export class AuthManager {
       if (compareAsc(now, expire) >= 0) {
         // Expired, refresh
         console.log('Sesion vencida');
-        return null;
-        // const refreshToken = await AsyncStorage.getItem('refreshToken');
-        // console.log(`Refresh token: ${refreshToken}`);
-        // const result = await refresh(config, {
-        //   refreshToken: refreshToken || '',
-        // });
+        const token = await AsyncStorage.getItem('token') || '';
+        console.log('Token actual', token);
+        if (token === ''){
+          await revoke(config, {
+            tokenToRevoke: token,
+            sendClientId: true,
+          });
+        }
 
-        // Store the new access token, refresh token, and expiration time in storage
-        // await AsyncStorage.setItem('userToken', result.accessToken);
-        // await AsyncStorage.setItem('refreshToken', result.refreshToken || '');
-        // await AsyncStorage.setItem(
-        //   'expireTime',
-        //   result.accessTokenExpirationDate,
-        // );
-
-        // return result.accessToken;
+        return {'token':null,'user':null};
       }
 
       // Not expired, just return saved access token
       const accessToken = await AsyncStorage.getItem('token');
+      console.log('En caso de que no haya expirado el token', accessToken);
       return {'token':accessToken,'user':AsyncStorage.getItem('user')};
     }
 

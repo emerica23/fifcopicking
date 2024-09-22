@@ -9,7 +9,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import React from 'react';
 import { StackNavigator } from './presentation/navigation/StackNavigator';
 import { useColorScheme } from 'react-native';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider } from './presentation/providers/AuthProvider';
+// import { AuthProvider } from './context/AuthContext';
 
 export const ProductsApp = () => {
     const colorScheme = useColorScheme();
@@ -32,12 +33,11 @@ export const ProductsApp = () => {
                         border:theme['color-basic-800'],
                         notification:theme['color-primary-500'],
                     }
-                }}
-                >
-                    <AuthProvider>
-                        <StackNavigator/>
-                    </AuthProvider>
-                </NavigationContainer>
+                }}>
+                <AuthProvider>
+                    <StackNavigator/>
+                </AuthProvider>
+            </NavigationContainer>
             </ApplicationProvider>
         </>
     )

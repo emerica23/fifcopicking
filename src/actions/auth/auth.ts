@@ -1,7 +1,9 @@
+import { useCallback } from "react";
 import { User } from "../../domain/entities/user";
 import type { AuthResponse } from "../../infraestructure/interfaces/auth.responses";
 import { decodeToken } from "../../services/jwtService";
 import { AuthManager } from './AuthManager';
+import { revoke } from "react-native-app-auth";
 
 const returnUserToken = (data: AuthResponse) => {
     const user: User = {
@@ -39,10 +41,38 @@ export const authLogin = async() =>{
     }
 };
 
+  
 export const authCheckStatus = async() => {
     try{
-        const resp =  await AuthManager.getAccessTokenAsync();
-        return resp;
+        console.log('Llamando a authCheckStatus.....');
+        
+        const data =  await AuthManager.getAccessTokenAsync();
+        if (data?.token != null){
+            const decoded = decodeToken(data.token);
+            const authResponse: AuthResponse = {
+                id: '123',
+                upn: decoded?.upn || '',
+                name: decoded?.name || '',
+                idtyp: decoded?.idtyp || '',
+                token: data?.token,
+            };
+            const respuesta = returnUserToken(authResponse);
+            return respuesta;
+        } else {
+            //   const authResponse: AuthResponse = {
+            //     id: '',
+            //     upn: '',
+            //     name: '',
+            //     idtyp: '',
+            //     token: '',
+            // };
+            // const respuesta = returnUserToken(authResponse);
+            // return respuesta;
+            return null;
+
+        }
+
+
     }catch(error){
         console.log({error});
         return null;

@@ -6,21 +6,13 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { MyIcon } from '../../components/ui/MyIcon';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParams } from '../../navigation/StackNavigator';
-import { API_URL, STAGE } from '@env';
 import { useAuthStore } from '../../store/auth/useAuthStore';
-import { AuthManager } from '../../../actions/auth/AuthManager';
-import { decodeToken } from '../../../services/jwtService';
-import { authLogin } from '../../../actions/auth/auth';
 
 interface Props extends StackScreenProps<RootStackParams, 'LoginScreen'>{}
 
 export const LoginScreen = ({navigation}:Props)=> {
     const { login } = useAuthStore();
     const [isPosting, setIsPosting] = useState(false);
-    const [form, setForm] = useState({
-        email:'',
-        password:'',
-    });
 
     const { height } = useWindowDimensions();
 
