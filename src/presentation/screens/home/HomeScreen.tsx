@@ -3,10 +3,13 @@ import { Button, Icon, Layout, Text } from '@ui-kitten/components';
 import { useAuthStore } from '../../store/auth/useAuthStore';
 import { Image, StyleSheet } from 'react-native';
 import { colors } from '../../../utils/colors';
+import { solicitaGuias } from '../../../actions/products/solicita-guia';
 
 export const HomeScreen = () => {
 
   const { logout } = useAuthStore();
+
+  solicitaGuias();
   return (
     <Layout style={{flex:1, justifyContent:'center', alignItems:'center'}}>
         <Image source={require('../../../assets/FifcoLogo.png')} style={styles.logo}/>

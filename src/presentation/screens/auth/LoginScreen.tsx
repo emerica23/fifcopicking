@@ -38,8 +38,9 @@ export const LoginScreen = ({navigation}:Props)=> {
         </Layout>
         <ScrollView style={{marginHorizontal:40}}>
             <Layout>
-                <Text category='h1'>Ingresar</Text>
-                <Text category='p2'>Por favor, ingrese para continuar</Text>
+                <Text category='h1'>Bienvenido!</Text>
+                <Text category='h5'>Presione el boton Ingresar</Text>
+                <Text category='h5'>Para continuar</Text>
             </Layout>
             {/* Inputs */}
             <Layout style={{ marginTop:20}}>
