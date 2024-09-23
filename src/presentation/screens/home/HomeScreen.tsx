@@ -9,18 +9,30 @@ export const HomeScreen = () => {
 
   const { logout } = useAuthStore();
 
-  solicitaGuias();
+  const getGuias = async () => {
+    const guias = await solicitaGuias();
+    console.log("Resultado action products solicita-guia:", guias);
+    return guias;
+  }
+  
+  getGuias();
+  
   return (
     <Layout style={{flex:1, justifyContent:'center', alignItems:'center'}}>
         <Image source={require('../../../assets/FifcoLogo.png')} style={styles.logo}/>
         <Image source={require('../../../assets/BannerFifco.png')} style={styles.banner}/>
 
       <Text> HomeScreen </Text>
-      {/* <Icon name="facebook"/> */}
       <Button
         accessoryLeft={<Icon name="log-out-outline"/>}
         onPress={logout}
-      >Cerrar Sesion</Button>
+      >Cerrar Sesion
+      </Button>      
+      {/* <Layout>
+        <Text>
+          getGuias();
+        </Text>
+      </Layout> */}
     </Layout>
   )
 }

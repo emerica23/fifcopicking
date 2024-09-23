@@ -1,4 +1,5 @@
 import { informaticaApi } from '../../config/api/informaticaApi';
+import { Guia } from '../../domain/entities/guia';
 import { InformaticaSolicitaGuia } from '../../infraestructure/interfaces/zwm_solicita_guia_v2_output';
 import { GuiaMapper } from '../../infraestructure/mappers/guia.mapper';
 import { STAGE, 
@@ -11,7 +12,7 @@ import { STAGE,
  import { encode } from 'base-64';
 
 
-export const solicitaGuias = async () => {
+export const solicitaGuias = async (): Promise<Guia> => {
     try{
         const url = `${RUTA}/ws_ZWM_SOLICITA_GUIA_V2`;
         const nomUsuario = '00000769';
@@ -34,19 +35,24 @@ export const solicitaGuias = async () => {
           },
           data: parametros,
         };
-        const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config)
-            .then( response =>{
-                const resultado = response.data['ZWM_SOLICITA_GUIA_V2_OUTPUT'];
-                if (resultado["Export"]["EX_ERROR"] ==="X"){
-                    console.log(resultado["Export"]["EX_ERROR_TXT"])
-                }else{
-                    if (resultado['Table_Output']['TA_INFO'] != null) {
-                        const guias = resultado['Table_Output']['TA_INFO']<InformaticaSolicitaGuia[]>;
-                        console.log('GUIAS: ', guias.map(GuiaMapper.informaticaGuiaToEntity));
-                        return guias.map(GuiaMapper.informaticaGuiaToEntity);
-                    }
-                }
-            });
+
+        // Usa await directamente en la llamada de la API
+        const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
+        const resultado = data['ZWM_SOLICITA_GUIA_V2_OUTPUT'];
+
+        if (resultado["Export"]["EX_ERROR"] === "X") {
+          console.log(resultado["Export"]["EX_ERROR_TXT"]);
+          return null; // Manejo de error si se recibe un código de error
+        }
+    
+        if (resultado['Table_Output']['TA_INFO'] != null) {
+          const guias = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaGuia[];
+          const result = guias.map(GuiaMapper.informaticaGuiaToEntity);
+          return result; // Retorna la lista de guías
+        } else {
+          return null; // Si no hay guías, retorna null
+        }
+
     }catch (error){
         console.log(error);
         throw new Error('Error getting guias');
