@@ -215,10 +215,11 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTota
           if (resultado['Table_Output']['TA_INFO'] != null) {
             const datos = resultado['Table_Output']['TA_INFO'];
           } else {
-            dispatch({
-              type: 'addError',
-              payload: 'Información incorrecta',
-            });
+            console.log('Informacion incorrecta');
+            // dispatch({
+            //   type: 'addError',
+            //   payload: 'Información incorrecta',
+            // });
           }
           dispatch({
             type: 'loadPoolTiquetes',

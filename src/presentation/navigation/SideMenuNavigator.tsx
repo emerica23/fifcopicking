@@ -14,6 +14,7 @@ import CustomRowCamiones from '../../components/CustomRowCamiones';
 import { Alert, Text, View } from 'react-native';
 import { useAuthStore } from '../store/auth/useAuthStore';
 import { LoginScreen } from '../screens/auth/LoginScreen';
+import { ChequeoCamionesScreen } from '../screens/fifco/ChequeoCamionesScreen';
 
 const Drawer = createDrawerNavigator();
 
@@ -84,7 +85,7 @@ export const SideMenuNavigator = () => {
                 <Drawer.Screen name="Lector Codigo de Barras" component={HomeScreen}/>
             )}
             {userLoaded && (
-                <Drawer.Screen name="Chequeo de Camiones" component={HomeScreen}/>
+                <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesScreen}/>
                 )}
             {userLoaded && (
             <Drawer.Screen
