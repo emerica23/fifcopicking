@@ -1,24 +1,51 @@
 import {StackScreenProps} from '@react-navigation/stack';
-import React, {useContext, useEffect, useState, useReducer} from 'react';
+import React, {
+  useContext,
+  useEffect,
+  useState,
+  useReducer,
+  Component,
+} from 'react';
 import {
+  Modal,
   Text,
   TextInput,
   View,
-  Alert,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
+  FlatList,
   Image,
-  TouchableOpacity,
+  ImageBackground,
+  StyleSheet,
+  ScrollView,
+  Alert,
   Keyboard,
-  Modal,
-  SectionList,
-  ScrollView
+  Pressable,
+    ActivityIndicator,
 } from 'react-native';
-import { Button } from "react-native-paper";
-import { useTiqueteStore } from '../store/tiquete-store';
-import { AuthState } from '../context/authReducer';
-import { AuthContext } from '../context/AuthContext';
+
+import {ProductsStackParams} from '../navigator/ProductsNavigator';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {SelectList} from 'react-native-dropdown-select-list';
+import {Int32} from 'react-native/Libraries/Types/CodegenTypes';
+import {EntradaValores} from '../components/EntradaValores';
+import axios from 'axios';
+// import {AuthState, authReducer} from '../context/authReducer';
+import CustomRow from '../../../components/CustomRow';
+import { FAB } from "react-native-paper";
+import { WhiteLogo } from '../components/WhiteLogo';
+import { globalStyles } from '../../../presentation/theme/global.styles';
+import { TouchableOpacity } from 'react-native';
+import { Card } from '../components/Card';
+import { encode } from 'base-64';
+import { useTiqueteStore } from '../../../store/tiquete-store';
+import { DetalleItem, Estados, ITiquete, InfoItem } from '../interfaces/appInterfaces';
+import Config from 'react-native-config';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+// import { err } from 'react-native-svg';
+import { USUARIO, CLAVE, RUTA } from "@env";
+
+
+interface Props
+  extends StackScreenProps<ProductsStackParams, 'ProductsScreen'> {}
 
 const authInitialState: AuthState = {
   status: 'checking',
@@ -29,284 +56,661 @@ const authInitialState: AuthState = {
   onLine: 'offline',
 };
 
-const Props = {
-  something: String
-}
 
-const exampleData = [
-  { id: '1', beneficiario: 'Juan Perez', identificacion: '1005200565', regalia: '84005854' },
-  { id: '2', beneficiario: 'Maria Lopez', identificacion: '301960488', regalia: '84005855' },
-  { id: '3', beneficiario: 'Carlos Sanchez', identificacion: '509520371', regalia: '84005856' },
-  { id: '4', beneficiario: 'Manuel Guzman', identificacion: '409530371', regalia: '84005857' },
-  { id: '5', beneficiario: 'Ester Corrales', identificacion: '709410371', regalia: '84005858' },
-  { id: '6', beneficiario: 'Luis Ramirez', identificacion: '809590371', regalia: '84005859' },
-  { id: '7', beneficiario: 'Esteban Mejia', identificacion: '209550371', regalia: '84005860' },
-  { id: '8', beneficiario: 'Santigo Alvarado', identificacion: '309540371', regalia: '84005861' },
-  { id: '9', beneficiario: 'Emanuel Rojas', identificacion: '709590371', regalia: '84005862' },
-  { id: '10', beneficiario: 'Ligia Villalobos', identificacion: '109570371', regalia: '8400586' },
-];
+export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
+  const [loading, setLoading] = useState(false);
 
-const productosData = [
-  { id: '1', codigo: '50450', descripcion: 'Producto A', cantidad: 4 },
-  { id: '2', codigo: '50451', descripcion: 'Producto B', cantidad: 5 },
-  { id: '3', codigo: '50452', descripcion: 'Producto C', cantidad: 6 },
-  { id: '4', codigo: '50453', descripcion: 'Producto D', cantidad: 7 },
-  { id: '5', codigo: '50454', descripcion: 'Producto E', cantidad: 8 },
-  { id: '6', codigo: '50455', descripcion: 'Producto F', cantidad: 9 },
-];
+  // const {nomUsuario} = route.params;
+  // const [state, dispatch] = useReducer(authReducer, authInitialState);
 
-const Item = ({ beneficiario, identificacion, regalia, onPress }) => (
-  <TouchableOpacity onPress={onPress}>
-    <View style={styles.row}>
-      <Text style={styles.cell}>{beneficiario}</Text>
-      <Text style={styles.cell}>{identificacion}</Text>
-      <Text style={styles.cell}>{regalia}</Text>
-    </View>
-  </TouchableOpacity>
-);
+  const estadoActual = useTiqueteStore(state => state.estadoActual);
+  const estadoNuevo = useTiqueteStore(state => state.estadoNuevo);  
+  const cantidadStore = useTiqueteStore(state => state.cantidad);
+  const lineasTiquete = useTiqueteStore(state => state.lineasTiquete);
+  const usuario = useTiqueteStore(state => state.usuario);
 
-const Producto = ({ codigo, descripcion, cantidad }) => (
-  <View style={styles.row}>
-    <Text style={styles.cell}>{codigo}</Text>
-    <Text style={styles.cell}>{descripcion}</Text>
-    <TextInput style={styles.cellinput} keyboardType='numeric'>
-      {cantidad}
-    </TextInput>
-  </View>
-);
+  let changeLineasTiquete = useTiqueteStore(state => state.changeLineasTiquete)
+  const changeCantidad = useTiqueteStore(state => state.changeCantidad);
+  const [jsonData, setJsonData] = useState(null);
 
-export const AsignacionAutomaticaScreen = () => {
+  useEffect(() => {
+    navigation.setOptions({
+      title: 'Pool de Tiquetes',
+    });
+
+    getPoolTiquetes();
+
+  }, []);
+
   const [modalVisible, setModalVisible] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =
+    useState(false);
+  const [selectedTicket, setSelectedTicket] = useState('');
+  const [selectedRow, setSelectedRow] = useState<DetalleItem>();
+  let [totalCantidad, setTotalCantidad] = useState(0);
+  // const [miEstado, setMiEstado] = useState<Estados>();
+  const [miAuxiliar, setMiAuxiliar] = useState<IAuxiliar>();
+  const [dropdownValue, setDropdownValue] = useState(null);
+  const [forceRerender, setForceRerender] = useState(false);
+  const [selected, setSelected] = useState('');
+  const [selectedEstado, setSelectedEstado] = useState(null);
+  const [cantidad, setCantidad] = useState(0);
+  const [filteredData, setFilteredData] = useState<DetalleItem[]>([]);
+  const [causaRechazo, setCausaRechazo] = useState(null);
+  const [poolTiquetes, setPoolTiquetes] = useState(null);
+  const [selectedEstadoBoleta, setEstadoBoleta] = useState('');
+  const [total, setTotal] = useState(0);
+  const [dataDetalle, setDataDetalle] = useState([])
 
-  const handleItemPress = (item) => {
-    setSelectedItem(item);
-    setModalVisible(true);
+
+  const filterDataByGuia = (guia: string) => {
+    const detalleTiquete = dataDetalle.filter(item => item.guia === guia);
+    // changeLineasTiquete(detalleTiquete);    
+    //return lineasTiquete;
+    return detalleTiquete;
+  };
+
+  function obtenerEstructura(datos: ITiquete[]){
+    // Creamos un objeto para almacenar los datos maestros y detalles    
+    let detalle = [];
+    let maestro = [];
+    let indice = 1;
+    let indiceDetalle = 1;
+    let guia = ""
+    datos.forEach((item: InfoItem) => {
+      if (guia!=item.GUIA) {
+        maestro.push(
+        {
+          id: indice,
+          color: 'yellow',
+          cam: item.CAMION,
+          zona: item.ZONA,
+          tpTarima: item.TIPO_TARIMA,
+          bahia:item.BAHIA,
+          werks: item.WERKS,
+          lgnum: item.LGNUM,
+          tpTarima: "",
+          mj: item.RUTA,
+          guia: item.GUIA,
+          responsable: item.ENAME,
+          viajes: item.VIAJE,
+          estado: item.STATUS_LINEA
+        });
+        guia = item.GUIA;
+        indice +=1;
+      }
+      let cantidad = 0;
+      if (item.CANTIDAD<1){
+        cantidad = item.CANTIDAD*100;
+      }else{
+        cantidad = item.CANTIDAD;
+      }
+      detalle.push({
+        id:indiceDetalle,
+        guia: item.GUIA,
+        color: 'yellow',
+        cantidad: cantidad,
+        codigoMaterial: parseInt(item.MATNR),
+        descripcion: item.MAKTX,
+        cantidadConfirmada: cantidad,
+        estado:'Pendiente',
+        bahia: item.BAHIA,
+        werks: item.WERKS
+      })
+      indiceDetalle +=1;
+    });
+    changeLineasTiquete= detalle;
+    calcularTotal(changeLineasTiquete,"cantidadConfirmada");
+    return {"maestro":maestro,"detalle":detalle};
+  }
+ 
+
+  const getPoolTiquetes = async() => {
+    setLoading(true);
+      try {
+          let data = JSON.stringify({
+            ZWM_SOLICITA_TARIMAS_V2_INPUT: {
+              Import: {
+                IM_PERSNR: '00000769',
+              },
+            },
+          });
+    
+        // const usuarioServicio= await AsyncStorage.getItem('usuarioSap');  
+        // const claveServicio = await AsyncStorage.getItem('claveSap');   
+          const usuarioServicio = USUARIO
+          const claveServicio = CLAVE
+        
+        const url = RUTA+'/ws_ZWM_SOLICITA_TARIMAS_V2'
+        // url: 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_SOLICITA_TARIMAS_V2',
+
+        let config = {
+          method: 'post',
+          maxBodyLength: Infinity,
+          url: url,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Basic ${encode(`${usuarioServicio}:${claveServicio}`)}`,
+          },
+          data: data,
+        };
+
+        setLoading(true);
+        axios.request(config)
+          .then(response => {
+            const resultado = response.data['ZWM_SOLICITA_TARIMAS_V2_OUTPUT'];
+            if (resultado['Export']['EX_ERROR'] ===null){
+              const datos = resultado['Table_Output']['TA_INFO'];
+              const estructura: {
+                ID: number;
+                ESTATUS: string;
+                CAMION: string;
+                Zona: string;
+                Bahia: string;
+                tipoTarima: string;
+                Mj: string;
+                Guia: string;
+                Responsable: string;
+                Viajes: string;
+                Estado: string;
+              }[] = obtenerEstructura(datos);
+              console.log("ESTRUCTURA", estructura['maestro']);            
+              setPoolTiquetes(estructura['maestro']);
+              setDataDetalle(estructura['detalle']);
+            } else {
+              Alert.alert("Atención","No se encontraron tiquetes para el usuario actual")
+              dispatch({
+                type: 'addError',
+                payload: 'Información incorrecta',
+              });
+            }
+            dispatch({
+              type: 'loadPoolTiquetes',
+              payload: {data: resultado['Table_Output']['TA_INFO']},
+            });
+            // await AsyncStorage.setItem('token', data.token);
+            setLoading(false);
+          })        
+          .catch(error => {
+            Alert.alert("No hay datos para mostrar");
+            console.log('AsignacionAutomaticaScreen, Error validando el usuario: ', error);
+            setLoading(false);
+          });
+      } catch (error) {
+        setLoading(false);
+        console.log("Error AsignacionAutomaticaScree" , error);
+        dispatch({
+          type: 'addError',
+          payload: error || 'Información incorrecta',
+        });
+      }  
+  };
+
+
+
+  const procesarTiquete =async (im_status:string,im_bahia:string, 
+    im_preparador:string, im_guia:string, im_picking:string, im_werks:string) =>{
+    try{
+
+      let data = JSON.stringify({
+        ZWM_CONFIRMA_TARIMA_V2_NPUT: {
+          "Import": {
+            "IM_STATUS": im_status,
+            "IM_BAHIA": im_bahia,
+            "IM_PREPARADOR": im_preparador,
+            "IM_GUIA": im_guia,
+            "IM_PICKING": im_picking,
+            "IM_WERKS": im_werks
+          }
+        },
+      });
+
+      // const usuarioServicio= await AsyncStorage.getItem('usuarioSap');  
+      // const claveServicio = await AsyncStorage.getItem('claveSap');   
+      const usuarioServicio = USUARIO
+      const claveServicio = CLAVE
+
+      const url = RUTA+'/ws_ZWM_CONFIRMA_TARIMA_V2'
+      // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CONFIRMA_TARIMA_V2',
+
+      let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Basic ${encode(`${usuarioServicio}:${claveServicio}`)}`,
+        },
+        data: data,
+      };
+
+      axios.request(config)
+        .then(response => {
+          // VERIFICAR LA RESPUESTA DE ESTE ENDPOINT
+          const resultado = response.data['ZWM_CONFIRMA_TARIMA_V2_OUTPUT'];
+          if (resultado['Table_Output']['TA_INFO'] != null) {
+            const datos = resultado['Table_Output']['TA_INFO'];
+          } else {
+            dispatch({
+              type: 'addError',
+              payload: 'Información incorrecta',
+            });
+          }
+          dispatch({
+            type: 'loadPoolTiquetes',
+            payload: {data: resultado['Table_Output']['TA_INFO']},
+          });
+          // await AsyncStorage.setItem('token', data.token);
+          setLoading(false);
+        })
+        .catch(error => {
+          console.log('AsignacionAutomaticaScreen, Error validando el usuario: ', error);
+          setLoading(false);
+        });  
+      } catch (error) {
+        setLoading(false);
+        console.log("Error AsignacionAutomaticaScree" , error);
+        dispatch({
+          type: 'addError',
+          payload: error || 'Información incorrecta',
+        });    
+      }
+    }
+
+  const confirmarProcesarTiquete = (im_status:string,im_bahia:string, 
+    im_preparador:string, im_guia:string, im_picking:string, im_werks:string) => {
+    // setLoading(true);
+    console.log(selectedTicket);
+    const mensaje: string="Desea procesar el tiquete seleccionado?";
+    try {    
+      const respuesta = Alert.alert('Confirmación', mensaje, [
+                        {
+                          text: 'Cancelar',
+                          onPress: () => console.log('Cancelo el proceso'),
+                          style: 'cancel',
+                        },
+                        {text: 'Si', onPress: () => procesarTiquete(im_status,im_bahia,im_preparador, im_guia, im_picking, im_werks)},
+                      ]);      
+    } catch (error) {
+      console.log("Error AsignacionAutomaticaScree" , error);
+    }
+  };
+
+  const Separator = () => (
+    <View
+      style={{
+        height: 1,
+        width: '100%',
+        backgroundColor: '#CED0CE',
+      }}
+    />
+  );
+
+  const TicketModal = () => (
+    <View
+      style={{
+        flex: 1,
+        marginTop: 20,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#01a7e1',
+      }}>
+      <Text style={{...styles.cellExGrde, fontSize: 20}}>
+        Número de Tiquete: {selectedTicket}
+      </Text>
+      {/* Puedes agregar más información aquí */}
+      <TableDetail />
+    </View>    
+  );
+
+  const sumarizarTotal = (detalle: DetalleItem[]) => {
+    const sumaTotal = detalle.reduce(
+      (totalCantidad, currentItem) => totalCantidad + currentItem.cantidad,
+      0,
+    );
+    return sumaTotal;
+  };
+
+  const calcularTotal = (listaCantidades, campoSumar) => {
+    setTotalCantidad(0);
+    let pTotal = 0;
+    for (let i=0; i <listaCantidades.length;i++){
+      pTotal = pTotal+listaCantidades[i][campoSumar];
+    }
+    setTotalCantidad(pTotal);
+  
+  };
+
+  const showProductos = (item: DetalleItem) => {
+    if (item){
+      setSelectedTicket(item.guia);
+      const filtered = filterDataByGuia(item.guia);
+      setFilteredData(filtered);
+      changeLineasTiquete(filtered);    
+      setModalVisible(true);
+    } else {
+      Alert.alert("Error", "Debe seleccionar un tiquete!")
+    }
+  };
+
+  const cambiarTiquete = () => {
+    console.log(selected);
+    if (selected === 'Rechazado') {
+      console.log('FUE RECHAZADO');
+      // showCausaRechazo();
+    } else if (selected === 'Aprobado') {
+      //TODO: mostrar confirmacion de aprobacion
+      // llamar a las funciones STATUS_LINEA_TARIMA y ZWM_CONFIRMAR_TARIMA
+      // enviar cantidad_tiquete y cantidad_confirmada
+      console.log('FUE APROBADO');
+  
+    } else {
+      console.log('PENDIENTE');
+    }
+  };
+
+  // Callback function to update the Dropdown value
+  const updateDropdownValue = (selectedValue: Estados) => {
+    setSelectedEstado(selectedValue);
+    setDropdownValue(selectedValue); // Update the Dropdown value
+  };
+
+  const TablaTiquetes = () => {
+    const renderItem = ({item}) => (
+      <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
+        <View style={styles.row}>
+          <Text style={styles.cellPeq}>{item.id}</Text>
+          <Icon
+            style={{...styles.cellPeq, color: item.color}}
+            name="radio-button-on-outline"
+            size={20}
+          />
+          <Text style={styles.cellPeq}>{item.cam}</Text>
+          <Text style={styles.cellPeq}>{item.zona}</Text>
+          <Text style={styles.cellMed}>{item.tpTarima}</Text>
+          <Text style={styles.cellPeq}>{item.mj}</Text>
+          <Text style={styles.cellGrde}>{item.guia}</Text>
+          <Text style={styles.cellExGrde}>{item.responsable}</Text>
+          <Text style={styles.cellPeq}>{item.viajes}</Text>
+          <Text style={styles.cellMed}>{item.estado}</Text>
+        </View>
+      </TouchableOpacity>
+    );
+
+    // function buscarEstadoPorValor(valor: string): Estados | undefined {
+    //   return estados.find(estado => estado.value === valor);
+    // }
+
+    // Función para mostrar un mensaje con el ID de la fila seleccionada
+    const showRowTiquetesId = item => {
+      console.log('Item: ', item);
+      setSelectedRow(item);
+      setSelectedTicket(item.guia);
+      setSelected({key: item.id, value: item.responsable});
+      setMiAuxiliar({key: item.id, value: item.responsable}); // Update selected value for SelectList
+      // const estadoEncontrado = buscarEstadoPorValor(item.estado);
+      // console.log('Estado encontrado: ', estadoEncontrado);
+      // setMiEstado(estadoEncontrado);
+    };
+
+    return (
+
+      <View style={styles.container}>
+        {loading && <ActivityIndicator size="large" color="#ffffff" />}
+        <ImageBackground
+          source={require('../../../assets/FifcoBackground2.png')}
+          resizeMode="contain"
+          style={styles.background}
+          >
+        <ScrollView horizontal>
+          {/* Encabezado de la tabla */}
+          <View style={styles.header}>
+            <Text style={styles.headerTextPeq}>ID</Text>
+            <Text style={styles.headerTextPeq}>Est</Text>
+            <Text style={styles.headerTextPeq}>CAM</Text>
+            <Text style={styles.headerTextPeq}>ZONA</Text>
+            <Text style={styles.headerTextMed}>TpTarima</Text>
+            <Text style={styles.headerTextPeq}>MJ</Text>
+            <Text style={styles.headerTextGrde}>GUIA</Text>
+            <Text style={styles.headerTextExGrde}>RESPONSABLE</Text>
+            <Text style={styles.headerTextPeq}>VIAJES</Text>
+            <Text style={styles.headerTextMed}>ESTADO</Text>
+          </View>
+          {/* Cuerpo de la tabla */}
+          <FlatList
+            style={{marginTop: 30}}
+            // data={data}
+            data={poolTiquetes}
+            renderItem={renderItem}
+            keyExtractor={item => item.id}
+          />
+        </ScrollView>
+        </ImageBackground>        
+      </View>
+    );
+  };
+
+
+  const TableDetail = () => {
+    //Tabla del detalle del tiquete
+    return (
+      <View style={styles.container}>
+        <ScrollView horizontal>
+          {/* Encabezado de la tabla */}
+          <View style={styles.header}>
+            <Text style={styles.headerTextPeq}>Estado</Text>
+            {/* <Text style={styles.headerTextExGrde}>Nuevo Est.</Text> */}
+            {/* <Text style={styles.headerTextMed}>Cantidad</Text> */}
+            {/* <Text style={{...styles.headerTextMed, height:100}}>Cod Producto</Text> */}
+            <Text style={styles.headerTextExGrde}>Descripcion</Text>
+            <Text style={styles.headerTextGrde}>Codigo</Text>
+            <Text style={styles.headerTextExGrde}>Rechazado por</Text>
+          </View>
+          {/* Cuerpo de la tabla */}
+          <FlatList
+            style={{marginTop: 15, marginBottom:5}}
+            data={filterDataByGuia(selectedTicket)}
+            renderItem={({item, index}) => (
+              <CustomRow item={item} index={index}  calcularTotal={calcularTotal}/>
+            )}
+            keyExtractor={(item, index) => index.toString()} // Utiliza un identificador único para cada fila
+          />
+        </ScrollView>
+        <View
+          style={{            
+            marginTop: 5,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: '#01a7e1',
+          }}>
+          <Text
+            style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 55, alignSelf:'center'}}>
+            CANTIDAD TOTAL: {totalCantidad}
+          </Text>
+        </View>    
+
+        <FAB 
+          style={globalStyles.fab}
+          onPress={() => setModalVisible(false)}
+          label='CERRAR'        
+        />    
+
+      </View>
+    );
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={{ flex: 1, backgroundColor: '#003399' }}
-    >
-      <View style={styles.logoContainer}>
-        <Image source={require('../assets/FifcoLogo.png')} style={styles.logo} />
-      </View>
-      <View style={styles.container}>
-        <Text style={styles.title}>Formulario de Regalias</Text>
-        <View style={styles.inputContainer}>
-          <Text style={styles.label}>Digite el número de Regalia o Cédula</Text>
-          <TextInput maxLength={20} autoFocus={true} keyboardType="number-pad" style={styles.input} />
+    <View style={globalStyles.container}>
+      <TablaTiquetes />
+      {selectedRow && (
+        <View style={styles.container}>
+          {/* Aquí puedes mostrar la información de la fila seleccionada en otra FlatList o cualquier otro componente */}
+          <FlatList
+            data={[selectedRow]} // Puedes ajustar los datos según tu estructura de datos
+            renderItem={({item}) => (
+              <View>
+                <View flexDirection="row" alignItems="center">
+                  <Text
+                    style={{
+                      ...styles.cellExGrde,
+                      backgroundColor: item.color,
+                      color: 'black',
+                      fontSize: 20,
+                    }}>
+                    Tiquete #: {item.guia}
+                  </Text>
+                  <Text style={styles.cellExGrde}>Viaje: {item.viaje}</Text>
+                </View>
+                <View style={styles.container2}>
+                  <Text style={styles.cellExGrde}>Auxiliar preparo: </Text>
+                  <Text style={styles.cellExGrde}>{item.responsable}</Text>
+                </View>
+                <View flexDirection="row" alignItems="center">
+                  <Text style={styles.cellGrde}>
+                    Tipo Tarima: {item.tipoTarima}
+                  </Text>
+                  <Text style={{...styles.cellPeq, color: 'white'}}>
+                    Estado:{' '}
+                  </Text>
+                  <Text
+                    style={{
+                      ...styles.cellExGrde,
+                      backgroundColor: item.color,
+                      color: 'black',
+                      fontSize: 20,
+                    }}>
+                    {item.estado?undefined:'Pendiente'}
+                  </Text>
+                </View>
+
+                {/* Agrega más campos según tu estructura de datos */}
+              </View>
+            )}
+            keyExtractor={item => item.id}
+          />
+          {/* Modal */}
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={modalVisible}
+            onRequestClose={() => setModalVisible(false)}>
+            <TicketModal />
+          </Modal>
+          {/* Modal de Causas de Rechazo */}
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={modalCausaRechazoVisible}
+            onRequestClose={() => setModalCausaRechazoVisible(false)}>
+            {/* <CausasRechazoModal /> */}
+          </Modal>
         </View>
-        <Button
-          mode="contained"
-          onPress={() => Alert.alert('Buscar')}
-          style={styles.button}
-        >
-          Buscar
-        </Button>
-
-        <SectionList
-          sections={[{ title: "Regalias", data: exampleData }]}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <Item
-              beneficiario={item.beneficiario}
-              identificacion={item.identificacion}
-              regalia={item.regalia}
-              onPress={() => handleItemPress(item)}
-            />
-          )}
-          renderSectionHeader={() => (
-            <View style={styles.header}>
-              <Text style={[styles.cell, styles.headerText]}>Beneficiario</Text>
-              <Text style={[styles.cell, styles.headerText]}>Identificación</Text>
-              <Text style={[styles.cell, styles.headerText]}>Regalía</Text>
-            </View>
-          )}
-          stickySectionHeadersEnabled
-          contentContainerStyle={{ paddingBottom: 20 }}
+      )}
+        <FAB
+          style={globalStyles.fab}
+          onPress={()=> showProductos(selectedRow)}
+          label='CHEQUEO DE GUIA'
         />
-
-        <Modal
-          animationType="slide"
-          transparent={true}
-          visible={modalVisible}
-          onRequestClose={() => setModalVisible(!modalVisible)}
-        >
-          <View style={styles.modalView}>
-            <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-              <Text style={styles.modalText}>Beneficiario: {selectedItem?.beneficiario}</Text>
-              <Text style={styles.modalText}>Regalía: {selectedItem?.regalia}</Text>
-              <Text style={styles.modalText}>Materiales</Text>
-              <SectionList
-                style={{width:300}}
-                sections={[{ title: "Productos", data: productosData }]}
-                keyExtractor={(item ) => item.id}
-                renderItem={({ item }) => (
-                  <Producto
-                    codigo={item.codigo}
-                    descripcion={item.descripcion}
-                    cantidad={item.cantidad}
-                  />
-                )}
-                renderSectionHeader={() => (
-                  <View style={styles.header}>
-                    <Text style={[styles.cell, styles.headerText]}>Código</Text>
-                    <Text style={[styles.cell, styles.headerText]}>Descripción</Text>
-                    <Text style={[styles.cell, styles.headerText]}>Cantidad</Text>
-                  </View>
-                )}
-                stickySectionHeadersEnabled
-                contentContainerStyle={{ paddingBottom: 20 }}
-              />
-            </ScrollView>
-            <View style={styles.buttonContainer}>
-              <Button
-                mode="contained"
-                onPress={() => setModalVisible(!modalVisible)}
-                style={styles.modalButtonProcesar}
-              >
-                Procesar
-              </Button>
-              <Button
-                mode="contained"
-                onPress={() => setModalVisible(!modalVisible)}
-                style={styles.modalButton}
-              >
-                Cerrar
-            </Button>
-            </View>
-          </View>
-        </Modal>
-      </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 };
-
 const styles = StyleSheet.create({
-  container: {
+  container2: {
     flex: 1,
+    margin: 10,
     justifyContent: 'center',
-    padding: 16,
-  },
-  logoContainer: {
     alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 10,
+    width:200
   },
-  logo: {
-    width: 400,
-    height: 100,
-    resizeMode: 'contain',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 12,
-    color: '#fff',
-  },
-  inputContainer: {
-    marginBottom: 10,
-    borderRadius: 10,
-    borderColor: 'blue',
-  },
-  label: {
-    fontSize: 16,
-    marginBottom: 5,
-    color: '#fff',
-  },
-  input: {
-    backgroundColor: '#fff',
-    padding: 2,
-    borderRadius: 10,
-    textAlign: 'center',
-    fontSize: 16,
-    width: 200,
-    alignSelf: 'center',
-  },
-  button: {
-    marginTop: 2,
-    padding: 2,
-    marginBottom:10,
-    backgroundColor: '#0066FF',
-  },
-  modalButton: {
-    flex: 1,
-    marginHorizontal: 5,
-  },  
-  modalButtonProcesar: {
-    flex: 1,
-    marginHorizontal: 5,    
-    backgroundColor:'green'   
-  },    
-  logText: {
-    marginTop: 5,
-    fontSize: 16,
-    textAlign: 'center',
-    color: '#fff',
-  },
+  container: {flex: 1, padding: 5, paddingTop: 5, backgroundColor: '#011b56'},
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#0066FF',
-    padding: 10,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-  },  
-  headerText: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+    paddingBottom: 5,
+    marginBottom: 5,
+    width: 1,
+  },
+  headerTextPeq: {
     fontWeight: 'bold',
-    color: '#fff',
+    marginRight: 10,
+    width: 50,
+    color: 'white',
+  },
+  headerTextMed: {
+    fontWeight: 'bold',
+    marginRight: 10,
+    width: 75,
+    color: 'white',
+    height:100
+  },
+  headerTextGrde: {
+    fontWeight: 'bold',
+    marginRight: 10,
+    width: 100,
+    color: 'white',
+  },
+  headerTextExGrde: {
+    fontWeight: 'bold',
+    marginRight: 10,
+    width: 150,
+    color: 'white',
   },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
+    marginBottom: 5,
   },
-  cell: {
-    flex: 1,
-    textAlign: 'center',
+  cellPeq: {
+    marginRight: 10,
+    width: 50,
+    color: 'white',
   },
-  cellinput: {
-    backgroundColor: '#fff',
-    padding: 2,
-    borderRadius: 10,
-    textAlign: 'center',
-    fontSize: 16,
+  cellMed: {
+    marginRight: 10,
+    width: 75,
+    color: 'white',
+  },
+  cellGrde: {
+    marginRight: 10,
     width: 100,
-    alignSelf: 'center',
+    color: 'white',
   },
-  modalView: {
-    flexGrow:1,
-    margin: 20,
-    backgroundColor: 'white',
-    borderRadius: 20,
-    padding: 35,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
+  cellExGrde: {
+    marginRight: 10,
+    width: 200,
+    color: 'white',
   },
-  modalText: {
-    marginBottom: 15,
-    textAlign: 'center',
-    fontSize: 16,
-  },
-  buttonContainer: {
+  botonTiquete: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    borderWidth: 2,
+    borderColor: 'silver',
+    backgroundColor: '#01a7e1',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 100,
+    textAlign: 'center',
+    alignItems: 'center',
+    color: 'white',
+    width: 200,
+  },
+  botonCerrar: {
+    flexDirection: 'row',
+    borderWidth: 2,
+    borderColor: 'silver',
+    backgroundColor: '#01a7e1',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 100,
+    textAlign: 'center',
+    alignItems: 'center',
+    color: 'white',
+    width: 120,
     marginTop: 10,
-  },      
+  },
+  background: {
+    flex: 1,    
+    justifyContent: 'center',
+    resizeMode:"stretch"
+  }  
 });
-
-export default AsignacionAutomaticaScreen
 

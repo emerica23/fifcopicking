@@ -16,6 +16,7 @@ import { useAuthStore } from '../store/auth/useAuthStore';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { ChequeoCamionesScreen } from '../screens/fifco/ChequeoCamionesScreen';
 import { LectorCodigoBarrasScreen } from '../screens/fifco/LectorCodigoBarrasScreen';
+import { AsignacionAutomaticaScreen} from '../screens/fifco/AsignacionAutomaticaScreen';
 
 const Drawer = createDrawerNavigator();
 
@@ -71,6 +72,12 @@ export const SideMenuNavigator = () => {
                 // <Drawer.Screen name="Iniciar Sesion" component={LoginScreen}/>
             )}
             {userLoaded && (
+                <Drawer.Screen name="Principal"
+                component={HomeScreen}
+                options={{headerTitle:'Principal'}}
+                />
+            )}
+            {userLoaded && (
                 <Drawer.Screen name="Lector Codigos de Barras"
                 component={LectorCodigoBarrasScreen}
                 options={{headerTitle:'Lector Codigo Barras'}}
@@ -78,7 +85,7 @@ export const SideMenuNavigator = () => {
             )}
             {userLoaded && (
                 <Drawer.Screen name="Asignacion Automatica" 
-                component={HomeScreen}
+                component={AsignacionAutomaticaScreen}
                 options={{headerTitle:'Asignacion Automatica'}}
                 />
             )}
