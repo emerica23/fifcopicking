@@ -1,21 +1,36 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { type NavigationProp, useNavigation, DrawerActions } from '@react-navigation/native';
+
 import { Button, Icon, Layout, Text } from '@ui-kitten/components';
 import { useAuthStore } from '../../store/auth/useAuthStore';
-import { Image, StyleSheet } from 'react-native';
+import { Image, Pressable, StyleSheet } from 'react-native';
 import { colors } from '../../../utils/colors';
 import { solicitaGuias } from '../../../actions/products/solicita-guia';
+import { RootStackParams } from '../../navigation/StackNavigator';
 
 export const HomeScreen = () => {
 
   const { logout } = useAuthStore();
+  
+  const navigation = useNavigation<NavigationProp<RootStackParams>>();
 
+  useEffect(() => {
+    navigation.setOptions({
+      headerLeft: () => (
+        <Pressable onPress={ ()=> navigation.dispatch(DrawerActions.toggleDrawer) }>
+          <Text>Menu</Text>
+        </Pressable>
+      )
+    })
+  }, [])
+    
   const getGuias = async () => {
     const guias = await solicitaGuias();
     console.log("Resultado action products solicita-guia:", guias);
     return guias;
   }
   
-  getGuias();
+  //getGuias();
   
   return (
     <Layout style={{flex:1, justifyContent:'center', alignItems:'center'}}>

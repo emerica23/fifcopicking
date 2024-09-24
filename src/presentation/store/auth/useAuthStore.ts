@@ -57,9 +57,6 @@ export const useAuthStore = create<AuthState>()( (set, get)=>({
 
     logout: async () => {
         try{
-            console.log('Proceso de logout en accion....');
-            const token = await StorageAdapter.getItem('token');
-            console.log('Valor del Token: ',token);
             await StorageAdapter.removeItem('token');
             set({ status: 'unauthenticated', token: undefined, user:undefined});
         }

@@ -2,11 +2,11 @@
 
 module.exports = {
   presets: [
-    'module:metro-react-native-babel-preset',
+    ['module:metro-react-native-babel-preset'],
     ['@babel/preset-flow', {allowDeclareFields: true}],
   ],
   plugins: [
-    'react-native-reanimated/plugin',
+    ['react-native-reanimated/plugin'],
     ['module:react-native-dotenv',
       {
         envName: 'APP_ENV',
