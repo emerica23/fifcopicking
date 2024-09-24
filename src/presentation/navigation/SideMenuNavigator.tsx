@@ -15,6 +15,7 @@ import { Alert, Text, View } from 'react-native';
 import { useAuthStore } from '../store/auth/useAuthStore';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { ChequeoCamionesScreen } from '../screens/fifco/ChequeoCamionesScreen';
+import { LectorCodigoBarrasScreen } from '../screens/fifco/LectorCodigoBarrasScreen';
 
 const Drawer = createDrawerNavigator();
 
@@ -70,9 +71,9 @@ export const SideMenuNavigator = () => {
                 // <Drawer.Screen name="Iniciar Sesion" component={LoginScreen}/>
             )}
             {userLoaded && (
-                <Drawer.Screen name="Home"
-                component={HomeScreen}
-                options={{headerTitle:'Home'}}
+                <Drawer.Screen name="Lector Codigos de Barras"
+                component={LectorCodigoBarrasScreen}
+                options={{headerTitle:'Lector Codigo Barras'}}
                 />
             )}
             {userLoaded && (
@@ -80,9 +81,6 @@ export const SideMenuNavigator = () => {
                 component={HomeScreen}
                 options={{headerTitle:'Asignacion Automatica'}}
                 />
-            )}
-            {userLoaded && (
-                <Drawer.Screen name="Lector Codigo de Barras" component={HomeScreen}/>
             )}
             {userLoaded && (
                 <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesScreen}/>

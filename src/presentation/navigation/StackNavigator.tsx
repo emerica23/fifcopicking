@@ -7,6 +7,7 @@ import { LoginScreen } from '../screens/auth/LoginScreen';
 import { ProductScreen } from '../screens/product/ProductScreen';
 import { LoadingScreen } from '../screens/loading/LoadingScreen';
 import { ChequeoCamionesScreen } from '../screens/fifco/ChequeoCamionesScreen';
+import { LectorCodigoBarrasScreen } from '../screens/fifco/LectorCodigoBarrasScreen';
 
 export type RootStackParams = {
     LoadingScreen : undefined;
@@ -49,8 +50,8 @@ export const StackNavigator = () => {
         component={ChequeoCamionesScreen} />
       <Stack.Screen
         options={{cardStyleInterpolator: fadeAnimation}} 
-        name="RegisterScreen"
-        component={RegisterScreen} />
+        name="LectorCodigoBarrasScreen"
+        component={LectorCodigoBarrasScreen} />
       <Stack.Screen
         options={{cardStyleInterpolator: fadeAnimation}} 
         name="HomeScreen"
