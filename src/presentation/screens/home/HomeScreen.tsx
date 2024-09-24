@@ -1,23 +1,53 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { type NavigationProp, useNavigation, DrawerActions } from '@react-navigation/native';
+
 import { Button, Icon, Layout, Text } from '@ui-kitten/components';
 import { useAuthStore } from '../../store/auth/useAuthStore';
-import { Image, StyleSheet } from 'react-native';
+import { Image, Pressable, StyleSheet } from 'react-native';
 import { colors } from '../../../utils/colors';
+import { solicitaGuias } from '../../../actions/products/solicita-guia';
+import { RootStackParams } from '../../navigation/StackNavigator';
 
 export const HomeScreen = () => {
 
   const { logout } = useAuthStore();
+  
+  const navigation = useNavigation<NavigationProp<RootStackParams>>();
+
+  useEffect(() => {
+    navigation.setOptions({
+      headerLeft: () => (
+        <Pressable onPress={ ()=> navigation.dispatch(DrawerActions.toggleDrawer) }>
+          <Text>Menu</Text>
+        </Pressable>
+      )
+    })
+  }, [])
+    
+  const getGuias = async () => {
+    const guias = await solicitaGuias();
+    console.log("Resultado action products solicita-guia:", guias);
+    return guias;
+  }
+  
+  //getGuias();
+  
   return (
     <Layout style={{flex:1, justifyContent:'center', alignItems:'center'}}>
         <Image source={require('../../../assets/FifcoLogo.png')} style={styles.logo}/>
         <Image source={require('../../../assets/BannerFifco.png')} style={styles.banner}/>
 
       <Text> HomeScreen </Text>
-      {/* <Icon name="facebook"/> */}
       <Button
         accessoryLeft={<Icon name="log-out-outline"/>}
         onPress={logout}
-      >Cerrar Sesion</Button>
+      >Cerrar Sesion
+      </Button>      
+      {/* <Layout>
+        <Text>
+          getGuias();
+        </Text>
+      </Layout> */}
     </Layout>
   )
 }

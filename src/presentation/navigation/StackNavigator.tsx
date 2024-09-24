@@ -21,9 +21,9 @@ const fadeAnimation: StackCardStyleInterpolator = ({ current}) => {
   return{
     cardStyle:{
       opacity: current.progress,
-    }
-  }
-}
+    },
+  };
+};
 
 export const StackNavigator = () => {
   return (
@@ -36,22 +36,22 @@ export const StackNavigator = () => {
     >
       <Stack.Screen 
         options={{cardStyleInterpolator: fadeAnimation}} 
-        name="LoadingScreen" 
+        name="LoadingScreen"
         component={LoadingScreen} />
       <Stack.Screen 
         options={{cardStyleInterpolator: fadeAnimation}} 
-        name="LoginScreen" 
+        name="LoginScreen"
         component={LoginScreen} />
-      <Stack.Screen 
+      <Stack.Screen
         options={{cardStyleInterpolator: fadeAnimation}} 
-        name="RegisterScreen" 
+        name="RegisterScreen"
         component={RegisterScreen} />
-      <Stack.Screen 
+      <Stack.Screen
         options={{cardStyleInterpolator: fadeAnimation}} 
-        name="HomeScreen" 
+        name="HomeScreen"
         component={HomeScreen} />
       <Stack.Screen 
-        name="ProductScreen" 
+        name="ProductScreen"
         component={ProductScreen} />
     </Stack.Navigator>
   );
