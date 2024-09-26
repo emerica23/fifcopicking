@@ -1,113 +1,84 @@
-// In App.js in a new project
-
 import * as React from 'react';
-import { NavigationContainer, ParamListBase} from '@react-navigation/native';
-import {
-  createStackNavigator,
-  StackNavigationProp,
-  StackScreenProps,
-} from '@react-navigation/stack';
-
+import { View, Button, Text } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import {HomeScreen} from './src/screen/HomeScreen';
-import {LoginScreen} from './src/screen/LoginScreen';
-import {RegaliasScreen} from './src/screen/RegaliasScreen';
-import { AuthContext } from './auth/AuthContext';
-import { AuthManager } from './auth/AuthManager';
-import AuthLoadingScreen from './src/screen/AuthLoadingScreen';
-import SignInScreen from './src/screen/SignInScreen';
-import DrawerMenuContent from './menus/DrawerMenu';
 
-export type StackParamList = {
-  Loading: undefined;
-  SignIn: StackScreenProps<StackParamList, 'SignIn'>;
-  Main: StackScreenProps<StackParamList, 'Main'>;
-};
+const screensArr = [
+  {
+    id: 1,
+    color: "blue",
+    text: "Screen 1",
+    items: ["item1","item2"]
+  },
+  {
+    id: 2,
+    color: "red",
+    text: "Screen 2",
+    items: ["item2","item3"]
+  },
+  {
+    id: 3,
+    color: "green",
+    text: "Screen 3",
+    items: ["item1","item2","item3"]
+  },
+];
 
-// const Stack = createNativeStackNavigator();
-const Stack = createStackNavigator<StackParamList>();
-
-type Props = {
-  _navigation: StackNavigationProp<ParamListBase>;
-};
-
-export default function App({}: Props) {
-  const [state, dispatch] = React.useReducer(
-    (prevState: any, action: any) => {
-      switch (action.type) {
-        case 'RESTORE_TOKEN':
-          return {
-            ...prevState,
-            userToken: action.token,
-            isLoading: false,
-          };
-        case 'SIGN_IN':
-          return {
-            ...prevState,
-            isSignOut: false,
-            userToken: action.token,
-          };
-        case 'SIGN_OUT':
-          return {
-            ...prevState,
-            isSignOut: true,
-            userToken: null,
-          };
-      }
-    },
-    {
-      isLoading: true,
-      isSignOut: false,
-      userToken: null,
-    },
+function HomeScreen({ navigation }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Text>Home Screen</Text>
+      <Button
+        title="Go to Details"
+        onPress={() => navigation.navigate('Details')}
+      />
+    </View>
   );
-
-  React.useEffect(() => {
-    const bootstrapAsync = async () => {
-      let userToken = null;
-
-      try {
-        // Recuperar el token de usuario almacenado
-        userToken = await AuthManager.getAccessTokenAsync();
-      } catch (e) {
-        // Maneja el error de recuperación de token
-        console.error('Error al restaurar el token:', e);
-      }
-      // TEMPORARY
-      dispatch({type: 'RESTORE_TOKEN', token: userToken});
-    };
-
-    bootstrapAsync();
-  }, []);
-
-  const authContext = React.useMemo(
-    () => ({
-      signIn: async () => {
-        await AuthManager.signInAsync();
-        const token = await AuthManager.getAccessTokenAsync();
-        dispatch({type: 'SIGN_IN', token: token});
-      },
-      signOut: async () => {
-        await AuthManager.signOutAsync();
-        dispatch({type: 'SIGN_OUT'});
-      },
-    }),
-    [],
-  );
-
-  return (    
-    <AuthContext.Provider value={authContext}>
-      <NavigationContainer>
-        <Stack.Navigator initialRouteName="Loading">
-          {state.isLoading ? (
-            <Stack.Screen name="Loading" component={AuthLoadingScreen} />
-          ) : state.userToken == null ? (
-            <Stack.Screen name="SignIn" component={LoginScreen} />
-          ) : (
-            <Stack.Screen name="Main" component={DrawerMenuContent} />
-          )}
-        </Stack.Navigator>
-      </NavigationContainer>
-    </AuthContext.Provider>
-  );  
 }
+
+function DetailsScreen({ navigation }) {
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <Text>Details Screen</Text>
+      <Button
+        title="Go to Details... again"
+        onPress={() => navigation.push('Details')}
+      />
+      <Button title="Go to Home" onPress={() => navigation.navigate('Home')} />
+      <Button title="Go back" onPress={() => navigation.goBack()} />
+    </View>
+  );
+}
+const Stack = createNativeStackNavigator();
+
+function App() {
+
+  const screensListArr = screensArr.map(buttonInfo => (
+    <Stack.Screen
+    key={buttonInfo.id} 
+    name={buttonInfo.text}
+    component={DetailsScreen}
+    options={{
+      headerStyle: {
+        backgroundColor: buttonInfo.color,
+      },
+      headerTintColor: '#fff',
+      headerTitleStyle: {
+        fontWeight: 'bold',
+      },
+    }}
+    />
+  ));
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Home">
+        <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }}/>
+        {/*<Stack.Screen name="Details" component={DetailsScreen} />*/}
+        {screensListArr}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+export default App;

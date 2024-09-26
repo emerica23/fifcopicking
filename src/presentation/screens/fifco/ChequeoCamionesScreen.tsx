@@ -1,4 +1,4 @@
-import {StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/stack';
+import {createStackNavigator, StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/stack';
 import React, {useContext, useEffect, useState, useReducer, Component} from 'react';
 import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
   Alert, Keyboard, ActivityIndicator, TextInput } from 'react-native';
@@ -16,12 +16,15 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { USUARIO, CLAVE, RUTA } from "@env";
 import { globalStyles } from '../../theme/global.styles';
 import CustomRowCamiones from '../../../components/CustomRowCamiones';
+import { DetalleTiqueteScreen} from '../../screens/fifco/DetalleTiqueteScreen';
+import { RootStackParams } from '../../StackNavigator';
 
 interface Props
-  extends StackScreenProps<ProductsStackParams, 'ProductsScreen'> {}
+  // extends StackScreenProps<ProductsStackParams, 'ProductsScreen'> {}
+  extends StackScreenProps<RootStackParams,'ChequeoCamionesScreen'> {}
 
-export const ChequeoCamionesScreen = ({navigation, route}: Props) => {
-  const {nomUsuario} = "00000769"
+export const ChequeoCamionesScreen = ({navigation}: Props) => {
+  const nomUsuario = "00000769"
 //   const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [marchamo1,setMarchamo1] = useState('');
@@ -33,10 +36,11 @@ export const ChequeoCamionesScreen = ({navigation, route}: Props) => {
 
 
   useEffect(() => {
-    navigation.setOptions({
-      title: 'Pool de Guias',
-    });      
-      getPoolTiquetes(); //REVISAR ESTA LINEA
+    // navigation.setOptions({
+    //   title: 'Pool de Guias',
+    // });      
+    console.log("navigation: ",navigation.navigate);
+    getPoolTiquetes(); //REVISAR ESTA LINEA
   }, []);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -403,7 +407,12 @@ export const ChequeoCamionesScreen = ({navigation, route}: Props) => {
     if (item){
       const detalle = filterDataByGuia(item.guia)
       console.log("DETALLE", detalle);
-      navigation.navigate('DetalleTiqueteScreen',{nomUsuario, item ,dataDetalle:detalle})
+
+      navigation.navigate('StackNavigator',
+        {screen:'DetalleTiqueteScreen', 
+        params:{nomUsuario, item ,dataDetalle:detalle}
+      });
+      // navigation.navigate('ProductScreen');
     } else {
       Alert.alert("Error", "Debe seleccionar un tiquete")
     }

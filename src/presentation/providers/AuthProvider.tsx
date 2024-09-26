@@ -15,7 +15,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     
     useEffect(() =>{
         console.log('El Status actual es: ', status);
-        if (status != 'checking'){
+        if (status !== 'checking'){
             if (status === 'authenticated'){
                 navigation.reset({
                     index:0,

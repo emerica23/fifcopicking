@@ -114,7 +114,7 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
                     height:200,
                     backgroundColor: 'grey',
                     margin: 30,
-                    borderRadius:50
+                    borderRadius:50,
                 }}
             />
         <DrawerItemList { ...props} />
