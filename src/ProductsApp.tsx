@@ -11,13 +11,11 @@ import { StackNavigator } from './presentation/navigation/StackNavigator';
 import { useColorScheme } from 'react-native';
 import { AuthProvider } from './presentation/providers/AuthProvider';
 import { SideMenuNavigator } from './presentation/navigation/SideMenuNavigator';
+import { DrawerNavigator } from './presentation/navigation/DrawerNavigator';
 
 export const ProductsApp = () => {
     const colorScheme = useColorScheme();
     const theme = colorScheme === 'dark' ? eva.dark : eva.light;
-    // const backgroundColor = (colorScheme === 'dark')
-    //     ? theme['color-basic-800']
-    //     : theme['color-basic-1000'];
 
     return (
         <>
@@ -27,6 +25,7 @@ export const ProductsApp = () => {
                 <AuthProvider>
                     {/* <StackNavigator/> */}
                     <SideMenuNavigator/>
+                    {/* <DrawerNavigator/> */}
                 </AuthProvider>
             </NavigationContainer>
             </ApplicationProvider>

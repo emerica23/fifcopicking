@@ -17,10 +17,11 @@ import { LoginScreen } from '../screens/auth/LoginScreen';
 import { ChequeoCamionesScreen } from '../screens/fifco/ChequeoCamionesScreen';
 import { LectorCodigoBarrasScreen } from '../screens/fifco/LectorCodigoBarrasScreen';
 import { AsignacionAutomaticaScreen} from '../screens/fifco/AsignacionAutomaticaScreen';
+import { ChequeoCamionesStackNavigator } from '../Navigators/Fifco/ChequeoCamionesStackNavigator';
 
 const Drawer = createDrawerNavigator();
 
-export const SideMenuNavigator = () => {
+export const SideMenuNavigator = ({navigation}:{navigation:any}) => {
 
     let userLoaded = false;
     const { logout, status } = useAuthStore();
@@ -28,7 +29,7 @@ export const SideMenuNavigator = () => {
         userLoaded = true;
     }
 
-    const navigation = useNavigation();
+    // const navigation = useNavigation();
 
     // Función para manejar el cierre de sesión
     const handleLogout = useCallback(() => {
@@ -68,25 +69,22 @@ export const SideMenuNavigator = () => {
             }}
         >
             {!userLoaded && (
-                <Drawer.Screen name="Iniciar Sesion" component={StackNavigator}/>
-                // <Drawer.Screen name="Iniciar Sesion" component={LoginScreen}/>
+                // <Drawer.Screen name="Iniciar Sesion" component={StackNavigator}/>
+                <Drawer.Screen name="Iniciar Sesion" component={LoginScreen}/>
             )}
             {userLoaded && (
                 <Drawer.Screen name="Principal"
                 component={HomeScreen}
-                options={{headerTitle:'Principal'}}
                 />
             )}
             {userLoaded && (
-                <Drawer.Screen name="Lector Codigos de Barras"
-                component={LectorCodigoBarrasScreen}
-                options={{headerTitle:'Lector Codigo Barras'}}
+                <Drawer.Screen name="ChequeoCamionesScreen"
+                component={ChequeoCamionesScreen}
                 />
             )}
             {userLoaded && (
                 <Drawer.Screen name="Asignacion Automatica" 
                 component={AsignacionAutomaticaScreen}
-                options={{headerTitle:'Asignacion Automatica'}}
                 />
             )}
             {userLoaded && (
@@ -114,7 +112,7 @@ const CustomDrawerContent = (props: DrawerContentComponentProps) => {
                     height:200,
                     backgroundColor: 'grey',
                     margin: 30,
-                    borderRadius:50
+                    borderRadius:50,
                 }}
             />
         <DrawerItemList { ...props} />
