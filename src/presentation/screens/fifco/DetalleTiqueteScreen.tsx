@@ -25,7 +25,7 @@ interface Props
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario ='00000769';
   const {item, dataDetalle} = route.params;
-  const [state, dispatch] = useReducer(authReducer, authInitialState);  
+  // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const ambiente = "";
   const [encabezado, setEncabezado] = useState(item);
@@ -97,7 +97,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const validarDetalleTiquete = (nomUsuario, encabezado,dataDetalle)=> {
     let marchamar = true;
     if (marchamar===true){
-      navigation.navigate('MarchamosCamionScreen',{nomUsuario, encabezado, dataDetalle})
+      navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle})
     }else{
       Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
     }

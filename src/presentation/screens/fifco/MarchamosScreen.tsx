@@ -7,15 +7,16 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {SelectList} from 'react-native-dropdown-select-list';
 import {Int32} from 'react-native/Libraries/Types/CodegenTypes';
 import axios from 'axios';
-import {AuthState, authReducer} from '../context/authReducer';
+// import {AuthState, authReducer} from '../context/authReducer';
 import CustomRowCamiones from '../components/CustomRowCamiones';
 import { Button, FAB } from "react-native-paper";
-import { globalStyles } from '../presentation/theme/global.styles';
+// import { globalStyles } from '../presentation/theme/global.styles';
 import { TouchableOpacity } from 'react-native';
 import { encode } from 'base-64';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../interfaces/appInterfaces'
 import { USUARIO, CLAVE, RUTA } from "@env";
+import { globalStyles } from '../../theme/global.styles';
 
 
 interface Props
@@ -23,7 +24,7 @@ interface Props
 
 export const MarchamosScreen = ({navigation, route}: Props) => {
   const {nomUsuario, encabezado, dataDetalle} = route.params;
-  const [state, dispatch] = useReducer(authReducer, authInitialState);  
+  // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const ambiente = "";
   const [marchamo1,setMarchamo1] = useState('');
