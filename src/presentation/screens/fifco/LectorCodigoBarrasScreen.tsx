@@ -73,6 +73,10 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
   };
 
   useEffect(() => {
+    navigation.setOptions({ headerShown: false });      
+  }, []);
+
+  useEffect(() => {    
     ClearData();
   }, [isFocused]);
 
@@ -300,7 +304,7 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
       {/* <WhiteLogo/> */}
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       </View>
-        <Text style={myStyle.label}>Lector de código de barras</Text>
+        {/* <Text style={myStyle.label}>Lector de código de barras</Text> */}
         <View style={myStyle.codigoBarrasInput}>
           <View>
             {/* <Svg width={200} height={100}>
@@ -378,7 +382,7 @@ const myStyle = StyleSheet.create({
     borderRadius:30,
     borderWidth:2,
     marginTop:10,
-    marginBottom:60
+    marginBottom:30
 
   },
   activityContainer: {
