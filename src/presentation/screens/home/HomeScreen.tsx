@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, Button, Image, StyleSheet } from 'react-native';
+import { View, Button, Image, StyleSheet } from 'react-native';
 import { colors } from '../../../utils/colors';
+import { Text } from '@ui-kitten/components';
 
 // HomeScreen es parte del StackNavigator
 export const HomeScreen = ({ navigation }: { navigation: any }) => {
@@ -9,6 +10,8 @@ export const HomeScreen = ({ navigation }: { navigation: any }) => {
       <View>
         <Image source={require('../../../assets/FifcoLogo.png')} style={styles.logo}/>
         <Image source={require('../../../assets/BannerFifco.png')} style={styles.banner}/>
+        <Text style={{alignSelf:'center'}} category='h1'>Bienvenido!</Text>
+
       </View>      
     </View>
   );
