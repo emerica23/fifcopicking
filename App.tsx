@@ -1,84 +1,98 @@
-import * as React from 'react';
-import { View, Button, Text } from 'react-native';
+import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createDrawerNavigator, DrawerContentComponentProps, DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
+import { createStackNavigator } from '@react-navigation/stack';
+// import { HomeScreen } from './screens/HomeScreen';
+// import { DetailsScreen } from './screens/DetailsScreen';
+import { AnotherScreen } from './screens/AnotherScreen';
+import { ChequeoCamionesScreen } from './src/presentation/screens/fifco/ChequeoCamionesScreen';
+import { DetalleTiqueteScreen } from './src/presentation/screens/fifco/DetalleTiqueteScreen';
+import { HomeScreen } from './src/presentation/screens/home/HomeScreen';
+import { Text, View } from 'react-native';
+import { AsignacionAutomaticaScreen } from './src/presentation/screens/fifco/AsignacionAutomaticaScreen';
+import { LectorCodigoBarrasScreen } from './src/presentation/screens/fifco/LectorCodigoBarrasScreen';
 
-const screensArr = [
-  {
-    id: 1,
-    color: "blue",
-    text: "Screen 1",
-    items: ["item1","item2"]
-  },
-  {
-    id: 2,
-    color: "red",
-    text: "Screen 2",
-    items: ["item2","item3"]
-  },
-  {
-    id: 3,
-    color: "green",
-    text: "Screen 3",
-    items: ["item1","item2","item3"]
-  },
-];
+// Crear el StackNavigator
+const Stack = createStackNavigator();
 
-function HomeScreen({ navigation }) {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Home Screen</Text>
-      <Button
-        title="Go to Details"
-        onPress={() => navigation.navigate('Details')}
-      />
-    </View>
-  );
-}
+const StackNavigator = () => (
+  <Stack.Navigator>
+    {/* <Stack.Screen name="HomeScreen" component={HomeScreen} /> */}
+    <Stack.Screen name="ChequeoCamionesScreen" component={ChequeoCamionesScreen} />
+    <Stack.Screen name="DetalleTiqueteScreen" component={DetalleTiqueteScreen} />
+    <Stack.Screen name="AnotherScreen" component={AnotherScreen} />
+  </Stack.Navigator>
+);
 
-function DetailsScreen({ navigation }) {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Details Screen</Text>
-      <Button
-        title="Go to Details... again"
-        onPress={() => navigation.push('Details')}
-      />
-      <Button title="Go to Home" onPress={() => navigation.navigate('Home')} />
-      <Button title="Go back" onPress={() => navigation.goBack()} />
-    </View>
-  );
-}
-const Stack = createNativeStackNavigator();
+const ChequeoCamionesNavigator = () => (
+  <Stack.Navigator>
+    {/* <Stack.Screen name="HomeScreen" component={HomeScreen} /> */}
+    <Stack.Screen name="ChequeoCamionesScreen" component={ChequeoCamionesScreen} />
+    <Stack.Screen name="DetalleTiqueteScreen" component={DetalleTiqueteScreen} />
+    <Stack.Screen name="AnotherScreen" component={AnotherScreen} />
+  </Stack.Navigator>
+);
 
-function App() {
+const LectorCodigoBarrasNavigator = () => (
+  <Stack.Navigator>
+    <Stack.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasScreen} />
+  </Stack.Navigator>
+);
 
-  const screensListArr = screensArr.map(buttonInfo => (
-    <Stack.Screen
-    key={buttonInfo.id} 
-    name={buttonInfo.text}
-    component={DetailsScreen}
-    options={{
-      headerStyle: {
-        backgroundColor: buttonInfo.color,
-      },
-      headerTintColor: '#fff',
-      headerTitleStyle: {
-        fontWeight: 'bold',
+const ChequeoTiquetesNavigator = () => (
+  <Stack.Navigator>
+    <Stack.Screen name="Asignacion Automatica" component={AsignacionAutomaticaScreen} />
+  </Stack.Navigator>
+);
+
+// Crear el DrawerNavigator
+const Drawer = createDrawerNavigator();
+
+const SideMenuNavigator = () => (
+  <Drawer.Navigator
+    drawerContent={ (props) => <CustomDrawerContent {...props} /> }
+    screenOptions = {{
+      headerShown: true,
+      drawerType:'slide',
+      drawerActiveBackgroundColor: 'blue',
+      drawerActiveTintColor: 'white',
+      drawerItemStyle: {
+          borderRadius: 100,
+          paddingHorizontal: 20,
       },
     }}
-    />
-  ));
+  >
+    <Drawer.Screen name="Home" component={HomeScreen} />
+    {/* Aquí hacemos referencia al StackNavigator como un "screen" */}
+    <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesNavigator} />
+    <Drawer.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasNavigator} />
+    <Drawer.Screen name="Chequeo de Tiquetes" component={ChequeoTiquetesNavigator} />
+    
+  </Drawer.Navigator>
+);
 
+const CustomDrawerContent = (props: DrawerContentComponentProps) => {
+  return (
+      <DrawerContentScrollView>
+          <View
+              style={{
+                  height:200,
+                  backgroundColor: 'grey',
+                  margin: 30,
+                  borderRadius:50,
+              }}
+          />
+      <DrawerItemList { ...props} />
+      <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0</Text>
+      </DrawerContentScrollView>
+  )
+}
+
+
+export const App = () => {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
-        <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }}/>
-        {/*<Stack.Screen name="Details" component={DetailsScreen} />*/}
-        {screensListArr}
-      </Stack.Navigator>
+      <SideMenuNavigator />
     </NavigationContainer>
   );
 }
-
-export default App;

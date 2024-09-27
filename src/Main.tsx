@@ -1,5 +1,5 @@
 import { NavigationContainer } from "@react-navigation/native"
-import { BottomTabNavigator } from "../src/presentation/navigators/BottomTabNavigator"
+import { BottomTabNavigator } from "./presentation/Navigators/BottomTabNavigator"
 import React from "react"
 import { ModalidadLoginScreen } from "./screens/ModalidadLoginScreen"
 

@@ -74,10 +74,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
   const [jsonData, setJsonData] = useState(null);
 
   useEffect(() => {
-    navigation.setOptions({
-      title: 'Pool de Tiquetes',
-    });
-
+    navigation.setOptions({ headerShown: false });      
     getPoolTiquetes();
 
   }, []);

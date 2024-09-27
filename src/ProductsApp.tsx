@@ -11,6 +11,7 @@ import { StackNavigator } from './presentation/navigation/StackNavigator';
 import { useColorScheme } from 'react-native';
 import { AuthProvider } from './presentation/providers/AuthProvider';
 import { SideMenuNavigator } from './presentation/navigation/SideMenuNavigator';
+import { DrawerNavigator } from './presentation/navigation/DrawerNavigator';
 
 export const ProductsApp = () => {
     const colorScheme = useColorScheme();
@@ -24,6 +25,7 @@ export const ProductsApp = () => {
                 <AuthProvider>
                     {/* <StackNavigator/> */}
                     <SideMenuNavigator/>
+                    {/* <DrawerNavigator/> */}
                 </AuthProvider>
             </NavigationContainer>
             </ApplicationProvider>

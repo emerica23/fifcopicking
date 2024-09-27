@@ -18,13 +18,18 @@ import { globalStyles } from '../../theme/global.styles';
 import CustomRowCamiones from '../../../components/CustomRowCamiones';
 import { DetalleTiqueteScreen} from '../../screens/fifco/DetalleTiqueteScreen';
 import { RootStackParams } from '../../StackNavigator';
+import { useNavigation } from '@react-navigation/native';
+import { ChequeoCamionesNavigationProp } from '../../Navigators/NavigationRoutes';
 
-interface Props
+// interface Props
   // extends StackScreenProps<ProductsStackParams, 'ProductsScreen'> {}
-  extends StackScreenProps<RootStackParams,'ChequeoCamionesScreen'> {}
+  // extends StackScreenProps<RootStackParams,'ChequeoCamionesScreen'> {}
 
-export const ChequeoCamionesScreen = ({navigation}: Props) => {
+// export const ChequeoCamionesScreen = ({navigation}: Props) => {
+export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const nomUsuario = "00000769"
+  // const navigation = useNavigation<ChequeoCamionesNavigationProp>();
+
 //   const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [marchamo1,setMarchamo1] = useState('');
@@ -36,10 +41,7 @@ export const ChequeoCamionesScreen = ({navigation}: Props) => {
 
 
   useEffect(() => {
-    // navigation.setOptions({
-    //   title: 'Pool de Guias',
-    // });      
-    console.log("navigation: ",navigation.navigate);
+    navigation.setOptions({ headerShown: false });      
     getPoolTiquetes(); //REVISAR ESTA LINEA
   }, []);
 
@@ -122,9 +124,9 @@ export const ChequeoCamionesScreen = ({navigation}: Props) => {
         descripcion: item.MAKTX,
         status: (item.STATUS_LINEA != null ? item.STATUS_LINEA !=  null : "Pendiente"),
         bahia: item.BAHIA,
-        werks: item.WERKS
-      })
-      indiceDetalle +=1;
+        werks: item.WERKS,
+      });
+      indiceDetalle += 1;
 
   });
   return {"maestro":maestro,"detalle":detalle};
@@ -405,14 +407,11 @@ export const ChequeoCamionesScreen = ({navigation}: Props) => {
 
   const showProductos = (item: DetalleItem) => {
     if (item){
-      const detalle = filterDataByGuia(item.guia)
-      console.log("DETALLE", detalle);
-
-      navigation.navigate('StackNavigator',
-        {screen:'DetalleTiqueteScreen', 
-        params:{nomUsuario, item ,dataDetalle:detalle}
-      });
-      // navigation.navigate('ProductScreen');
+      const detalle = filterDataByGuia(item.guia);
+      navigation.navigate('DetalleTiqueteScreen', 
+        {nomUsuario, item ,dataDetalle:detalle}
+      );
+      
     } else {
       Alert.alert("Error", "Debe seleccionar un tiquete")
     }
