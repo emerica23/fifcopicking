@@ -7,7 +7,6 @@ import { useTiqueteStore } from '../store/tiquete-store';
 import { Card } from './Card';
 // import { globalStyles } from '../config/theme/theme';
 import { globalStyles } from '../presentation/theme/global.styles';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { encode } from 'base-64';
 import Config from "react-native-config";
 import { validatePathConfig } from '@react-navigation/native';
@@ -552,11 +551,15 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
     <View style={styles.container}>
         <View flexDirection='column'>
           <View flexDirection="row">
-            <Icon
+            <Text style={{...globalStyles.cellMed }}>
+              <MyIcon name='radio-button-on' color={iconColor} />
+            </Text>
+            
+            {/* <Icon
               style={{...styles.cellPeq, color: iconColor }}
               name="radio-button-on-outline"
               size={20}
-            />
+            /> */}
             <Text style={styles.cellExGrde}>{item.descripcion}</Text>
             <Text style={{...styles.cellGrde, textAlign:'left'}}>{item.codigoMaterial}</Text>
             <Text style={styles.cellExGrde}>{causaRechazoSelected}</Text>            

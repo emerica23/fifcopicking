@@ -23,7 +23,6 @@ import {
 } from 'react-native';
 
 import {ProductsStackParams} from '../navigator/ProductsNavigator';
-import Icon from 'react-native-vector-icons/Ionicons';
 import {SelectList} from 'react-native-dropdown-select-list';
 import {Int32} from 'react-native/Libraries/Types/CodegenTypes';
 import {EntradaValores} from '../components/EntradaValores';
@@ -42,6 +41,7 @@ import Config from 'react-native-config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { err } from 'react-native-svg';
 import { USUARIO, CLAVE, RUTA } from "@env";
+import { MyIcon } from '../../components/ui/MyIcon';
 
 
 interface Props
@@ -418,11 +418,9 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
       <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
         <View style={styles.row}>
           <Text style={styles.cellPeq}>{item.id}</Text>
-          <Icon
-            style={{...styles.cellPeq, color: item.color}}
-            name="radio-button-on-outline"
-            size={20}
-          />
+          <Text style={{...globalStyles.cellMed }}>
+              <MyIcon name='radio-button-on' color={item.color} />
+            </Text>
           <Text style={styles.cellPeq}>{item.cam}</Text>
           <Text style={styles.cellPeq}>{item.zona}</Text>
           <Text style={styles.cellMed}>{item.tpTarima}</Text>

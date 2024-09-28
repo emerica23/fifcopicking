@@ -21,6 +21,7 @@ import { RootStackParams } from '../../StackNavigator';
 import { useNavigation } from '@react-navigation/native';
 import { ChequeoCamionesNavigationProp } from '../../Navigators/NavigationRoutes';
 import { solicitaGuias } from '../../../actions/products/solicita-guia';
+import { MyIcon } from '../../components/ui/MyIcon';
 
 // interface Props
   // extends StackScreenProps<ProductsStackParams, 'ProductsScreen'> {}
@@ -440,11 +441,9 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
         <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
           <View style={globalStyles.row}>
             <Text style={globalStyles.cellPeq}>{item.id}</Text>
-            <Icon
-              style={{...globalStyles.cellPeq, color: item.color}}
-              name="radio-button-on-outline"
-              size={20}
-            />
+            <Text style={{...globalStyles.cellMed }}>
+              <MyIcon name='radio-button-on' color={item.color} />
+            </Text>
             <Text style={globalStyles.cellPeq}>{item.cam}</Text>
             <Text style={globalStyles.cellPeq}>{item.zona}</Text>
             <Text style={globalStyles.cellPeq}>{item.mj}</Text>

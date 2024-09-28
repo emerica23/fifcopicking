@@ -10,13 +10,13 @@ interface Props{
 
 export const MyIcon = ({name, color, white = false}: Props) => {
     const theme = useTheme();
-
     if (white){
         color = theme['color-info-100'];
     } else if ( !color){
         color = theme['text-basic-color'];
     } else {
-        color = theme[color] ?? theme['text-basic-color'];
+        // color = theme[color] ?? theme['text-basic-color'];
+        color = color;
     }
 
     return <Icon name={name} fill={color} style={style.icon} />              

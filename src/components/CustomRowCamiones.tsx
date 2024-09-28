@@ -15,6 +15,7 @@ import InputWithIcon from '../components/InputWithIcon';
 import { FAB, Button, PaperProvider, TextInput } from "react-native-paper";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Causa } from '../interfaces/appInterfaces';
+import { MyIcon } from '../presentation/components/ui/MyIcon';
 
 
 interface Estados {
@@ -33,18 +34,6 @@ status: string;
 bahia:string;
 cantidadConfirmada:number;
 }
-
-
-// interface Causa {
-//   MANDT: string;
-//   IDCAUSA: string;
-//   SEMAFORO: string;
-//   FECHA: string;
-//   HORA: string;
-//   TIPO_ERROR: string;
-//   DESCRIPCION: string;
-//   USUARIO: string;
-// }
 
 
 const authInitialState: AuthState = {
@@ -170,14 +159,8 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTota
           <View flexDirection="row">
           </View>
           <View flexDirection="row" alignItems="center">
-              <View flexDirection="row">
-                {/* <Text style={styles.headerTextMed}>Cantidad</Text> */}
-                <Icon
-                  style={{...styles.cellPeq, color: iconColor }}
-                  name="radio-button-on-outline"
-                  size={20}
-                />
-
+              <View flexDirection="row" style={{alignContent:'center', alignItems:'center'}}>
+                <MyIcon name='radio-button-on' color={item.color} />
                 <TextInput
                   ref={inputRef}
                   style={{...globalStyles.input, width:100, textAlign:'right'}}
@@ -185,9 +168,9 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTota
                   defaultValue={item.cantidad.toString()}
                   autoCorrect={false}
                   maxLength={8}
-                  // onChangeText={setCantidad}
+                  onChangeText={setCantidad}
                   onChangeText={text => setCantidad(text)}
-                  // onBlur={updateCantidad}
+                  onBlur={updateCantidad}
                   editable={item.status === 'Pendiente' ? true : false}
                   onBlur={()=> updateCantidad(item.id,cantidad)}
                   onFocus={(event)=> {event.target.select}}
