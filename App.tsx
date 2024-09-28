@@ -138,7 +138,6 @@ const handleLogout = useCallback(() => {
 export const App = () => {
   const colorScheme = useColorScheme();
   const theme = colorScheme === 'dark' ? eva.dark : eva.light;
-
   return (
     <>
       <IconRegistry icons={EvaIconsPack} />

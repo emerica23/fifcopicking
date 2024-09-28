@@ -304,7 +304,6 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
       {/* <WhiteLogo/> */}
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       </View>
-        {/* <Text style={myStyle.label}>Lector de código de barras</Text> */}
         <View style={myStyle.codigoBarrasInput}>
           <View>
             {/* <Svg width={200} height={100}>
