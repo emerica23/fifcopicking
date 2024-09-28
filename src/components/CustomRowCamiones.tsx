@@ -134,11 +134,13 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTota
                 text: 'Si', 
                 onPress: () => { 
                   // Actualizar el valor del control Input
+                  console.log("Nueva cantidad: ", cantidad);
                   if (inputRef.current) {
                     inputRef.current.setNativeProps({ text: cantidad.toString() });
                   }
                   // Actualizar el estado si es necesario
                   setCantidad(cantidad);
+                  item.cantidad = cantidad;
                   resolve("Cantidad actualizada");
                 }
               }
