@@ -17,6 +17,7 @@ import { TouchableOpacity } from 'react-native';
 import { encode } from 'base-64';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces';
+import { MyIcon } from '../../components/ui/MyIcon';
 
 
 interface Props
@@ -116,11 +117,12 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           <Text style={globalStyles.cellExGrde}>{item.descripcion}</Text>
         </View> */}
         <View>
-          <Icon
-            style={{...globalStyles.cellPeq, color: item.color}}
+          <MyIcon name='arrow-forward-outline' white/>          
+          {/* <Icon
+            style={{...globalStyles.cellPeq, color: item.color}}            
             name="radio-button-on-outline"
             size={20}
-          />
+          /> */}
           <TextInput            
             style={{
               ...globalStyles.cellMed,
@@ -181,6 +183,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     <View>
       <ScrollView horizontal>
         <SectionList                  
+          ListHeaderComponent={() => <Text style={{ fontWeight:'bold', color:'white', fontSize:22, marginBottom:10, alignSelf:'center'}}>DETALLE</Text>}
           sections={seccionesArray}
           keyExtractor={(item, index) => item.guia + index}
           renderItem={({ item, section }) => (
@@ -258,12 +261,16 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
 const styles = StyleSheet.create({
   headerContainer: {
-    backgroundColor: '#ddd',
+    backgroundColor: '#002983',
     padding: 10,
+    alignSelf:'center',
+
   },
   headerText: {
-    fontSize: 18,
+    color: 'white',
+    fontSize: 20,
     fontWeight: 'bold',
+    width:'100%',
   },
   itemContainer: {
     paddingHorizontal: 20,

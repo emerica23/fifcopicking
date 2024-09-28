@@ -17,7 +17,6 @@ import { AuthProvider } from './src/context/AuthContext';
 // import { useAuthStore } from '../store/auth/useAuthStore';
 import { LoginScreen } from './src/presentation/screens/auth/LoginScreen';
 import { useAuthStore } from './src/presentation/store/auth/useAuthStore';
-import SectionListApp from './src/presentation/screens/fifco/SectionList';
 
 // Crear el StackNavigator
 const Stack = createStackNavigator();
@@ -118,7 +117,6 @@ const handleLogout = useCallback(() => {
           <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesNavigator} />
           <Drawer.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasNavigator} />
           <Drawer.Screen name="Chequeo de Tiquetes" component={ChequeoTiquetesNavigator} />
-          <Drawer.Screen name="SectionList" component={SectionListApp} />
           <Drawer.Screen
                 name="Cerrar Sesion"
                 component={StackNavigator}
