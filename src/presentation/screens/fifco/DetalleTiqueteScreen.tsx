@@ -1,7 +1,8 @@
 import {StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/stack';
 import React, {useContext, useEffect, useState, useReducer, Component} from 'react';
 import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
-  Alert, Keyboard, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+  Alert, Keyboard, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, 
+  SectionList} from 'react-native';
 import {ProductsStackParams} from '../navigator/ProductsNavigator';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SelectList} from 'react-native-dropdown-select-list';
@@ -32,7 +33,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     navigation.setOptions({
       title: 'Detalle de la Guia',
     });      
-    console.log('item', item);
     console.log('Detalle', dataDetalle);
   }, []);
 
@@ -149,24 +149,58 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       );
     };
 
-    return (
-      <KeyboardAwareScrollView>
-      <View>
-        <ScrollView horizontal>
-          <FlatList
-            style={{marginTop: 30}}
-            data={dataDetalle}
-            renderItem={({item, index}) => (
-              <CustomRowCamiones item={item} index={index} calcularTotal={calcularTotal}/>
-            )}
-            keyExtractor={(item, index) => index.toString()} // Utiliza un identificador único para cada fila
-            keyboardShouldPersistTaps="handled"
-          />
-        </ScrollView>
-        <Text>Total: {total}</Text>
-      </View>
-      </KeyboardAwareScrollView>
-    );
+ // Estado para controlar las secciones expandidas o colapsadas
+ const [expandedSections, setExpandedSections] = useState({});
+     
+  // Agrupar los datos por el campo bahia
+    const secciones = dataDetalle.reduce((result, item) => {
+      const { bahia } = item;
+      if (!result[bahia]) {
+        result[bahia] = [];
+      }
+      result[bahia].push(item);
+      return result;
+    }, {});
+  
+  // Convertimos el objeto de agrupación en un array con `title` y `data`
+  const seccionesArray = Object.keys(secciones).map(key => ({
+    title: `Bahia ${key}`,
+    data: secciones[key],
+  }));
+
+  // Función para manejar la expansión o colapso de una sección
+  const toggleSection = (bahia) => {
+    setExpandedSections(prevState => ({
+      ...prevState,
+      [bahia]: !prevState[bahia],
+    }));
+  };
+
+  return (
+    <KeyboardAwareScrollView>
+    <View>
+      <ScrollView horizontal>
+        <SectionList                  
+          sections={seccionesArray}
+          keyExtractor={(item, index) => item.guia + index}
+          renderItem={({ item, section }) => (
+            expandedSections[section.title] && (
+              <CustomRowCamiones item={item} index={section} calcularTotal={calcularTotal}/>
+            )
+          )}
+          renderSectionHeader={({ section }) => (
+            <TouchableOpacity onPress={() => toggleSection(section.title)}>
+              <View style={styles.headerContainer}>
+                <Text style={styles.headerText}>{section.title}</Text>
+              </View>
+            </TouchableOpacity>
+          )}
+        />
+      </ScrollView>
+      <Text>Total: {total}</Text>
+    </View>
+    </KeyboardAwareScrollView>
+  );
   };
 
   return (
@@ -200,14 +234,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             </View>
           </View>        
         </View>
-        <Text style={{fontSize:20, alignSelf:'center', color:'black', fontWeight:'bold'}}>DETALLE TIQUETE</Text>
-        {/* <View flexDirection="row">
-          <Text style={globalStyles.headerTextMed}>Est. Act.</Text>
-          <Text style={globalStyles.headerTextExGrde}>Lineas</Text>
-        </View> */}
       </View>
         <TableDetail />
-        {/* <View style={{height:150}}> */}
       <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
@@ -226,3 +254,23 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   </KeyboardAvoidingView>    
   );
 };
+
+
+const styles = StyleSheet.create({
+  headerContainer: {
+    backgroundColor: '#ddd',
+    padding: 10,
+  },
+  headerText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  itemContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    backgroundColor: '#f9f9f9',    
+  },
+  itemText: {
+    fontSize: 16,
+  },
+});
