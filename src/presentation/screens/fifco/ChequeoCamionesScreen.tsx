@@ -20,6 +20,7 @@ import { DetalleTiqueteScreen} from '../../screens/fifco/DetalleTiqueteScreen';
 import { RootStackParams } from '../../StackNavigator';
 import { useNavigation } from '@react-navigation/native';
 import { ChequeoCamionesNavigationProp } from '../../Navigators/NavigationRoutes';
+import { solicitaGuias } from '../../../actions/products/solicita-guia';
 
 // interface Props
   // extends StackScreenProps<ProductsStackParams, 'ProductsScreen'> {}
@@ -134,6 +135,9 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   }
 
   const getPoolTiquetes = async() => {
+    const result = await solicitaGuias();
+    console.log(result);
+  
     setLoading(true);
       try {
    

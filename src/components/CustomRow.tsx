@@ -16,6 +16,7 @@ import { FAB, Button, PaperProvider } from "react-native-paper";
 
 import { err } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { USUARIO, CLAVE, RUTA } from "@env";
 
 interface Estados {
     key: string
@@ -196,7 +197,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
 
       const usuario= await AsyncStorage.getItem('usuarioSap');   
       const clave = await AsyncStorage.getItem('claveSap');   
-      const url = await AsyncStorage.getItem('urlProduccion')+'/ws_STATUS_LINEA_TARIMA_V2'
+      const url = await RUTA+'/ws_STATUS_LINEA_TARIMA_V2'
       // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_STATUS_LINEA_TARIMA_V2'
 
       let config = {
@@ -264,7 +265,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
         
         const usuario= await AsyncStorage.getItem('usuarioSap');   
         const clave = await AsyncStorage.getItem('claveSap');   
-        const url = await AsyncStorage.getItem('urlProduccion')+'/ws_ZWM_CONFIRMA_TARIMA_V2'
+        const url = await RUTA+'/ws_ZWM_CONFIRMA_TARIMA_V2'
         // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CONFIRMA_TARIMA_V2'
 
         let config = {

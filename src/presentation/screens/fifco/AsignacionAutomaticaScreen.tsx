@@ -382,6 +382,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
     if (item){
       setSelectedTicket(item.guia);
       const filtered = filterDataByGuia(item.guia);
+      console.log("Detalle de Tiquete: ", filtered);
       setFilteredData(filtered);
       changeLineasTiquete(filtered);    
       setModalVisible(true);

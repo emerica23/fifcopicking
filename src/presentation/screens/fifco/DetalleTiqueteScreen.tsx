@@ -1,7 +1,8 @@
 import {StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/stack';
 import React, {useContext, useEffect, useState, useReducer, Component} from 'react';
 import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
-  Alert, Keyboard, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+  Alert, Keyboard, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, 
+  SectionList} from 'react-native';
 import {ProductsStackParams} from '../navigator/ProductsNavigator';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SelectList} from 'react-native-dropdown-select-list';
@@ -16,23 +17,23 @@ import { TouchableOpacity } from 'react-native';
 import { encode } from 'base-64';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces';
-import { USUARIO, CLAVE, RUTA } from "@env";
 
 
 interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
-  const nomUsuario ='00000769';
+  const nomUsuario = '00000769';
+
   const {item, dataDetalle} = route.params;
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
-  const ambiente = "";
   const [encabezado, setEncabezado] = useState(item);
   useEffect(() => {
     navigation.setOptions({
-      title: 'Detalle de la Guia del Camion',
+      title: 'Detalle de la Guia',
     });      
+    console.log('Detalle', dataDetalle);
   }, []);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -85,6 +86,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     if (item){
       setSelectedTicket(item.guia);
       const filtered = filterDataByGuia(item.guia);
+      console.log("Datos filtrados", filtered);
       setFilteredData(filtered);
       const resultado = sumarizarTotal(filtered);
       setTotalCantidad(resultado);
@@ -101,105 +103,18 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }else{
       Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
     }
-  }              
+  }
 
-  const cambiarTiquete = () => {
-    console.log(selected);
-    if (selected === 'Rechazado') {
-      console.log('FUE RECHAZADO');
-      // showCausaRechazo();
-    } else if (selected === 'Aprobado') {
-      console.log('FUE APROBADO');
-    } else {
-      console.log('PENDIENTE');
-    }
-  };
-
-  // Callback function to update the Dropdown value
-  const TablaTiquetes = () => {
-    const renderItem = ({item}) => (
-      <View style={{height:35}}>
-        <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
-          <View style={globalStyles.row}>
-            <Text style={globalStyles.cellPeq}>{item.id}</Text>
-            <Icon
-              style={{...globalStyles.cellPeq, color: item.color}}
-              name="radio-button-on-outline"
-              size={20}
-            />
-            <Text style={globalStyles.cellPeq}>{item.cam}</Text>
-            <Text style={globalStyles.cellPeq}>{item.zona}</Text>
-            <Text style={globalStyles.cellPeq}>{item.mj}</Text>
-            <Text style={globalStyles.cellGrde}>{item.guia}</Text>
-            <Text style={globalStyles.cellPeq}>{item.viajes}</Text>
-            <Text style={globalStyles.cellMed}>{item.estado}</Text>
-          </View>
-        </TouchableOpacity>
-      </View>
-    );
-
-    function buscarEstadoPorValor(valor: string): Estados | undefined {
-      return estados.find(estado => estado.value === valor);
-    }
-
-    // Función para mostrar un mensaje con el ID de la fila seleccionada
-    const showRowTiquetesId = item => {
-      console.log('Item: ', item);
-      setSelectedRow(item);
-      setSelectedTicket(item.guia);
-      setSelected({key: item.id, value: item.responsable});
-      setMiAuxiliar({key: item.id, value: item.responsable}); // Update selected value for SelectList
-      const estadoEncontrado = buscarEstadoPorValor(item.estado);
-      console.log('Estado encontrado: ', estadoEncontrado);
-      // setMiEstado({key:item.id, value: item.estado})
-      setMiEstado(estadoEncontrado);
-    };
-
-    return (
-      <KeyboardAvoidingView>
-        {/* <View style={globalStyles.container}> */}
-        <View>
-          {loading && <ActivityIndicator size="large" color="#ffffff" />}
-
-          {/* <View><WhiteLogo/></View> */}
-          <ImageBackground
-            source={require('../../../assets/FifcoBackground2.png')}
-            resizeMode='cover'            
-            style={{flex:1}}
-            >
-          <View>
-            {/* Encabezado de la tabla */}
-            <View style={globalStyles.header}>
-              <Text style={globalStyles.headerTextPeq}>ID</Text>
-              <Text style={globalStyles.headerTextMed}>ESTADO</Text>
-              <Text style={globalStyles.headerTextPeq}>CAM</Text>
-              <Text style={globalStyles.headerTextPeq}>ZONA</Text>
-              <Text style={globalStyles.headerTextPeq}>MJ</Text>
-              <Text style={globalStyles.headerTextGrde}>GUIA</Text>
-              <Text style={globalStyles.headerTextPeq}>VIAJES</Text>
-              <Text style={globalStyles.headerTextMed}>ESTADO</Text>
-            </View>
-            {/* Cuerpo de la tabla */}
-            <FlatList
-              style={{marginTop: 30}}
-              // data={data}
-              data={poolTiquetes}
-              renderItem={renderItem}
-              keyExtractor={item => item.id}
-              keyboardShouldPersistTaps="handled"
-            />
-          </View>
-          </ImageBackground>        
-        </View>      
-      </KeyboardAvoidingView>
-    );
-  };
 
   const TableDetail = () => {
     // Renderizar cada fila de la tabla
     const renderItem = ({detalle}) => (           
       <TouchableOpacity>
         {/* <View style={globalStyles.row}> */}
+        {/* <View>
+          <Text style={globalStyles.cellMed}>{item.codigoMaterial}</Text>
+          <Text style={globalStyles.cellExGrde}>{item.descripcion}</Text>
+        </View> */}
         <View>
           <Icon
             style={{...globalStyles.cellPeq, color: item.color}}
@@ -220,8 +135,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             selectTextOnFocus={true}
             keyboardType="numeric"
           />
-          <Text style={globalStyles.cellMed}>{item.codigoMaterial}</Text>
-          <Text style={globalStyles.cellExGrde}>{item.descripcion}</Text>
         </View>
       </TouchableOpacity>
     );
@@ -236,24 +149,58 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       );
     };
 
-    return (
-      <KeyboardAwareScrollView>
-      <View>
-        <ScrollView horizontal>
-          <FlatList
-            style={{marginTop: 30}}
-            data={dataDetalle}
-            renderItem={({item, index}) => (
-              <CustomRowCamiones item={item} index={index} calcularTotal={calcularTotal}/>
-            )}
-            keyExtractor={(item, index) => index.toString()} // Utiliza un identificador único para cada fila
-            keyboardShouldPersistTaps="handled"
-          />
-        </ScrollView>
-        <Text>Total: {total}</Text>
-      </View>
-      </KeyboardAwareScrollView>
-    );
+ // Estado para controlar las secciones expandidas o colapsadas
+ const [expandedSections, setExpandedSections] = useState({});
+     
+  // Agrupar los datos por el campo bahia
+    const secciones = dataDetalle.reduce((result, item) => {
+      const { bahia } = item;
+      if (!result[bahia]) {
+        result[bahia] = [];
+      }
+      result[bahia].push(item);
+      return result;
+    }, {});
+  
+  // Convertimos el objeto de agrupación en un array con `title` y `data`
+  const seccionesArray = Object.keys(secciones).map(key => ({
+    title: `Bahia ${key}`,
+    data: secciones[key],
+  }));
+
+  // Función para manejar la expansión o colapso de una sección
+  const toggleSection = (bahia) => {
+    setExpandedSections(prevState => ({
+      ...prevState,
+      [bahia]: !prevState[bahia],
+    }));
+  };
+
+  return (
+    <KeyboardAwareScrollView>
+    <View>
+      <ScrollView horizontal>
+        <SectionList                  
+          sections={seccionesArray}
+          keyExtractor={(item, index) => item.guia + index}
+          renderItem={({ item, section }) => (
+            expandedSections[section.title] && (
+              <CustomRowCamiones item={item} index={section} calcularTotal={calcularTotal}/>
+            )
+          )}
+          renderSectionHeader={({ section }) => (
+            <TouchableOpacity onPress={() => toggleSection(section.title)}>
+              <View style={styles.headerContainer}>
+                <Text style={styles.headerText}>{section.title}</Text>
+              </View>
+            </TouchableOpacity>
+          )}
+        />
+      </ScrollView>
+      <Text>Total: {total}</Text>
+    </View>
+    </KeyboardAwareScrollView>
+  );
   };
 
   return (
@@ -263,10 +210,10 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
     >
     <View style={{backgroundColor:'#01a7e1', height:'100%'}}>
-      <View style={{height:120}}>
+      <View style={{height:80}}>
         <View flexDirection="row">
           <View style={{marginLeft:10}}>
-            <Text style={{fontSize: 20, color:"white", alignSelf:'center'}}>
+            <Text style={{fontSize: 20, color:"white", alignContent:'center'}}>
               Número de Tiquete: {encabezado.guia}
             </Text>
             <View flexDirection="row" style={{alignContent:'center'}}>
@@ -287,15 +234,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             </View>
           </View>        
         </View>
-        <Text style={{fontSize:20, color:'black', fontWeight:'bold'}}>DETALLE TIQUETE</Text>
-        <View flexDirection="row">
-          <Text style={globalStyles.headerTextMed}>Est. Act.</Text>
-          <Text style={globalStyles.headerTextExGrde}>Descripción</Text>
-          <Text style={{...globalStyles.headerTextGrde, height:150}}>Cod Producto</Text>
-        </View>
       </View>
         <TableDetail />
-        {/* <View style={{height:150}}> */}
       <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
@@ -314,3 +254,23 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   </KeyboardAvoidingView>    
   );
 };
+
+
+const styles = StyleSheet.create({
+  headerContainer: {
+    backgroundColor: '#ddd',
+    padding: 10,
+  },
+  headerText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  itemContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    backgroundColor: '#f9f9f9',    
+  },
+  itemText: {
+    fontSize: 16,
+  },
+});
