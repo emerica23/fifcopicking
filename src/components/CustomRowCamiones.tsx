@@ -177,7 +177,6 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTota
                   name="radio-button-on-outline"
                   size={20}
                 />
-
                 <TextInput
                   ref={inputRef}
                   style={{...globalStyles.input, width:100, textAlign:'right'}}
