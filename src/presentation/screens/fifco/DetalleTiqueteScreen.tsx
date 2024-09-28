@@ -16,23 +16,23 @@ import { TouchableOpacity } from 'react-native';
 import { encode } from 'base-64';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces';
-import { USUARIO, CLAVE, RUTA } from "@env";
 
 
 interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
-  const nomUsuario ='00000769';
+  const nomUsuario = '00000769';
+
   const {item, dataDetalle} = route.params;
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
-  const ambiente = "";
   const [encabezado, setEncabezado] = useState(item);
   useEffect(() => {
     navigation.setOptions({
       title: 'Detalle de la Guia',
     });      
+    console.log('item', item);
     console.log('Detalle', dataDetalle);
   }, []);
 
@@ -176,10 +176,10 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
     >
     <View style={{backgroundColor:'#01a7e1', height:'100%'}}>
-      <View style={{height:120}}>
+      <View style={{height:80}}>
         <View flexDirection="row">
           <View style={{marginLeft:10}}>
-            <Text style={{fontSize: 20, color:"white", alignSelf:'center'}}>
+            <Text style={{fontSize: 20, color:"white", alignContent:'center'}}>
               Número de Tiquete: {encabezado.guia}
             </Text>
             <View flexDirection="row" style={{alignContent:'center'}}>
@@ -200,13 +200,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             </View>
           </View>        
         </View>
-        <Text style={{fontSize:20, color:'black', fontWeight:'bold'}}>DETALLE TIQUETE</Text>
-        <View flexDirection="row">
+        <Text style={{fontSize:20, alignSelf:'center', color:'black', fontWeight:'bold'}}>DETALLE TIQUETE</Text>
+        {/* <View flexDirection="row">
           <Text style={globalStyles.headerTextMed}>Est. Act.</Text>
-          <Text style={globalStyles.headerTextMed}>Bahia</Text>
-          <Text style={globalStyles.headerTextExGrde}>Descripción</Text>
-          <Text style={{...globalStyles.headerTextGrde, height:150}}>Cod Producto</Text>
-        </View>
+          <Text style={globalStyles.headerTextExGrde}>Lineas</Text>
+        </View> */}
       </View>
         <TableDetail />
         {/* <View style={{height:150}}> */}
