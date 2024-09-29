@@ -44,9 +44,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const [selectedTicket, setSelectedTicket] = useState('');
   const [selectedRow, setSelectedRow] = useState<DetalleItem>();
   const [totalCantidad, setTotalCantidad] = useState(0);
-  const [miEstado, setMiEstado] = useState<Estados>();
-  const [miAuxiliar, setMiAuxiliar] = useState<IAuxiliar>();
-  const [selected, setSelected] = useState('');
+  const [detalle, setDetalle] = useState(dataDetalle); // Almacena los detalles con las cantidades modificadas
+
   const [cantidad, setCantidad] = useState(0);
   const [filteredData, setFilteredData] = useState<DetalleItem[]>([]);
   const [poolTiquetes, setPoolTiquetes] = useState(null);
@@ -76,11 +75,48 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     );
     return sumaTotal;
   };
-  const calcularTotal = (cantidades) => {
-    const nuevoTotal = cantidades.reduce((acumulador, cantidad) => acumulador + parseInt(cantidad), 0);
-    setTotal(nuevoTotal);
+  
+  // Función para recalcular el total de cantidades
+  const recalcularTotalCantidad = (nuevoDetalle: DetalleItem[]) => {
+    const total = nuevoDetalle.reduce((acumulador, item) => {
+      const cantidad = Number(item.cantidad) || 0;
+      return acumulador + cantidad;
+    }, 0);
+    setTotalCantidad(total); // Actualiza el total de cantidades
+  };
+   
+  // Función para manejar la actualización de la cantidad
+  const handleUpdateCantidad = (guia: string, nuevaCantidad: number) => {
+    // Actualizar la cantidad en el detalle
+    const nuevoDetalle = detalle.map(item => 
+      item.guia === guia ? {...item, cantidad: nuevaCantidad} : item
+    );
+
+    // Actualizar el estado del detalle
+    setDetalle(nuevoDetalle);
+
+    // Recalcular el total de cantidades
+    recalcularTotalCantidad(nuevoDetalle);
   };
 
+  const calcularTotal = () => {
+    // Usa reduce para sumar todas las cantidades
+    const total = dataDetalle.reduce((acumulador, item) => {
+      // Verifica que el campo 'cantidad' esté presente y sea numérico
+      const cantidad = Number(item.cantidad) || 0; 
+      return acumulador + cantidad;
+    }, 0);
+    setTotal(total);
+    return total;    
+  };
+
+  
+  useEffect(() => {
+    const total = calcularTotal();
+    setTotalCantidad(total); // Actualiza el estado del total de cantidad
+  }, [dataDetalle]);
+  
+  
   const showProductos = (item: DetalleItem) => {
     console.log("GUIA A MOSTRAR", item);
     if (item){
@@ -118,11 +154,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         </View> */}
         <View>
           <MyIcon name='arrow-forward-outline' white/>          
-          {/* <Icon
-            style={{...globalStyles.cellPeq, color: item.color}}            
-            name="radio-button-on-outline"
-            size={20}
-          /> */}
           <TextInput            
             style={{
               ...globalStyles.cellMed,
@@ -133,7 +164,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             }}
             value={item.cantidad.toString()}
             onChange={()=> Alert.alert("Cambio")}
-            //onChangeText={text => updateCantidad(item.id, parseInt(text, 10))}
             selectTextOnFocus={true}
             keyboardType="numeric"
           />
@@ -189,7 +219,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           keyExtractor={(item, index) => item.guia + index}
           renderItem={({ item, section }) => (
             expandedSections[section.title] && (
-              <CustomRowCamiones item={item} index={section} calcularTotal={calcularTotal}/>
+              <CustomRowCamiones 
+                item={item} 
+                index={section} 
+                onUpdateCantidad={handleUpdateCantidad} // Pasar la función de actualización
+                />
             )
           )}
           renderSectionHeader={({ section }) => (
@@ -201,7 +235,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           )}
         />
       </ScrollView>
-      <Text>Total: {total}</Text>
+      <Text>Total: {totalCantidad}</Text>
     </View>
     </KeyboardAwareScrollView>
   );
