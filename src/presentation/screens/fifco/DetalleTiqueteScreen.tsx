@@ -98,8 +98,9 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   const validarDetalleTiquete = (nomUsuario, encabezado,dataDetalle)=> {
     let marchamar = true;
-    if (marchamar===true){
-      navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle})
+    if (marchamar === true){
+      // console.log("Contenido detalle", dataDetalle);
+      navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle});
     }else{
       Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
     }

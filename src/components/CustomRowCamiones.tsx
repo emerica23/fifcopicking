@@ -62,147 +62,68 @@ const authInitialState: AuthState = {
     index: number;
   }
 
-const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => {
-  const [miEstado, setMiEstado] = useState({key:'P',value:'Pendiente', color:'yellow'}); // estadoInicial es el estado inicial para cada fila
-  const [selected, setSelected] = useState("");
-  const [selectedTicket, setSelectedTicket] = useState("");
-  const [showModal, setShowModal] = useState(false);
-  const [modalCausaRechazoVisible, setModalCausaRechazoVisible] = useState(false);
-  const [filteredData, setFilteredData] = useState<DetalleItem[]>([]);
-  const [selectedRow, setSelectedRow] = useState<DetalleItem>();
-  const [causaRechazo, setCausaRechazo] = useState();
-  const [causaRechazoSelected, setCausaRechazoSelected] = useState("");
-  const [state, dispatch] = useReducer(authReducer, authInitialState);  
-  const [loading, setLoading] = useState(false);
+  const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => {
+    const [miEstado, setMiEstado] = useState({ key: 'P', value: 'Pendiente', color: 'yellow' });
+    const [cantidad, setCantidad] = useState(item.cantidadConfirmada?.toString() || item.cantidad.toString());
+    const inputRef = useRef(null);
   
-  const estadoActual = useTiqueteStore(state => state.estadoActual);
-  const estadoNuevo = useTiqueteStore(state => state.estadoNuevo);  
-  const changeCantidad = useTiqueteStore(state => state.changeCantidad);
-  const lineasTiquete = useTiqueteStore(state => state.lineasTiquete);
-  let changeLineasTiquete = useTiqueteStore(state => state.changeLineasTiquete)
-
-   
-  const [iconColor, setIconColor] = useState('yellow');
-  const [cantidad, setCantidad] = useState(item.cantidad.toString());
-  const [cantidadOriginal, setCantidadOriginal] = useState(cantidad);
-  const [dataDetalle, setDataDetalle] = useState([])
-  const [elemento, setElemento] = useState(null)
+    // Actualiza el valor de cantidadConfirmada en el item
+    const updateCantidad = async (newCantidad: string) => {
+      const parsedCantidad = parseInt(newCantidad, 10);
   
-  const [stock, setStock] = useState("");
-  const inputRef = useRef(null);
-  const [estadoTemporal, setEstadoTemporal] = useState<Estados | undefined>(undefined);
-  const [seleccionCambiada, setSeleccionCambiada] = useState(false);
-
-
-  useEffect(() =>{
-    selectedTicket["status"]=miEstado.value;
-    selectedTicket["color"]=miEstado.color;
-  },[miEstado])
-
-  const updateCantidad = async (id, newCantidad: Int32) => {
-    const dato = item
-    console.log("Cambio la cantidad por: ", cantidad);
-    item.cantidadConfirmada = parseInt(cantidad);
-    
-    console.log("ID",id);
-    // changeLineasTiquete[id]["cantidad"] = newCantidad;
-    if (item.status==="Pendiente"){
-      if (parseInt(item.cantidad) > parseInt(cantidad)) {
-        const valorOriginal = item.cantidad;
-        const mensaje = "La cantidad ingresada es menor. La cantidad actual es " + item.cantidad + " y usted ingresó " + cantidad;
-
-        try {
-          await new Promise((resolve, reject) => {
-            Alert.alert('Confirmación', mensaje, [
-              {
-                text: 'Cancelar',
-                onPress: () => { 
-                  // Revertir el valor del control Input
-                  if (inputRef.current) {
-                    inputRef.current.setNativeProps({ text: valorOriginal.toString() });
-                  }
-                  // También actualizar el estado si es necesario
-                  setCantidad(valorOriginal);
-                  item.cantidad = valorOriginal;
-                  reject("Operación cancelada");
-                },
-                style: 'cancel',
-              },
-              {
-                text: 'Si', 
-                onPress: () => { 
-                  // Actualizar el valor del control Input
-                  if (inputRef.current) {
-                    inputRef.current.setNativeProps({ text: cantidad.toString() });
-                  }
-                  // Actualizar el estado si es necesario
-                  setCantidad(cantidad);
-                  item.cantidad = cantidad;
-                  resolve("Cantidad actualizada");
-                }
-              }
-            ]);      
-          });
-        } catch (error) {
-          console.log("Error CustomRow component", error);
+      if (!isNaN(parsedCantidad)) {
+        console.log("Cambio la cantidad por:", parsedCantidad);
+        item.cantidadConfirmada = parsedCantidad;
+        setCantidad(parsedCantidad.toString());
+        
+        // Lógica adicional para manejar casos como la confirmación de cantidad menor
+        if (item.status === "Pendiente" && parsedCantidad < item.cantidad) {
+          Alert.alert(
+            'Confirmación',
+            `La cantidad ingresada es menor. La cantidad actual es ${item.cantidad} y usted ingresó ${parsedCantidad}`,
+            [
+              { text: 'Cancelar', onPress: () => setCantidad(item.cantidad.toString()), style: 'cancel' },
+              { text: 'Aceptar', onPress: () => setCantidad(newCantidad) }
+            ]
+          );
         }
       }
-    }
+    };
+  
+    return (
+      <KeyboardAvoidingView style={{ flex: 1, width:'100%' }}  behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={styles.container} keyboardShouldPersistTaps="handled">
+          <View flexDirection="column" style={{width:'auto'}}>
+            <View flexDirection="row" alignItems="center">
+              <MyIcon name='radio-button-on' color={item.color} />
+              <TextInput
+                ref={inputRef}
+                style={{ ...globalStyles.input, width: 100, textAlign: 'right' }}
+                keyboardType="number-pad"
+                defaultValue={item.cantidad.toString()} // Mostrar valor inicial
+                value={cantidad} // Controla el valor mostrado
+                onChangeText={setCantidad} // Actualiza el estado local del valor mientras escribes
+                onBlur={() => updateCantidad(cantidad)} // Al perder el foco, actualiza `cantidadConfirmada`
+                editable={item.status === 'Pendiente'} // Solo editable si el estado es Pendiente
+              />
+            </View>
+            <View>
+              <Text style={styles.cellGrde}>Bahía: {item.bahia}</Text>
+              <Text style={styles.cellGrde}>Código: {item.codigoMaterial}</Text>
+              <Text style={styles.cellExGrde}>{item.descripcion}</Text>
+            </View>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    );
   };
   
-    
-  return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-    <View style={styles.container} keyboardShouldPersistTaps="handled" >
-        <View flexDirection='column'>
-          <View flexDirection="row">
-          </View>
-          <View flexDirection="row" alignItems="center">
-              <View flexDirection="row" style={{alignContent:'center', alignItems:'center'}}>
-                <MyIcon name='radio-button-on' color={item.color} />
-                <TextInput
-                  ref={inputRef}
-                  style={{...globalStyles.input, width:100, textAlign:'right'}}
-                  keyboardType='number-pad'
-                  defaultValue={item.cantidad.toString()}
-                  autoCorrect={false}
-                  maxLength={8}
-                  onChangeText={setCantidad}
-                  onChangeText={text => setCantidad(text)}
-                  onBlur={updateCantidad}
-                  editable={item.status === 'Pendiente' ? true : false}
-                  onBlur={()=> updateCantidad(item.id,cantidad)}
-                  onFocus={(event)=> {event.target.select}}
-                  value={cantidad}
-                  label="Cantidad"
-                  />
-                </View>
-                <View>
-                  <Text style={styles.cellGrde}>Bahia: {item.bahia}</Text>
-                  <Text style={styles.cellGrde}>Código: {item.codigoMaterial}</Text>
-                  <Text style={styles.cellExGrde}>{item.descripcion}</Text>
-                </View>
-            </View>
-        </View>
-      <Modal
-          animationType="slide"
-          transparent={true}          
-          visible={modalCausaRechazoVisible}
-          onRequestClose={() => setModalCausaRechazoVisible(false)}
-        >
-          {/* <CausasRechazoModal/> */}
-        </Modal>        
-
-    </View>
-  </KeyboardAvoidingView>    
-  );
-};
 const styles = StyleSheet.create({
     container2: {
       flex: 1,
       margin: 10,
     },
-    container: { flex: 1, padding: 5, paddingTop: 5, backgroundColor: '#011b56' },
+    container: { flex: 1, width:'100%', padding: 5, paddingTop: 5, backgroundColor: '#011b56' },
     header: {
       flexDirection: 'row',
       borderBottomWidth: 1,
