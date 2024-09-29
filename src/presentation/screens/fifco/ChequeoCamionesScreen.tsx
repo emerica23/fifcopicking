@@ -1,5 +1,5 @@
 import {createStackNavigator, StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/stack';
-import React, {useContext, useEffect, useState, useReducer, Component} from 'react';
+import React, {useContext, useEffect, useState, useReducer, Component, useCallback} from 'react';
 import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
   Alert, Keyboard, ActivityIndicator, TextInput } from 'react-native';
 import {ProductsStackParams} from '../navigator/ProductsNavigator';
@@ -18,7 +18,7 @@ import { globalStyles } from '../../theme/global.styles';
 import CustomRowCamiones from '../../../components/CustomRowCamiones';
 import { DetalleTiqueteScreen} from '../../screens/fifco/DetalleTiqueteScreen';
 import { RootStackParams } from '../../StackNavigator';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ChequeoCamionesNavigationProp } from '../../Navigators/NavigationRoutes';
 import { solicitaGuias } from '../../../actions/products/solicita-guia';
 import { MyIcon } from '../../components/ui/MyIcon';
@@ -38,10 +38,21 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const [marchamo6,setMarchamo6] = useState('');
 
 
-  useEffect(() => {
+  useEffect( () => {
     navigation.setOptions({ headerShown: false });      
-    getPoolTiquetes();
-  }, [navigation]);
+  }, []);
+
+
+  useFocusEffect(
+    useCallback(() => {
+      // Lógica para cargar los datos
+      getPoolTiquetes();
+      return () => {
+        // Opcional: lógica para limpiar si es necesario al salir de la pantalla
+      };
+    }, []) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
+  );
+  
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =

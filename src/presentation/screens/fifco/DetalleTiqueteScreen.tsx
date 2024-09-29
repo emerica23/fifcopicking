@@ -181,7 +181,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     <KeyboardAwareScrollView>
     <View>
       <ScrollView horizontal>
-        <SectionList                  
+        <SectionList   
+          scrollEnabled={false}               
           ListHeaderComponent={() => <Text style={{ fontWeight:'bold', color:'white', fontSize:22, marginBottom:10, alignSelf:'center'}}>DETALLE</Text>}
           sections={seccionesArray}
           keyExtractor={(item, index) => item.guia + index}

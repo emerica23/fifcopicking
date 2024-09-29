@@ -101,10 +101,8 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTota
 
   const updateCantidad = async (id, newCantidad: Int32) => {
     const dato = item
-    console.log('ITEM:', item);
     console.log("Cambio la cantidad por: ", cantidad);
     item.cantidadConfirmada = parseInt(cantidad);
-    console.log('ITEM ACTUALIZADO:', item);
     
     console.log("ID",id);
     // changeLineasTiquete[id]["cantidad"] = newCantidad;
@@ -134,7 +132,6 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTota
                 text: 'Si', 
                 onPress: () => { 
                   // Actualizar el valor del control Input
-                  console.log("Nueva cantidad: ", cantidad);
                   if (inputRef.current) {
                     inputRef.current.setNativeProps({ text: cantidad.toString() });
                   }
