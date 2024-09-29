@@ -91,10 +91,10 @@ const authInitialState: AuthState = {
     };
   
     return (
-      <KeyboardAvoidingView style={{ flex: 1, width:'100%' }}  behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <View style={styles.container} keyboardShouldPersistTaps="handled">
-          <View flexDirection="column" style={{width:'auto'}}>
-            <View flexDirection="row" alignItems="center">
+            <View flexDirection="column" style={{alignItems:'center'}}>
+          <View flexDirection="row" alignItems="center" style={{flex:1}}>
               <MyIcon name='radio-button-on' color={item.color} />
               <TextInput
                 ref={inputRef}
@@ -106,13 +106,14 @@ const authInitialState: AuthState = {
                 onBlur={() => updateCantidad(cantidad)} // Al perder el foco, actualiza `cantidadConfirmada`
                 editable={item.status === 'Pendiente'} // Solo editable si el estado es Pendiente
               />
-            </View>
-            <View>
+          {/* </View> */}
+            <View> 
               <Text style={styles.cellGrde}>Bahía: {item.bahia}</Text>
               <Text style={styles.cellGrde}>Código: {item.codigoMaterial}</Text>
               <Text style={styles.cellExGrde}>{item.descripcion}</Text>
             </View>
           </View>
+        </View>
         </View>
       </KeyboardAvoidingView>
     );
@@ -123,14 +124,14 @@ const styles = StyleSheet.create({
       flex: 1,
       margin: 10,
     },
-    container: { flex: 1, width:'100%', padding: 5, paddingTop: 5, backgroundColor: '#011b56' },
+    container: { flex: 1, padding: 5, paddingTop: 5, backgroundColor: '#011b56' },
     header: {
-      flexDirection: 'row',
+      // flexDirection: 'row',
       borderBottomWidth: 1,
-      borderBottomColor: '#ccc',
+      borderBottomColor: 'white',
       paddingBottom: 10,
       marginBottom: 10,
-      width:1
+      // width:1
     },
     headerTextPeq: {
       fontWeight: 'bold',
