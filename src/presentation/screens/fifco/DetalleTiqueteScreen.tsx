@@ -34,7 +34,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     navigation.setOptions({
       title: 'Detalle de la Guia',
     });      
-    console.log('Detalle', dataDetalle);
   }, []);
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -99,8 +98,9 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   const validarDetalleTiquete = (nomUsuario, encabezado,dataDetalle)=> {
     let marchamar = true;
-    if (marchamar===true){
-      navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle})
+    if (marchamar === true){
+      // console.log("Contenido detalle", dataDetalle);
+      navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle});
     }else{
       Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
     }
@@ -182,7 +182,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     <KeyboardAwareScrollView>
     <View>
       <ScrollView horizontal>
-        <SectionList                  
+        <SectionList   
+          scrollEnabled={false}               
           ListHeaderComponent={() => <Text style={{ fontWeight:'bold', color:'white', fontSize:22, marginBottom:10, alignSelf:'center'}}>DETALLE</Text>}
           sections={seccionesArray}
           keyExtractor={(item, index) => item.guia + index}

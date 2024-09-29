@@ -17,6 +17,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../interfaces/appInterfaces'
 import { USUARIO, CLAVE, RUTA } from "@env";
 import { globalStyles } from '../../theme/global.styles';
+import { confirmarGuia } from '../../../actions/products/confirmarGuia';
+import { statusLineaTarima } from '../../../actions/products/statusLineaTarima';
 
 
 interface Props
@@ -53,7 +55,7 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
   // const [dataDetalle, setDataDetalle] = useState([])
 
   useEffect(() => {
-    console.log("nomUsuario", nomUsuario);
+    navigation.setOptions( { title:'Marchamos' });      
   },[]);
 
   return (
@@ -139,11 +141,37 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
           <FAB
             // style={globalStyles.fabI}
             onPress={() => {
-              console.log("MARCHAMO1: ",marchamo1);
-              // if (marchamo1 != ''){
-              //   setModalMarchamosVisible(false);
-              //   setModalVisible(false);
-              // }
+              // TODO: Llamada a las funciones Z
+              // https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CONFIRMA_GUIA_V2
+              // https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_STATUS_LINEA_TARIMA_V2
+              if (marchamo1 !== ''){
+                try{
+                  //Procesar el encabezado de la guia
+                  confirmarGuia(
+                    '00000769',
+                    encabezado.cam,
+                    encabezado.lgnum,
+                    encabezado.guia,
+                    encabezado.cam,
+                    '3',
+                    marchamo1,
+                    marchamo2,
+                    marchamo3,
+                    marchamo4,
+                    marchamo5,
+                    marchamo6,
+                  );
+
+                  //Procesar la lista de items de la guia
+                  statusLineaTarima(dataDetalle);
+
+                }catch(error){
+                  console.log(error);
+                }
+
+                setModalMarchamosVisible(false);
+                setModalVisible(false);
+              }
               }}
           label='Procesar'
           />

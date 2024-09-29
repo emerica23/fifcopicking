@@ -21,13 +21,6 @@ import { useAuthStore } from './src/presentation/store/auth/useAuthStore';
 // Crear el StackNavigator
 const Stack = createStackNavigator();
 
-const StackNavigator = () => (
-  <Stack.Navigator>
-    <Stack.Screen name="ChequeoCamionesScreen" component={ChequeoCamionesScreen} />
-    <Stack.Screen name="DetalleTiqueteScreen" component={DetalleTiqueteScreen} />
-    <Stack.Screen name="MarchamosScreen" component={MarchamosScreen} />
-  </Stack.Navigator>
-);
 
 const ChequeoCamionesNavigator = () => (
   <Stack.Navigator>
@@ -53,7 +46,6 @@ const ChequeoTiquetesNavigator = () => (
 const Drawer = createDrawerNavigator();
 
 const SideMenuNavigator = () => {
-  // const { isAuthenticated } = useContext(AuthContext); // Obtenemos el estado de autenticación
   let userLoaded = false;
   const { logout, status } = useAuthStore();
   if (status === 'authenticated'){
@@ -119,7 +111,7 @@ const handleLogout = useCallback(() => {
           <Drawer.Screen name="Chequeo de Tiquetes" component={ChequeoTiquetesNavigator} />
           <Drawer.Screen
                 name="Cerrar Sesion"
-                component={StackNavigator}
+                component={HomeScreen}
                 listeners={{
                     drawerItemPress: () => {
                         handleLogout();  // Llama a la función de logout cuando se presiona

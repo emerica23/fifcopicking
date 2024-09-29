@@ -12,10 +12,10 @@ import { STAGE,
  import { encode } from 'base-64';
 
 
-export const solicitaGuias = async (): Promise<Guia> => {
+export const solicitaGuias = async (nomUsuario:string): Promise<Guia> => {
     try{
         const url = `${RUTA}/ws_ZWM_SOLICITA_GUIA_V2`;
-        const nomUsuario = '00000769';
+        // const nomUsuario = '00000769';
 
         const parametros = JSON.stringify({
           ZWM_SOLICITA_GUIA_V2_NPUT: {
