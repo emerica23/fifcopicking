@@ -55,7 +55,8 @@ export const statusLineaTarima = async (
             data: parametros,
           };
   
-          console.log("CONFIG",config);
+          console.log("ZWM_STATUS_LINEA_TARIMA_V2_INPUT",config);
+          // OJOOOOOOO ESTOS NO HAY QUE BORRARLO SOLO DESCOMENTARLO CUANDO SE VAYA A PROBAR LA APLICACION
           // // Usa await directamente en la llamada de la API
           // // const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
           // const resultado = data['ZWM_STATUS_LINEA_TARIMA_V2_OUTPUT'];
@@ -74,14 +75,6 @@ export const statusLineaTarima = async (
           //   return false // Si no hay guías, retorna null
           // }
         });
-        // '00000769',
-        // dataDetalle.cantidadConfirmada,
-        // dataDetalle.cantidad,
-        // '0005',
-        // dataDetalle.bahia,
-        // dataDetalle.matnr,
-        // dataDetalle.guia,
-        // dataDetalle.werks
 
     }catch (error){
         console.log(error);

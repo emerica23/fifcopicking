@@ -146,22 +146,23 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
               // https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_STATUS_LINEA_TARIMA_V2
               if (marchamo1 !== ''){
                 try{
-                  // console.log("Detalle", dataDetalle);
-                  // confirmarGuia(
-                  //   '00000769',
-                  //   encabezado.cam,
-                  //   encabezado.lgnum,
-                  //   encabezado.guia,
-                  //   encabezado.cam,
-                  //   '3',
-                  //   marchamo1,
-                  //   marchamo2,
-                  //   marchamo3,
-                  //   marchamo4,
-                  //   marchamo5,
-                  //   marchamo6,
-                  // );
+                  //Procesar el encabezado de la guia
+                  confirmarGuia(
+                    '00000769',
+                    encabezado.cam,
+                    encabezado.lgnum,
+                    encabezado.guia,
+                    encabezado.cam,
+                    '3',
+                    marchamo1,
+                    marchamo2,
+                    marchamo3,
+                    marchamo4,
+                    marchamo5,
+                    marchamo6,
+                  );
 
+                  //Procesar la lista de items de la guia
                   statusLineaTarima(dataDetalle);
 
                 }catch(error){
