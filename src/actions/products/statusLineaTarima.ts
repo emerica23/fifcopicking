@@ -14,20 +14,12 @@ import { STAGE,
 
 export const statusLineaTarima = async (
   lista: any[]
-    // nomUsuario:string,
-    // cantidadConfirmada: string,
-    // cantidadTiquete: string,
-    // status: string,
-    // bahia: string,
-    // matnr: string,
-    // guia: string,
-    // werks: string,
-    ): Promise<boolean> => {
+    ): Promise<void> => {
     try{
         const url = `${RUTA}/ws_STATUS_LINEA_TARIMA_V2`;
         // const nomUsuario = '00000769';
         // console.log("LISTA",lista);
-        lista.forEach((item)=>{
+        lista.forEach(async (item)=>{
           console.log(`Bahia:${item.bahia}`);
 
           const parametros = JSON.stringify({
@@ -57,23 +49,25 @@ export const statusLineaTarima = async (
   
           console.log("ZWM_STATUS_LINEA_TARIMA_V2_INPUT",config);
           // OJOOOOOOO ESTOS NO HAY QUE BORRARLO SOLO DESCOMENTARLO CUANDO SE VAYA A PROBAR LA APLICACION
-          // // Usa await directamente en la llamada de la API
-          // // const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
-          // const resultado = data['ZWM_STATUS_LINEA_TARIMA_V2_OUTPUT'];
+          // Usa await directamente en la llamada de la API
+          // const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
+          const { data } = await informaticaApi.request(config);
+          const resultado = data['ZWM_STATUS_LINEA_TARIMA_V2_OUTPUT'];
   
-          // if (resultado["Export"]["EX_ERROR"] === "X") {
-          //   console.log(resultado["Export"]["EX_ERROR_TXT"]);
-          //   return false; // Manejo de error si se recibe un código de error
-          // }
+          if (resultado["Export"]["EX_ERROR"] === "X") {
+            console.log(resultado["Export"]["EX_ERROR_TXT"]);
+            return false; // Manejo de error si se recibe un código de error
+          }
       
-          // if (resultado['Table_Output']['TA_INFO'] !== null) {
-          //   return true;
-          //   // const guias = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaGuia[];
-          //   // const result = guias.map(GuiaMapper.informaticaGuiaToEntity);
-          //   // return result; // Retorna la lista de guías
-          // } else {
-          //   return false // Si no hay guías, retorna null
-          // }
+        // TODO: no se tiene claro la respuesta hasta no hacer la prueba
+          if (resultado['Table_Output']['TA_INFO'] !== null) {
+            return true;
+            // const guias = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaGuia[];
+            // const result = guias.map(GuiaMapper.informaticaGuiaToEntity);
+            // return result; // Retorna la lista de guías
+          } else {
+            return false // Si no hay guías, retorna null
+          }
         });
 
     }catch (error){
