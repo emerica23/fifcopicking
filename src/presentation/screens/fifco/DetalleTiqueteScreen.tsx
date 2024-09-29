@@ -34,7 +34,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     navigation.setOptions({
       title: 'Detalle de la Guia',
     });      
-    console.log('Detalle', dataDetalle);
   }, []);
 
   const [modalVisible, setModalVisible] = useState(false);

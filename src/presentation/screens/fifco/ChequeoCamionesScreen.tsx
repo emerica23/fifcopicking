@@ -23,16 +23,12 @@ import { ChequeoCamionesNavigationProp } from '../../Navigators/NavigationRoutes
 import { solicitaGuias } from '../../../actions/products/solicita-guia';
 import { MyIcon } from '../../components/ui/MyIcon';
 
-// interface Props
-  // extends StackScreenProps<ProductsStackParams, 'ProductsScreen'> {}
-  // extends StackScreenProps<RootStackParams,'ChequeoCamionesScreen'> {}
-
-// export const ChequeoCamionesScreen = ({navigation}: Props) => {
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const nomUsuario = "00000769"
-  // const navigation = useNavigation<ChequeoCamionesNavigationProp>();
 
-//   const [state, dispatch] = useReducer(authReducer, authInitialState);  
+  // TODO: Pendiente de actualizar este codigo en el authReducer
+  //   const [state, dispatch] = useReducer(authReducer, authInitialState);  
+
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [marchamo1,setMarchamo1] = useState('');
   const [marchamo2,setMarchamo2] = useState('');
@@ -44,8 +40,8 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
 
   useEffect(() => {
     navigation.setOptions({ headerShown: false });      
-    getPoolTiquetes(); //REVISAR ESTA LINEA
-  }, []);
+    getPoolTiquetes();
+  }, [navigation]);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =
@@ -86,7 +82,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     let guia = '';
 
     datos.forEach((item: InfoItem) => {
-      if (guia!=item.GUIA) {
+      if (guia !== item.GUIA) {
         maestro.push(
         {
           id: indice,
@@ -109,7 +105,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
           viajes: item.VIAJE,
         });
         guia = item.GUIA;
-        indice +=1;
+        indice += 1;
       }
       let cantidad = 0;
       if (item.CANTIDAD<1){
@@ -136,108 +132,14 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   }
 
   const getPoolTiquetes = async() => {
-    const result = await solicitaGuias();
-    console.log(result);
-  
     setLoading(true);
-      try {
-   
-        // const usuario= await AsyncStorage.getItem('usuarioSap');   
-        // const clave = await AsyncStorage.getItem('claveSap'); 
-        const usuario = USUARIO;
-        const clave = CLAVE;
-        
-        
-        const url = RUTA + '/ws_ZWM_SOLICITA_GUIA_V2'
-        // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_SOLICITA_GUIA_V2'
-
-        let data = JSON.stringify({
-          ZWM_SOLICITA_GUIA_V2_NPUT: {
-            Import: {
-              IM_PERSNR: nomUsuario,
-            },
-          },
-        });
-  
-        let config = {
-          method: 'post',
-          maxBodyLength: Infinity,
-          url: url,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Basic ${encode(`${usuario}:${clave}`)}`,
-          },
-          data: data,
-        };
-  
-        setLoading(true);
-  
-        axios.request(config)
-          .then(response => {
-            console.log('Encontro datos')
-            const resultado = response.data['ZWM_SOLICITA_GUIA_V2_OUTPUT'];
-            if (resultado["Export"]["EX_ERROR"] ==="X"){
-              Alert.alert(resultado["Export"]["EX_ERROR_TXT"])
-              setLoading(false);
-            }else{
-              if (resultado['Table_Output']['TA_INFO'] != null) {
-                console.log("RESULTADO", resultado);
-                const datos = resultado['Table_Output']['TA_INFO'];
-    
-                const estructura: {
-                  ID: number;
-                  ESTATUS: string;
-                  CAMION: string;
-                  Zona: string;
-                  tipoTarima: string;
-                  Mj: string;
-                  Guia: string;
-                  Responsable: string;
-                  Viajes: string;
-                  Estado: string;
-                }[] = obtenerEstructura(datos);
-                console.log("ESTRUCTURA", estructura['maestro']);            
-                setPoolTiquetes(estructura["maestro"]);
-                setDataDetalle(estructura["detalle"]);
-              } else {
-                console.log("ERROR CARGANDO LOS DATOS .......");
-                // dispatch({
-                //   type: 'addError',
-                //   payload: 'Información incorrecta',
-                // });
-              }
-            //   dispatch({
-            //     type: 'loadPoolTiquetes',
-            //     payload: {data: resultado['Table_Output']['TA_INFO']},
-            //   });
-              // await AsyncStorage.setItem('token', data.token);
-              setLoading(false);
-            }
-          })
-          .catch(error => {
-            Alert.alert("No hay datos para mostrar");
-            console.log('AsignacionAutomaticaScreen, Error validando el usuario: ', error);
-            setLoading(false);
-          });
-      } catch (error) {
-        setLoading(false);
-        console.log("Error AsignacionAutomaticaScree" , error);
-        // dispatch({
-        //   type: 'addError',
-        //   payload: error || 'Información incorrecta',
-        // });
-      }
+    const datos = await solicitaGuias('00000769');
+    const estructura = obtenerEstructura(datos);
+    setPoolTiquetes(estructura["maestro"]);
+    setDataDetalle(estructura["detalle"]);    
+    setLoading(false);
+    return result;
   };
-
-  const Separator = () => (
-    <View
-      style={{
-        height: 1,
-        width: '100%',
-        backgroundColor: '#CED0CE',
-      }}
-    />
-  );
 
   const TicketModal = () => (
     <View
@@ -422,18 +324,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     }
   };
 
-  const cambiarTiquete = () => {
-    console.log(selected);
-    if (selected === 'Rechazado') {
-      console.log('FUE RECHAZADO');
-      // showCausaRechazo();
-    } else if (selected === 'Aprobado') {
-      console.log('FUE APROBADO');
-    } else {
-      console.log('PENDIENTE');
-    }
-  };
-
   // Callback function to update the Dropdown value
   const TablaTiquetes = () => {
     const renderItem = ({item}) => (
@@ -479,7 +369,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
           {loading && <ActivityIndicator size="large" color="#ffffff" />}
           <ImageBackground
             source={require('../../../assets/FifcoBackground2.png')}
-            resizeMode='cover'            
+            resizeMode="cover"            
             style={{flex:1}}
             >
           <ScrollView horizontal>
@@ -603,7 +493,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
         paddingHorizontal:10,
         paddingBottom:10,
         marginTop:10,
-        backgroundColor:'#011b56'
+        backgroundColor:'#011b56',
       }}>
       {selectedRow && (
         <View>
