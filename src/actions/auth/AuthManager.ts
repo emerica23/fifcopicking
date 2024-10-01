@@ -4,18 +4,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {authorize, refresh, revoke, AuthConfiguration} from 'react-native-app-auth';
 import {compareAsc, parseISO, sub} from 'date-fns';
+import { CLIENTID, REDIRECTURL, AUTHORIZATIONENDPOINT, TOKENENDPOINT } from "@env";
 
 import {AuthConfig} from './AuthConfig';
 
+
 const config: AuthConfiguration = {
-  clientId: AuthConfig.clientId,
-  redirectUrl: AuthConfig.redirectUrl,
+  clientId: CLIENTID,
+  redirectUrl: REDIRECTURL,
   scopes: AuthConfig.scopes,
   additionalParameters: {prompt: 'select_account'},
   serviceConfiguration: {
-    authorizationEndpoint:
-      AuthConfig.serviceConfiguration.authorizationEndpoint,
-    tokenEndpoint: AuthConfig.serviceConfiguration.tokenEndpoint,
+    authorizationEndpoint: AUTHORIZATIONENDPOINT,
+    tokenEndpoint: TOKENENDPOINT,
   },
 };
 
