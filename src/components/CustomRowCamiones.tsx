@@ -66,9 +66,12 @@ const authInitialState: AuthState = {
     const [miEstado, setMiEstado] = useState({ key: 'P', value: 'Pendiente', color: 'yellow' });
     const [cantidad, setCantidad] = useState(item.cantidadConfirmada?.toString() || item.cantidad.toString());
     const inputRef = useRef(null);
+
   
     // Actualiza el valor de cantidadConfirmada en el item
     const updateCantidad = async (newCantidad: string) => {
+      let detalleCamion = await AsyncStorage.getItem('detalleCamion');
+      console.log("DETALLE DEL CAMION RECIBIDO", detalleCamion);
       const parsedCantidad = parseInt(newCantidad, 10);
   
       if (!isNaN(parsedCantidad)) {

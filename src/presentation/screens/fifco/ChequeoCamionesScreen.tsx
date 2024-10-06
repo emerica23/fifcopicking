@@ -47,9 +47,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     useCallback(() => {
       // Lógica para cargar los datos
       getPoolTiquetes();
-      return () => {
-        // Opcional: lógica para limpiar si es necesario al salir de la pantalla
-      };
     }, []) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
   );
   
@@ -98,18 +95,18 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
         {
           id: indice,
           color: 'yellow',
-          werks: item.WERKS,      
+          werks: item.WERKS,
           lgnum: item.LGNUM,
           guia: item.GUIA,
           cam: item.CAMION,
           zona: item.ZONA,
           status: item.STATUS_GUIA,
-          marchamo1: "",
-          marchamo2: "",
-          marchamo3: "",
-          marchamo4: "",
-          marchamo5: "",
-          marchamo6: "",
+          marchamo1: '',
+          marchamo2: '',
+          marchamo3: '',
+          marchamo4: '',
+          marchamo5: '',
+          marchamo6: '',
           tpTarima: item.TIPO_TARIMA,
           mj: item.RUTA,
           // responsable: item.SNAME,
@@ -149,7 +146,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     setPoolTiquetes(estructura["maestro"]);
     setDataDetalle(estructura["detalle"]);    
     setLoading(false);
-    return result;
+    return estructura;
   };
 
   const TicketModal = () => (

@@ -19,13 +19,13 @@ export const API_URL =
             : API_URL_ANDROID;
 
 
-const credentials = `${USUARIO}:${CLAVE}`;
-const informaticaApi = axios.create({ baseURL: API_URL })
+// const credentials = `${USUARIO}:${CLAVE}`;
+const informaticaApi = axios.create({ baseURL: API_URL });
 
-informaticaApi.defaults.headers.common.Authorization = `Basic ${credentials}`;
-informaticaApi.defaults.headers.common['Content-Type'] = 'application/json'; // Puedes ajustar según el tipo de contenido que estés enviando
+// informaticaApi.defaults.headers.common.Authorization = `Basic ${credentials}`;
+// informaticaApi.defaults.headers.common['Content-Type'] = 'application/json'; // Puedes ajustar según el tipo de contenido que estés enviando
 
-console.log('informaticaApi',informaticaApi.toString);
+// console.log('informaticaApi',informaticaApi.toString);
 export {
     informaticaApi,
 }

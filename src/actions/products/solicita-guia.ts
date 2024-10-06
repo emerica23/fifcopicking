@@ -47,7 +47,9 @@ export const solicitaGuias = async (nomUsuario:string): Promise<Guia> => {
     
         if (resultado['Table_Output']['TA_INFO'] != null) {
           const guias = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaGuia[];
+          // console.log("GUIAS", guias);
           const result = guias.map(GuiaMapper.informaticaGuiaToEntity);
+          // console.log("GUIAS OPTIMIZADA", result);
           return result; // Retorna la lista de guías
         } else {
           return null; // Si no hay guías, retorna null
