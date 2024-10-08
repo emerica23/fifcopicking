@@ -149,7 +149,7 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
                   //Procesar el encabezado de la guia
                   confirmarGuia(
                     '00000769',
-                    encabezado.cam,
+                    encabezado.werks,
                     encabezado.lgnum,
                     encabezado.guia,
                     encabezado.cam,

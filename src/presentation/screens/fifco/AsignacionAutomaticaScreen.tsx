@@ -214,19 +214,20 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
               console.log("ESTRUCTURA", estructura['maestro']);            
               setPoolTiquetes(estructura['maestro']);
               setDataDetalle(estructura['detalle']);
+              setLoading(false);
             } else {
               Alert.alert("Atención","No se encontraron tiquetes para el usuario actual")
-              dispatch({
-                type: 'addError',
-                payload: 'Información incorrecta',
-              });
+              // dispatch({
+              //   type: 'addError',
+              //   payload: 'Información incorrecta',
+              // });
             }
-            dispatch({
-              type: 'loadPoolTiquetes',
-              payload: {data: resultado['Table_Output']['TA_INFO']},
-            });
+            // dispatch({
+            //   type: 'loadPoolTiquetes',
+            //   payload: {data: resultado['Table_Output']['TA_INFO']},
+            // });
             // await AsyncStorage.setItem('token', data.token);
-            setLoading(false);
+            // setLoading(false);
           })        
           .catch(error => {
             Alert.alert("No hay datos para mostrar");
@@ -236,10 +237,10 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
       } catch (error) {
         setLoading(false);
         console.log("Error AsignacionAutomaticaScree" , error);
-        dispatch({
-          type: 'addError',
-          payload: error || 'Información incorrecta',
-        });
+        // dispatch({
+        //   type: 'addError',
+        //   payload: error || 'Información incorrecta',
+        // });
       }  
   };
 

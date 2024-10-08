@@ -52,6 +52,8 @@ export const statusLineaTarima = async (
           // Usa await directamente en la llamada de la API
           // const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
           const { data } = await informaticaApi.request(config);
+          console.log('Respuesta en data Status Linea: ', data);
+
           const resultado = data['ZWM_STATUS_LINEA_TARIMA_V2_OUTPUT'];
   
           if (resultado["Export"]["EX_ERROR"] === "X") {

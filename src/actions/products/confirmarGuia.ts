@@ -61,8 +61,9 @@ export const confirmarGuia = async (
 
         console.log("ZWM_CONFIRMA_GUIA_INPUT",config);
         // Usa await directamente en la llamada de la API
-        // const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
-        const { data } = await informaticaApi.request(config);
+        const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
+        // const { data } = await informaticaApi.request(config);
+        console.log("Respuesta data Confirmar Guias: ", data);
         const resultado = data['ZWM_CONFIRMA_GUIA_OUTPUT'];
 
         if (resultado["Export"]["EX_ERROR"] === "X") {
@@ -81,7 +82,7 @@ export const confirmarGuia = async (
         }
 
     }catch (error){
-        console.log(error);
+        console.log("Error confirmarGuia: ",error);
         throw new Error('Error getting guias');
     }
 }

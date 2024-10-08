@@ -35,47 +35,45 @@ bahia:string;
 cantidadConfirmada:number;
 }
 
+interface CustomRowProps {
+  item: DetalleItem;
+  index: number;
+  handleUpdateCantidad: (guia: string, nuevaCantidad: number) => void; // Nueva prop
+}
 
-const authInitialState: AuthState = {
-    status: 'checking',
-    token: null,
-    estado: null,
-    user: null,
-    errorMessage: '',
-    onLine: 'offline',
-  };
+const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdateCantidad }) => {
 
-  const colors = {
-    Pendiente: 'yellow',
-    Aprobado: 'green',
-    Rechazado:'red'
-  };
-
-  interface CustomRowProps {
-    item: {
-      // color: miEstado && colors[miEstado] ? colors[miEstado] : 'yellow',
-      color: colors[miEstado];
-      estadoInicial: 'Pendiente';
-      cantidad: number
-      cantidadConfirmada: number;
-    };
-    index: number;
-  }
-
-  const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => {
     const [miEstado, setMiEstado] = useState({ key: 'P', value: 'Pendiente', color: 'yellow' });
     const [cantidad, setCantidad] = useState(item.cantidadConfirmada?.toString() || item.cantidad.toString());
     const inputRef = useRef(null);
+
+    const colors = {
+      Pendiente: 'yellow',
+      Aprobado: 'green',
+      Rechazado:'red'
+    };
   
+    interface CustomRowProps {
+      item: {
+        // color: miEstado && colors[miEstado] ? colors[miEstado] : 'yellow',
+        color: colors[miEstado];
+        estadoInicial: 'Pendiente';
+        cantidad: number
+        cantidadConfirmada: number;
+      };
+      index: number;
+    }
+    
     // Actualiza el valor de cantidadConfirmada en el item
-    const updateCantidad = async (newCantidad: string) => {
+    const updateCantidad = (newCantidad: string) => {
       const parsedCantidad = parseInt(newCantidad, 10);
   
       if (!isNaN(parsedCantidad)) {
         console.log("Cambio la cantidad por:", parsedCantidad);
         item.cantidadConfirmada = parsedCantidad;
         setCantidad(parsedCantidad.toString());
-        
+        handleUpdateCantidad(index.guia, parsedCantidad); 
+
         // Lógica adicional para manejar casos como la confirmación de cantidad menor
         if (item.status === "Pendiente" && parsedCantidad < item.cantidad) {
           Alert.alert(

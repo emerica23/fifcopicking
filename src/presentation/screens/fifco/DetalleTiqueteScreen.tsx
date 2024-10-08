@@ -58,7 +58,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     {value: 'Aprobado', key: 'A', color: 'green'},
   ];
 
-  const Separator = () => (
+  const Separator = () => {
     <View
       style={{
         height: 1,
@@ -66,7 +66,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         backgroundColor: '#CED0CE',
       }}
     />
-  );
+  };
 
   const sumarizarTotal = (detalle: DetalleItem[]) => {
     const sumaTotal = detalle.reduce(
@@ -145,40 +145,30 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   const TableDetail = () => {
     // Renderizar cada fila de la tabla
-    const renderItem = ({detalle}) => (           
-      <TouchableOpacity>
-        {/* <View style={globalStyles.row}> */}
-        {/* <View>
-          <Text style={globalStyles.cellMed}>{item.codigoMaterial}</Text>
-          <Text style={globalStyles.cellExGrde}>{item.descripcion}</Text>
-        </View> */}
-        <View>
-          <MyIcon name='arrow-forward-outline' white/>          
-          <TextInput            
-            style={{
-              ...globalStyles.cellMed,
-              backgroundColor: 'green',
-              fontWeight: 'bold',
-              height: 10,
-              textAlign: 'right',
-            }}
-            value={item.cantidad.toString()}
-            onChange={()=> Alert.alert("Cambio")}
-            selectTextOnFocus={true}
-            keyboardType="numeric"
+    const renderItem = ({ item, section }) => (
+        expandedSections[section.title] && (
+          <CustomRowCamiones 
+            item={item} 
+            index={section} 
+            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
           />
-        </View>
-      </TouchableOpacity>
-    );
+        )
+      );
 
     // Función para mostrar el detalle de tiquete seleccionado
 
     const updateCantidad = (itemId: string, newCantidad: Int32) => {
       // Actualiza la cantidad en el arreglo de datos (detalle)
-      console.log('CANTIDAD', newCantidad);
-      const updatedDataDetalle = detalle.map(item =>
-        item.id === itemId ? {...item, cantidad: newCantidad} : item,
+      // console.log('CANTIDAD', newCantidad);
+      // const updatedDataDetalle = detalle.map(item =>
+      //   item.id === itemId ? {...item, cantidad: newCantidad} : item,
+      // );
+      const updatedDataDetalle = detalle.map(item => 
+        item.guia === itemId ? { ...item, cantidad: newCantidad } : item
       );
+      setDetalle(updatedDataDetalle);
+      recalcularTotalCantidad(updatedDataDetalle);
+
     };
 
  // Estado para controlar las secciones expandidas o colapsadas
@@ -201,7 +191,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   }));
 
   // Función para manejar la expansión o colapso de una sección
-  const toggleSection = (bahia) => {
+  const toggleSection = (bahia:string) => {
     setExpandedSections(prevState => ({
       ...prevState,
       [bahia]: !prevState[bahia],
@@ -210,22 +200,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   return (
     <KeyboardAwareScrollView>
-    <View>
-      <ScrollView horizontal>
+      <View>
         <SectionList   
-          scrollEnabled={false}               
-          ListHeaderComponent={() => <Text style={{ fontWeight:'bold', color:'white', fontSize:22, marginBottom:10, alignSelf:'center'}}>DETALLE</Text>}
+          scrollEnabled={true}               
+          ListHeaderComponent={() => <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center'}}>DETALLE</Text>}
           sections={seccionesArray}
           keyExtractor={(item, index) => item.guia + index}
-          renderItem={({ item, section }) => (
-            expandedSections[section.title] && (
-              <CustomRowCamiones 
-                item={item} 
-                index={section} 
-                onUpdateCantidad={handleUpdateCantidad} // Pasar la función de actualización
-                />
-            )
-          )}
+          renderItem={renderItem}
           renderSectionHeader={({ section }) => (
             <TouchableOpacity onPress={() => toggleSection(section.title)}>
               <View style={styles.headerContainer}>
@@ -234,10 +215,9 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             </TouchableOpacity>
           )}
         />
-      </ScrollView>
-      <Text>Total: {totalCantidad}</Text>
-    </View>
-    </KeyboardAwareScrollView>
+        <Text>Total: {totalCantidad}</Text>
+      </View>
+    </KeyboardAwareScrollView>    
   );
   };
 
@@ -288,8 +268,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           />
         </View>
       </View>
-    </View>    
-  </KeyboardAvoidingView>    
+    </View>
+   </KeyboardAvoidingView>
   );
 };
 

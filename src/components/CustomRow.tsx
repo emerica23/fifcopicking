@@ -16,6 +16,7 @@ import { FAB, Button, PaperProvider } from "react-native-paper";
 import { err } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { USUARIO, CLAVE, RUTA } from "@env";
+import { MyIcon } from '../presentation/components/ui/MyIcon';
 
 interface Estados {
     key: string
@@ -194,9 +195,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
         },
       });
 
-      const usuario= await AsyncStorage.getItem('usuarioSap');   
-      const clave = await AsyncStorage.getItem('claveSap');   
-      const url = await RUTA+'/ws_STATUS_LINEA_TARIMA_V2'
+      const url = await `${RUTA}/ws_STATUS_LINEA_TARIMA_V2`
       // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_STATUS_LINEA_TARIMA_V2'
 
       let config = {
@@ -205,7 +204,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
         url: url,
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Basic ${encode(`${usuario}:${clave}`)}`,
+          'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
         },
         data: data,
       };
@@ -262,9 +261,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
           },
         });
         
-        const usuario= await AsyncStorage.getItem('usuarioSap');   
-        const clave = await AsyncStorage.getItem('claveSap');   
-        const url = await RUTA+'/ws_ZWM_CONFIRMA_TARIMA_V2'
+        const url = await `${RUTA}/ws_ZWM_CONFIRMA_TARIMA_V2`
         // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CONFIRMA_TARIMA_V2'
 
         let config = {
@@ -273,7 +270,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
           url: url,
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Basic ${encode(`${usuario}:${clave}`)}`,
+            'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
           },
           data: data,
         };
@@ -327,9 +324,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
         setLoading(true);
         try{
 
-          const usuario= await AsyncStorage.getItem('usuarioSap');   
-          const clave = await AsyncStorage.getItem('claveSap');   
-          const url = await AsyncStorage.getItem('urlProduccion')+'/ws_ZWM_CAUSAS_RECHAZO_V2'
+          const url = await `${RUTA}/ws_ZWM_CAUSAS_RECHAZO_V2`
           // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CAUSAS_RECHAZO_V2'
           
           let config = {
@@ -338,7 +333,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
             url: url,
             headers: { 
               'Content-Type': 'application/json', 
-              'Authorization': `Basic ${encode(`${usuario}:${clave}`)}`,
+              'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
             }            
         };
                     
@@ -504,13 +499,13 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
                                 item.estado="Aprobado";
                                 setMiEstado({key:'A',value:'Aprovado', color:'green'});
                                 // procesarLinea(item.estado, item.bahia, item.codigoMaterial, item.guia,item.werks);
-                                procesarLinea(item.cantidadConfirmada, item.cantidad, "0001", item.bahia, item.codigoMaterial, item.guia,item.werks);
-                                procesarTiquete("3",item.bahia,item.preparador,item.guia, "S",item.werks)
+                                procesarLinea(item.cantidadConfirmada, item.cantidad, '0001', item.bahia, item.codigoMaterial, item.guia,item.werks);
+                                procesarTiquete('3',item.bahia,item.preparador,item.guia, 'S',item.werks);
                                 }
                             },
                           ]);      
         } catch (error) {
-          console.log("Error AsignacionAutomaticaScree" , error);
+          console.log("Error AsignacionAutomaticaScreen" , error);
         }  
       } else{
           console.log("Item es undefined")
