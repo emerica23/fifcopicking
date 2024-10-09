@@ -5,6 +5,7 @@ import { authCheckStatus, authLogin } from "../../../actions/auth/auth";
 import { decodeToken } from "../../../services/jwtService";
 import { StorageAdapter } from "../../../config/adapters/storage-adapter";
 import { Alert } from "react-native";
+import { obtenerUserIdsap } from "../../../actions/products/obtenerUserIdSap";
 
 
 export interface AuthState {
@@ -31,13 +32,31 @@ export const useAuthStore = create<AuthState>()( (set, get)=>({
                 set({ status: 'unauthenticated', token: undefined, user:undefined});
                 return false;
             }
-            await StorageAdapter.setItem('token', resp.token);
-            const storedToken = await StorageAdapter.getItem('token');
-            console.log('Storage Token', storedToken);
-            set({ status:'authenticated', token:resp.token, user:resp.user});
-            return true;
+
+            const UserIdSap = await obtenerUserIdsap(resp.user.upn.split('@')[0]);
+            if (UserIdSap){
+                await StorageAdapter.setItem('token', resp.token);
+                await StorageAdapter.setItem('userName', resp.user.name);
+                await StorageAdapter.setItem('userId', UserIdSap);
+
+                const storedToken = await StorageAdapter.getItem('token');
+                const storedUserName = await StorageAdapter.getItem('userName');
+                const storedUserId = await StorageAdapter.getItem('userId');
+
+                console.log('Storage Token', storedToken);
+                console.log('Storage UserName', storedUserName);
+                console.log('Storage UserId', storedUserId);
+                set({ status:'authenticated', token:resp.token, user:resp.user});
+                return true;
+            }else{
+                Alert.alert("No se encontro un usuario valido en SAP asignado al correo ingresado");
+                set({ status: 'unauthenticated', token: undefined, user:undefined});
+                return false;
+            }
         }catch(error){
             console.log({error});
+            Alert.alert("Error en el proceso de validacion del usuario:", error);
+            set({ status: 'unauthenticated', token: undefined, user:undefined});
             return false;
         }
     },

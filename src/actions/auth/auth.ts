@@ -25,7 +25,7 @@ export const authLogin = async() =>{
     try{
         const data = await AuthManager.signInAsync();
         const decoded = decodeToken(data.accessToken);
-
+        console.log("Token decodificado:", decoded);
         const authResponse: AuthResponse = {
             id: '123',
             upn: decoded?.upn || '',

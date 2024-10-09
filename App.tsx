@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler';
-import React, { useCallback, useContext, useEffect } from 'react';
+import React, { useCallback, useContext, useEffect, useState } from 'react';
 import * as eva from '@eva-design/eva';
 import { EvaIconsPack } from '@ui-kitten/eva-icons';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
@@ -17,6 +17,8 @@ import { AuthProvider } from './src/context/AuthContext';
 // import { useAuthStore } from '../store/auth/useAuthStore';
 import { LoginScreen } from './src/presentation/screens/auth/LoginScreen';
 import { useAuthStore } from './src/presentation/store/auth/useAuthStore';
+import { StorageAdapter } from './src/config/adapters/storage-adapter';
+// import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
 const Stack = createStackNavigator();
@@ -48,12 +50,30 @@ const Drawer = createDrawerNavigator();
 const SideMenuNavigator = () => {
   let userLoaded = false;
   const { logout, status } = useAuthStore();
+  const [userName, setUserName] = useState<string | null>(null); // Estado para almacenar el nombre del usuario
+  const [userId, setUserId] = useState<string | null>(null); // Estado para almacenar el nombre del usuario
+    
   if (status === 'authenticated'){
     userLoaded = true;
-}
+  }
 
-const handleLogout = useCallback(() => {
-  Alert.alert(
+  useEffect(() => {
+    const getUserData = async () => {
+      // Obtén el nombre del usuario desde StorageAdapter
+      const storedUserName = await StorageAdapter.getItem('userName');
+      const storedUserId = await StorageAdapter.getItem('userId');
+      setUserName(storedUserName); // Actualiza el estado con el nombre del usuario
+      setUserId(storedUserId); // Actualiza el estado con el nombre del usuario
+    };
+
+    if (status === 'authenticated') {
+      userLoaded = true;
+      getUserData(); // Llama a la función para obtener el nombre del usuario
+    }
+  }, [status]);
+
+  const handleLogout = useCallback(() => {
+    Alert.alert(
       "Cerrar sesión",
       "¿Estás seguro de que quieres cerrar sesión?",
       [
@@ -81,8 +101,15 @@ const handleLogout = useCallback(() => {
                     backgroundColor: 'grey',
                     margin: 30,
                     borderRadius:50,
-                }}
-            />
+                }}                
+            >
+              <Text style={{ textAlign: 'center', marginTop: 20, fontSize: 18, color: 'white' }}>
+                {userName ? `Bienvenido, ${userName}` : 'Cargando...'}
+              </Text>              
+              <Text style={{ textAlign: 'center', marginTop: 20, fontSize: 18, color: 'white' }}>
+                {userId ? ` ${userId}` : 'Cargando...'}
+              </Text>              
+            </View>
         <DrawerItemList { ...props} />
         <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0</Text>
         </DrawerContentScrollView>
@@ -128,8 +155,20 @@ const handleLogout = useCallback(() => {
 
 
 export const App = () => {
-  const colorScheme = useColorScheme();
+  const colorScheme = useColorScheme();  
   const theme = colorScheme === 'dark' ? eva.dark : eva.light;
+
+  // const getUserData = async () => {
+  //   const storedToken =  StorageAdapter.getItem('token');
+  //   const storedUserName = StorageAdapter.getItem('userName');
+  //   const storedUserId = StorageAdapter.getItem('userId');
+  //   console.log('Storage Token', storedToken);
+  //   console.log('Storage UserName', storedUserName);
+  //   console.log('Storage UserId', storedUserId);
+  // }
+  
+  // getUserData();
+
   return (
     <>
       <IconRegistry icons={EvaIconsPack} />
