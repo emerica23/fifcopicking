@@ -175,8 +175,8 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
     
         // const usuarioServicio= await AsyncStorage.getItem('usuarioSap');  
         // const claveServicio = await AsyncStorage.getItem('claveSap');   
-          const usuarioServicio = USUARIO
-          const claveServicio = CLAVE
+          const usuarioServicio = USUARIO;
+          const claveServicio = CLAVE;
         
         const url = RUTA+'/ws_ZWM_SOLICITA_TARIMAS_V2'
         // url: 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_SOLICITA_TARIMAS_V2',
@@ -217,6 +217,8 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
               setLoading(false);
             } else {
               Alert.alert("Atención","No se encontraron tiquetes para el usuario actual")
+              setLoading(false);
+
               // dispatch({
               //   type: 'addError',
               //   payload: 'Información incorrecta',

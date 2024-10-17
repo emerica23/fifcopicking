@@ -32,24 +32,31 @@ export const useAuthStore = create<AuthState>()( (set, get)=>({
                 set({ status: 'unauthenticated', token: undefined, user:undefined});
                 return false;
             }
-
-            const UserIdSap = await obtenerUserIdsap(resp.user.upn.split('@')[0]);
-            if (UserIdSap){
-                await StorageAdapter.setItem('token', resp.token);
-                await StorageAdapter.setItem('userName', resp.user.name);
-                await StorageAdapter.setItem('userId', UserIdSap);
-
-                const storedToken = await StorageAdapter.getItem('token');
-                const storedUserName = await StorageAdapter.getItem('userName');
-                const storedUserId = await StorageAdapter.getItem('userId');
-
-                console.log('Storage Token', storedToken);
-                console.log('Storage UserName', storedUserName);
-                console.log('Storage UserId', storedUserId);
-                set({ status:'authenticated', token:resp.token, user:resp.user});
-                return true;
+            const emailRegex = /^[-\w.%+]{1,64}@(?:[A-Z0-9-]{1,63}\.){1,125}[A-Z]{2,63}$/i;
+            if (emailRegex.test(resp.user.upn)) {
+                const userName = resp.user.upn.split('@')[0];
+                const UserIdSap = await obtenerUserIdsap(userName);
+                if (UserIdSap){
+                    await StorageAdapter.setItem('token', resp.token);
+                    await StorageAdapter.setItem('userName', resp.user.name);
+                    await StorageAdapter.setItem('userId', UserIdSap);
+    
+                    const storedToken = await StorageAdapter.getItem('token');
+                    const storedUserName = await StorageAdapter.getItem('userName');
+                    const storedUserId = await StorageAdapter.getItem('userId');
+    
+                    console.log('Storage Token', storedToken);
+                    console.log('Storage UserName', storedUserName);
+                    console.log('Storage UserId', storedUserId);
+                    set({ status:'authenticated', token:resp.token, user:resp.user});
+                    return true;
+                }else{
+                    Alert.alert("No se encontro un usuario valido en SAP asignado al correo ingresado");
+                    set({ status: 'unauthenticated', token: undefined, user:undefined});
+                    return false;
+                }    
             }else{
-                Alert.alert("No se encontro un usuario valido en SAP asignado al correo ingresado");
+                Alert.alert("Correo invalido");
                 set({ status: 'unauthenticated', token: undefined, user:undefined});
                 return false;
             }
