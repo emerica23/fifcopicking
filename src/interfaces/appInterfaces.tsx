@@ -102,6 +102,7 @@ export interface DetalleItem {
   viaje: string;
   tipoTarima: string;
   estado: string;
+  zona:string;  
 }
 
 export const authInitialState: AuthState = {

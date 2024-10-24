@@ -142,39 +142,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }
   }
 
-
   const TableDetail = () => {
-    // Renderizar cada fila de la tabla
-    const renderItem = ({ item, section }) => (
-        expandedSections[section.title] && (
-          <CustomRowCamiones 
-            item={item} 
-            index={section} 
-            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
-          />
-        )
-      );
-
-    // Función para mostrar el detalle de tiquete seleccionado
-
-    const updateCantidad = (itemId: string, newCantidad: Int32) => {
-      // Actualiza la cantidad en el arreglo de datos (detalle)
-      // console.log('CANTIDAD', newCantidad);
-      // const updatedDataDetalle = detalle.map(item =>
-      //   item.id === itemId ? {...item, cantidad: newCantidad} : item,
-      // );
-      const updatedDataDetalle = detalle.map(item => 
-        item.guia === itemId ? { ...item, cantidad: newCantidad } : item
-      );
-      setDetalle(updatedDataDetalle);
-      recalcularTotalCantidad(updatedDataDetalle);
-
-    };
-
- // Estado para controlar las secciones expandidas o colapsadas
- const [expandedSections, setExpandedSections] = useState({});
-     
-  // Agrupar los datos por el campo bahia
+    // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
+    const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  
+    // Agrupar los datos por el campo bahia
     const secciones = dataDetalle.reduce((result, item) => {
       const { bahia } = item;
       if (!result[bahia]) {
@@ -184,42 +156,56 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       return result;
     }, {});
   
-  // Convertimos el objeto de agrupación en un array con `title` y `data`
-  const seccionesArray = Object.keys(secciones).map(key => ({
-    title: `Bahia ${key}`,
-    data: secciones[key],
-  }));
-
-  // Función para manejar la expansión o colapso de una sección
-  const toggleSection = (bahia:string) => {
-    setExpandedSections(prevState => ({
-      ...prevState,
-      [bahia]: !prevState[bahia],
+    // Convertimos el objeto de agrupación en un array con `title` y `data`
+    const seccionesArray = Object.keys(secciones).map(key => ({
+      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Unds: ${secciones[key].length}`, // Ajusta si quieres cambiar el texto del título
+      data: secciones[key],
     }));
-  };
-
-  return (
-    <KeyboardAwareScrollView>
-      <View>
-        <SectionList   
-          scrollEnabled={true}               
-          ListHeaderComponent={() => <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center'}}>DETALLE</Text>}
-          sections={seccionesArray}
-          keyExtractor={(item, index) => item.guia + index}
-          renderItem={renderItem}
-          renderSectionHeader={({ section }) => (
-            <TouchableOpacity onPress={() => toggleSection(section.title)}>
-              <View style={styles.headerContainer}>
-                <Text style={styles.headerText}>{section.title}</Text>
-              </View>
-            </TouchableOpacity>
-          )}
+  
+    // Función para manejar la expansión o colapso de una sección
+    const toggleSection = (bahia: string) => {
+      // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
+      setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
+    };
+  
+    // Renderizar cada fila de la tabla
+    const renderItem = ({ item, section }) => (
+      expandedSection === section.title && (
+        <CustomRowCamiones 
+          item={item} 
+          index={section} 
+          handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
         />
-        <Text>Total: {totalCantidad}</Text>
-      </View>
-    </KeyboardAwareScrollView>    
-  );
+      )
+    );
+  
+    return (
+      <KeyboardAwareScrollView>
+        <View>
+          <SectionList
+            scrollEnabled={true}
+            ListHeaderComponent={() => (
+              <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center' }}>
+                DETALLE
+              </Text>
+            )}
+            sections={seccionesArray}
+            keyExtractor={(item, index) => item.guia + index}
+            renderItem={renderItem}
+            renderSectionHeader={({ section }) => (
+              <TouchableOpacity onPress={() => toggleSection(section.title)}>
+                <View style={styles.headerContainer}>
+                  <Text style={styles.headerText}>{section.title}</Text>
+                </View>
+              </TouchableOpacity>
+            )}
+          />
+          <Text>Total: {totalCantidad}</Text>
+        </View>
+      </KeyboardAwareScrollView>
+    );
   };
+  
 
   return (
     <KeyboardAvoidingView
@@ -279,6 +265,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#002983',
     padding: 10,
     alignSelf:'center',
+    flex:1,
 
   },
   headerText: {
@@ -286,13 +273,20 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     width:'100%',
+    textAlign:'center'
   },
   itemContainer: {
     paddingHorizontal: 20,
     paddingVertical: 10,
-    backgroundColor: '#f9f9f9',    
+    backgroundColor: '#f9f9f9',
+    flexDirection: 'row', // Distribuye los elementos en fila
+    justifyContent: 'space-between', // Asegura que los elementos se distribuyan uniformemente
+    alignItems: 'center', // Centra verticalmente los elementos
+    flex: 1, // Hace que la fila ocupe el mismo espacio en cada sección    
   },
   itemText: {
     fontSize: 16,
+    flex:1,
+    textAlign:'center',
   },
 });

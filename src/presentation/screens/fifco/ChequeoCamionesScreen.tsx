@@ -131,6 +131,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
         status: (item.STATUS_LINEA != null ? item.STATUS_LINEA !=  null : "Pendiente"),
         bahia: item.BAHIA,
         werks: item.WERKS,
+        zona: item.ZONA,
       });
       indiceDetalle += 1;
 
