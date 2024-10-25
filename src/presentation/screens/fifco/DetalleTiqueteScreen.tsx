@@ -158,7 +158,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   
     // Convertimos el objeto de agrupación en un array con `title` y `data`
     const seccionesArray = Object.keys(secciones).map(key => ({
-      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Unds: ${secciones[key].length}`, // Ajusta si quieres cambiar el texto del título
+      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length}`, // Ajusta si quieres cambiar el texto del título
       data: secciones[key],
     }));
   
@@ -171,11 +171,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     // Renderizar cada fila de la tabla
     const renderItem = ({ item, section }) => (
       expandedSection === section.title && (
-        <CustomRowCamiones 
-          item={item} 
-          index={section} 
-          handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
-        />
+        <View style={styles.itemContainer}>          
+          <CustomRowCamiones 
+            item={item} 
+            index={section} 
+            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
+          />
+        </View>
       )
     );
   
@@ -193,11 +195,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             keyExtractor={(item, index) => item.guia + index}
             renderItem={renderItem}
             renderSectionHeader={({ section }) => (
-              <TouchableOpacity onPress={() => toggleSection(section.title)}>
-                <View style={styles.headerContainer}>
-                  <Text style={styles.headerText}>{section.title}</Text>
-                </View>
-              </TouchableOpacity>
+              <View style={styles.sectionContainer}>
+                <TouchableOpacity onPress={() => toggleSection(section.title)}>
+                  <View style={styles.headerContainer}>
+                    <Text style={styles.headerText}>{section.title}</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
             )}
           />
           <Text>Total: {totalCantidad}</Text>
@@ -261,28 +265,34 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
 
 const styles = StyleSheet.create({
+  sectionContainer: {
+    width: '100%', // Las secciones ocuparán el 100% del ancho disponible
+    paddingHorizontal: 10,
+    marginVertical: 5,
+    backgroundColor: '#f1f1f1',
+    flex: 1, // Asegura que todas las secciones ocupen el mismo espacio
+  },
   headerContainer: {
     backgroundColor: '#002983',
     padding: 10,
     alignSelf:'center',
-    flex:1,
+    width:'100%',
 
   },
   headerText: {
     color: 'white',
     fontSize: 20,
     fontWeight: 'bold',
-    width:'100%',
     textAlign:'center'
   },
   itemContainer: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: '#f9f9f9',
     flexDirection: 'row', // Distribuye los elementos en fila
     justifyContent: 'space-between', // Asegura que los elementos se distribuyan uniformemente
     alignItems: 'center', // Centra verticalmente los elementos
-    flex: 1, // Hace que la fila ocupe el mismo espacio en cada sección    
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: '#f9f9f9',
+    width:'100%',
   },
   itemText: {
     fontSize: 16,
