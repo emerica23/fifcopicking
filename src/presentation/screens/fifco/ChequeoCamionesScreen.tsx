@@ -102,6 +102,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
           zona: item.ZONA,
           status: item.STATUS_GUIA,
           marchamo1: '',
+          ot: item.ot,
           marchamo2: '',
           marchamo3: '',
           marchamo4: '',
@@ -142,7 +143,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
 
   const getPoolTiquetes = async() => {
     setLoading(true);
-    const datos = await solicitaGuias('00000769');
+    const datos = await solicitaGuias(nomUsuario);
     const estructura = obtenerEstructura(datos);
     setPoolTiquetes(estructura["maestro"]);
     setDataDetalle(estructura["detalle"]);    
@@ -349,6 +350,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
             <Text style={globalStyles.cellGrde}>{item.guia}</Text>
             <Text style={globalStyles.cellPeq}>{item.viajes}</Text>
             <Text style={globalStyles.cellMed}>{item.estado}</Text>
+            <Text style={globalStyles.cellMed}>{item.ot}</Text>
           </View>
         </TouchableOpacity>
       </View>
@@ -360,7 +362,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
 
     // Función para mostrar un mensaje con el ID de la fila seleccionada
     const showRowTiquetesId = item => {
-      console.log('Item: ', item);
+      console.log('Encabezado Tiquete: ', item);
       setSelectedRow(item);
       setSelectedTicket(item.guia);
       setSelected({key: item.id, value: item.responsable});
@@ -392,6 +394,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
               <Text style={globalStyles.headerTextGrde}>GUIA</Text>
               <Text style={globalStyles.headerTextPeq}>VIAJES</Text>
               <Text style={globalStyles.headerTextMed}>ESTADO</Text>
+              <Text style={globalStyles.headerTextMed}>OT</Text>
             </View>
             {/* Cuerpo de la tabla */}
             <FlatList
@@ -510,7 +513,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
             data={[selectedRow]} // Puedes ajustar los datos según tu estructura de datos
             renderItem={({item}) => (
               <View flexDirection="row">
-                  <View>
+                <View>
                   <Text style={{color: 'white', fontWeight:'bold', fontSize: 20}}>
                     Tiquete #: {item.guia}
                   </Text>
@@ -521,6 +524,9 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
                 <View>
                   <Text style={{marginLeft:20, color: 'white', fontWeight:'bold', fontSize: 20}}>
                     Zona: {item.zona}
+                  </Text>
+                  <Text style={{marginLeft:20, color: 'white', fontWeight:'bold', fontSize: 20}}>
+                    OT: {item.ot}
                   </Text>
                 </View>
               </View>

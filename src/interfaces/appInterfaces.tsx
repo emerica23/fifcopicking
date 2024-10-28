@@ -152,6 +152,7 @@ export interface ITiquete {
   VIAJE: string;
   MUELLE: string;
   TIPO_TARIMA: string;
+  OT: string;
 }
 
 export interface DataCausa {
@@ -189,6 +190,7 @@ export interface InfoItem {
   VIAJE?: string;
   MUELLE?: any;
   TIPO_TARIMA?: any;
+  OT?: string;
 }
 
 export interface ResumenItem {

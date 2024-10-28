@@ -28,6 +28,7 @@ export class GuiaMapper {
             VIAJE:         informaticaGuia.VIAJE,
             MUELLE:        informaticaGuia.MUELLE,
             TIPO_TARIMA:   informaticaGuia.TIPO_TARIMA,
+            OT:   informaticaGuia.OT,
         };
     }
 }
