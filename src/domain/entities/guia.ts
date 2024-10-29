@@ -22,4 +22,5 @@ export interface Guia {
     VIAJE:         string;
     MUELLE:        null;
     TIPO_TARIMA:   null;
+    OT:            string;
 }

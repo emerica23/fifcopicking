@@ -18,21 +18,42 @@ import { encode } from 'base-64';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces';
 import { MyIcon } from '../../components/ui/MyIcon';
+import { useCamionStore } from '../../store/auth/camionStore';
+import { useShallow } from 'zustand/react/shallow';
 
 
 interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
-  const nomUsuario = '00000769';
+  const nomUsuario = route.params.nomUsuario;
+  const items = useCamionStore(state => state.items);
+  const actualizarCantidad = useCamionStore(state => state.actualizarCantidad);
+  const computed = useCamionStore(state => state.computed);
 
   const {item, dataDetalle} = route.params;
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [encabezado, setEncabezado] = useState(item);
+
+    // Estado para almacenar detalles de las líneas
+    const [lineas, setLineas] = useState([
+      {
+        id: '1',
+        guia: 'Guia1',
+        color: 'yellow',
+        cantidad: 5,
+        descripcion: 'Descripción 1',
+        status: 'Pendiente',
+        bahia: 'Bahía 1',
+        cantidadConfirmada: 0,
+      },
+      // ... Otras líneas
+    ]);
+
   useEffect(() => {
     navigation.setOptions({
-      title: 'Detalle de la Guia',
+      title: 'Detalle del Tiquete',
     });      
   }, []);
 
@@ -87,6 +108,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
    
   // Función para manejar la actualización de la cantidad
   const handleUpdateCantidad = (guia: string, nuevaCantidad: number) => {
+
+    setLineas(prevLineas =>
+      prevLineas.map(linea =>
+        linea.guia === guia ? { ...linea, cantidadConfirmada: nuevaCantidad } : linea
+      )
+    );
+
     // Actualizar la cantidad en el detalle
     const nuevoDetalle = detalle.map(item => 
       item.guia === guia ? {...item, cantidad: nuevaCantidad} : item
@@ -96,7 +124,17 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     setDetalle(nuevoDetalle);
 
     // Recalcular el total de cantidades
-    recalcularTotalCantidad(nuevoDetalle);
+    // recalcularTotalCantidad(nuevoDetalle);
+  };
+
+
+  // Manejar la actualización del estado de chequeo
+  const handleUpdateChequeo = (guia) => {
+    setLineas(prevLineas =>
+      prevLineas.map(linea =>
+        linea.guia === guia ? { ...linea, status: !linea.status } : linea
+      )
+    );
   };
 
   const calcularTotal = () => {
@@ -111,10 +149,10 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   };
 
   
-  useEffect(() => {
-    const total = calcularTotal();
-    setTotalCantidad(total); // Actualiza el estado del total de cantidad
-  }, [dataDetalle]);
+  // useEffect(() => {
+  //   const total = calcularTotal();
+  //   setTotalCantidad(total); // Actualiza el estado del total de cantidad
+  // }, [dataDetalle]);
   
   
   const showProductos = (item: DetalleItem) => {
@@ -176,6 +214,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             item={item} 
             index={section} 
             handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
+            handleUpdateChequeo={handleUpdateChequeo} // Añadido: pasar el manejador
           />
         </View>
       )
@@ -247,7 +286,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
-          Total de Cantidades: {totalCantidad}
+          Total de Cantidades: {computed.totalUnidades}
         </Text>
         <View>
           <FAB 
@@ -267,14 +306,14 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 const styles = StyleSheet.create({
   sectionContainer: {
     width: '100%', // Las secciones ocuparán el 100% del ancho disponible
-    paddingHorizontal: 10,
+    paddingHorizontal: 5,
     marginVertical: 5,
     backgroundColor: '#f1f1f1',
     flex: 1, // Asegura que todas las secciones ocupen el mismo espacio
   },
   headerContainer: {
     backgroundColor: '#002983',
-    padding: 10,
+    padding: 5,
     alignSelf:'center',
     width:'100%',
 
@@ -289,7 +328,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row', // Distribuye los elementos en fila
     justifyContent: 'space-between', // Asegura que los elementos se distribuyan uniformemente
     alignItems: 'center', // Centra verticalmente los elementos
-    paddingVertical: 10,
+    paddingVertical: 5,
     paddingHorizontal: 20,
     backgroundColor: '#f9f9f9',
     width:'100%',

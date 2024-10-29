@@ -99,10 +99,12 @@ export interface DetalleItem {
   color: string;
   cantidad: number;
   descripcion: string;
-  viaje: string;
-  tipoTarima: string;
   estado: string;
-  zona:string;  
+  bahia: string;
+  viaje: string;
+  cantidadConfirmada: number;
+  tipoTarima: string;
+  zona:string;
 }
 
 export const authInitialState: AuthState = {

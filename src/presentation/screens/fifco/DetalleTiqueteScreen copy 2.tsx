@@ -1,0 +1,336 @@
+import {StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/stack';
+import React, {useContext, useEffect, useState, useReducer, Component} from 'react';
+import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
+  Alert, Keyboard, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, 
+  SectionList} from 'react-native';
+import {ProductsStackParams} from '../navigator/ProductsNavigator';
+import Icon from 'react-native-vector-icons/Ionicons';
+import {SelectList} from 'react-native-dropdown-select-list';
+import {Int32} from 'react-native/Libraries/Types/CodegenTypes';
+import axios from 'axios';
+// import {AuthState, authReducer} from '../context/authReducer';
+import CustomRowCamiones from '../../../components/CustomRowCamiones';
+
+import { Button, FAB } from "react-native-paper";
+import { globalStyles } from '../../../presentation/theme/global.styles';
+import { TouchableOpacity } from 'react-native';
+import { encode } from 'base-64';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces';
+import { MyIcon } from '../../components/ui/MyIcon';
+
+
+interface Props
+  extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
+
+export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
+  const nomUsuario = route.params.nomUsuario;
+
+  const {item, dataDetalle} = route.params;
+  // const [state, dispatch] = useReducer(authReducer, authInitialState);  
+  const [jsonData, setJsonData] = useState<any[]>([]);
+  const [encabezado, setEncabezado] = useState(item);
+
+    // Estado para almacenar detalles de las líneas
+    const [lineas, setLineas] = useState([
+      {
+        id: '1',
+        guia: 'Guia1',
+        color: 'yellow',
+        cantidad: 5,
+        descripcion: 'Descripción 1',
+        status: 'Pendiente',
+        bahia: 'Bahía 1',
+        cantidadConfirmada: 0,
+      },
+      // ... Otras líneas
+    ]);
+
+  useEffect(() => {
+    navigation.setOptions({
+      title: 'Detalle del Tiquete',
+    });      
+  }, []);
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =
+    useState(false);
+  const [modalMarchamosVisible, setModalMarchamosVisible] =
+    useState(false);
+  const [selectedTicket, setSelectedTicket] = useState('');
+  const [selectedRow, setSelectedRow] = useState<DetalleItem>();
+  const [totalCantidad, setTotalCantidad] = useState(0);
+  const [detalle, setDetalle] = useState(dataDetalle); // Almacena los detalles con las cantidades modificadas
+
+  const [cantidad, setCantidad] = useState(0);
+  const [filteredData, setFilteredData] = useState<DetalleItem[]>([]);
+  const [poolTiquetes, setPoolTiquetes] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [total, setTotal] = useState(0);
+
+  const estados: Estados[] = [
+    {value: 'Pendiente', key: 'P', color: 'yellow'},
+    {value: 'Rechazado', key: 'R', color: 'red'},
+    {value: 'Aprobado', key: 'A', color: 'green'},
+  ];
+
+  const Separator = () => {
+    <View
+      style={{
+        height: 1,
+        width: '100%',
+        backgroundColor: '#CED0CE',
+      }}
+    />
+  };
+
+  const sumarizarTotal = (detalle: DetalleItem[]) => {
+    const sumaTotal = detalle.reduce(
+      (total, currentItem) => total + currentItem.cantidad,
+      0,
+    );
+    return sumaTotal;
+  };
+  
+  // Función para recalcular el total de cantidades
+  const recalcularTotalCantidad = (nuevoDetalle: DetalleItem[]) => {
+    const total = nuevoDetalle.reduce((acumulador, item) => {
+      const cantidad = Number(item.cantidad) || 0;
+      return acumulador + cantidad;
+    }, 0);
+    setTotalCantidad(total); // Actualiza el total de cantidades
+  };
+   
+  // Función para manejar la actualización de la cantidad
+  const handleUpdateCantidad = (guia: string, nuevaCantidad: number) => {
+
+    setLineas(prevLineas =>
+      prevLineas.map(linea =>
+        linea.guia === guia ? { ...linea, cantidadConfirmada: nuevaCantidad } : linea
+      )
+    );
+
+    // Actualizar la cantidad en el detalle
+    const nuevoDetalle = detalle.map(item => 
+      item.guia === guia ? {...item, cantidad: nuevaCantidad} : item
+    );
+
+    // Actualizar el estado del detalle
+    setDetalle(nuevoDetalle);
+
+    // Recalcular el total de cantidades
+    // recalcularTotalCantidad(nuevoDetalle);
+  };
+
+
+  // Manejar la actualización del estado de chequeo
+  const handleUpdateChequeo = (guia) => {
+    setLineas(prevLineas =>
+      prevLineas.map(linea =>
+        linea.guia === guia ? { ...linea, status: !linea.status } : linea
+      )
+    );
+  };
+
+  const calcularTotal = () => {
+    // Usa reduce para sumar todas las cantidades
+    const total = dataDetalle.reduce((acumulador, item) => {
+      // Verifica que el campo 'cantidad' esté presente y sea numérico
+      const cantidad = Number(item.cantidad) || 0; 
+      return acumulador + cantidad;
+    }, 0);
+    setTotal(total);
+    return total;    
+  };
+
+  
+  // useEffect(() => {
+  //   const total = calcularTotal();
+  //   setTotalCantidad(total); // Actualiza el estado del total de cantidad
+  // }, [dataDetalle]);
+  
+  
+  const showProductos = (item: DetalleItem) => {
+    console.log("GUIA A MOSTRAR", item);
+    if (item){
+      setSelectedTicket(item.guia);
+      const filtered = filterDataByGuia(item.guia);
+      console.log("Datos filtrados", filtered);
+      setFilteredData(filtered);
+      const resultado = sumarizarTotal(filtered);
+      setTotalCantidad(resultado);
+      setModalVisible(true);  
+    } else {
+      Alert.alert("Error", "Debe seleccionar un tiquete")
+    }
+  };
+
+  const validarDetalleTiquete = (nomUsuario, encabezado,dataDetalle)=> {
+    let marchamar = true;
+    if (marchamar === true){
+      // console.log("Contenido detalle", dataDetalle);
+      navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle});
+    }else{
+      Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
+    }
+  }
+
+  const TableDetail = () => {
+    // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
+    const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  
+    // Agrupar los datos por el campo bahia
+    const secciones = dataDetalle.reduce((result, item) => {
+      const { bahia } = item;
+      if (!result[bahia]) {
+        result[bahia] = [];
+      }
+      result[bahia].push(item);
+      return result;
+    }, {});
+  
+    // Convertimos el objeto de agrupación en un array con `title` y `data`
+    const seccionesArray = Object.keys(secciones).map(key => ({
+      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length}`, // Ajusta si quieres cambiar el texto del título
+      data: secciones[key],
+    }));
+  
+    // Función para manejar la expansión o colapso de una sección
+    const toggleSection = (bahia: string) => {
+      // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
+      setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
+    };
+  
+    // Renderizar cada fila de la tabla
+    const renderItem = ({ item, section }) => (
+      expandedSection === section.title && (
+        <View style={styles.itemContainer}>          
+          <CustomRowCamiones 
+            item={item} 
+            index={section} 
+            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
+            handleUpdateChequeo={handleUpdateChequeo} // Añadido: pasar el manejador
+          />
+        </View>
+      )
+    );
+  
+    return (
+      <KeyboardAwareScrollView>
+        <View>
+          <SectionList
+            scrollEnabled={true}
+            ListHeaderComponent={() => (
+              <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center' }}>
+                DETALLE
+              </Text>
+            )}
+            sections={seccionesArray}
+            keyExtractor={(item, index) => item.guia + index}
+            renderItem={renderItem}
+            renderSectionHeader={({ section }) => (
+              <View style={styles.sectionContainer}>
+                <TouchableOpacity onPress={() => toggleSection(section.title)}>
+                  <View style={styles.headerContainer}>
+                    <Text style={styles.headerText}>{section.title}</Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            )}
+          />
+          <Text>Total: {totalCantidad}</Text>
+        </View>
+      </KeyboardAwareScrollView>
+    );
+  };
+  
+
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
+    >
+    <View style={{backgroundColor:'#01a7e1', height:'100%'}}>
+      <View style={{height:80}}>
+        <View flexDirection="row">
+          <View style={{marginLeft:10}}>
+            <Text style={{fontSize: 20, color:"white", alignContent:'center'}}>
+              Número de Tiquete: {encabezado.guia}
+            </Text>
+            <View flexDirection="row" style={{alignContent:'center'}}>
+                <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
+                    Camion: {encabezado.cam}
+                </Text>
+                <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
+                  Viaje: {encabezado.viajes}
+                </Text>
+            </View>
+            <View flexDirection="row" style={{alignContent:'center'}}>
+              <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
+                Muelle: {encabezado.mj}
+              </Text>
+              <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
+                Zona: {encabezado.zona}
+              </Text>
+            </View>
+          </View>        
+        </View>
+      </View>
+        <TableDetail />
+      <View>
+        <Text
+          style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
+          Total de Cantidades: {totalCantidad}
+        </Text>
+        <View>
+          <FAB 
+            // onPress={() => setModalMarchamosVisible(true)}
+            // onPress={() => navigation.navigate('MarchamosScreen',{nomUsuario})}        
+            onPress={() => validarDetalleTiquete(nomUsuario, encabezado, dataDetalle)}
+            label='Registrar Marchamos'
+          />
+        </View>
+      </View>
+    </View>
+   </KeyboardAvoidingView>
+  );
+};
+
+
+const styles = StyleSheet.create({
+  sectionContainer: {
+    width: '100%', // Las secciones ocuparán el 100% del ancho disponible
+    paddingHorizontal: 5,
+    marginVertical: 5,
+    backgroundColor: '#f1f1f1',
+    flex: 1, // Asegura que todas las secciones ocupen el mismo espacio
+  },
+  headerContainer: {
+    backgroundColor: '#002983',
+    padding: 5,
+    alignSelf:'center',
+    width:'100%',
+
+  },
+  headerText: {
+    color: 'white',
+    fontSize: 20,
+    fontWeight: 'bold',
+    textAlign:'center'
+  },
+  itemContainer: {
+    flexDirection: 'row', // Distribuye los elementos en fila
+    justifyContent: 'space-between', // Asegura que los elementos se distribuyan uniformemente
+    alignItems: 'center', // Centra verticalmente los elementos
+    paddingVertical: 5,
+    paddingHorizontal: 20,
+    backgroundColor: '#f9f9f9',
+    width:'100%',
+  },
+  itemText: {
+    fontSize: 16,
+    flex:1,
+    textAlign:'center',
+  },
+});
