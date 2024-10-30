@@ -1,41 +1,120 @@
 import { create } from 'zustand';
+import { solicitaGuias } from '../../../actions/products/solicita-guia';
+import { InfoItem, ITiquete } from '../../../interfaces/appInterfaces';
 // import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
   
 interface DetalleItem {
     id: string;
+    codigoMaterial: string;
     guia: string;
     color: string;
     cantidad: number;
     descripcion: string;
-    estado: string;
+    status: string;
     bahia: string;
-    viaje: string;
     cantidadConfirmada: number;
-    tipoTarima: string;
-    zona:string;
-  }
-  
+}
+
 export interface camionStorage{
+    nomUsuario: string;
     products: Array<DetalleItem>;
-    items: number;
     actualizarCantidad: (product: DetalleItem) => void;
+    actualizarEstado: (product: DetalleItem) => void;
+    loadProducts: () => Promise<void>;
     computed: {
         totalUnidades: number;
     }
+    items: number;
 }
+
+function obtenerEstructura(datos: InfoItem[]){
+    // Creamos un objeto para almacenar los datos maestros y detalles
+    
+    let detalle = [];
+    let maestro = [];
+    let indice = 1;
+    let indiceDetalle = 1;
+    let guia = '';
+
+    datos.forEach((item: InfoItem) => {
+      if (guia !== item.GUIA) {
+        maestro.push(
+        {
+          id: indice,
+          color: 'yellow',
+          werks: item.WERKS,
+          lgnum: item.LGNUM,
+          guia: item.GUIA,
+          cam: item.CAMION,
+          zona: item.ZONA,
+          status: item.STATUS_GUIA,
+          marchamo1: '',
+          ot: item.OT,
+          marchamo2: '',
+          marchamo3: '',
+          marchamo4: '',
+          marchamo5: '',
+          marchamo6: '',
+          tpTarima: item.TIPO_TARIMA,
+          mj: item.RUTA,
+          // responsable: item.SNAME,
+          viajes: item.VIAJE,
+        });
+        guia = item.GUIA;
+        indice += 1;
+      }
+      let cantidad = 0;
+      if (parseInt(item.CANTIDAD,10)<1){
+        cantidad = parseInt(item.CANTIDAD,10)*100;
+      }else{
+        cantidad = parseInt(item.CANTIDAD,10);
+      }
+      detalle.push({
+        id:indiceDetalle,
+        guia: item.GUIA,
+        color: 'yellow',
+        cantidad: cantidad,
+        cantidadConfirmada: cantidad,
+        codigoMaterial: parseInt(item.MATNR,10),
+        descripcion: item.MAKTX,
+        status: (item.STATUS_LINEA != null ? item.STATUS_LINEA !=  null : "Pendiente"),
+        bahia: item.BAHIA,
+        werks: item.WERKS,
+        zona: item.ZONA,
+      });
+      indiceDetalle += 1;
+
+  });
+  return {"maestro":maestro,"detalle":detalle};
+
+  }
 
 
 export const useCamionStore = create<camionStorage>()((set, get)=>({
+    nomUsuario: '',
     products: [],
     items:101,
+    loadProducts: async () =>{
+        const datos = await solicitaGuias('00000769');
+        const estructura = obtenerEstructura(datos);
+        const cantItems = estructura['detalle'].length;
+        console.log('Desde el camionStore Papi vealo', cantItems);
+        set({ products: estructura["detalle"]})
+
+    },
     actualizarCantidad: (product: DetalleItem) => set((state)=> {
-        const hasProduct = state.products.find(p => p.id === product.id);
+        console.log("************ Producto recibido en el Store", product);
+        console.log("************ Productos", state.products);
+
+        const hasProduct = state.products.find(p => p.codigoMaterial === product.codigoMaterial);
+        console.log("************ hasProduct", hasProduct);
+
         if (hasProduct){
             return {
                 products: state.products.map(p => {
                     if (p.id === product.id){
-                        p.cantidadConfirmada = product.cantidad;
+                        p.cantidadConfirmada = product.cantidadConfirmada;
                         return {...p};
                     }
                     return p;
@@ -47,6 +126,26 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
             };
         }
     }),
+
+    actualizarEstado: (product: DetalleItem) => set((state)=> {
+        const hasProduct = state.products.find(p => p.codigoMaterial === product.codigoMaterial);
+        if (hasProduct){
+            return {
+                products: state.products.map(p => {
+                    if (p.id === product.id){
+                        p.status = product.status;
+                        return {...p};
+                    }
+                    return p;
+                }),
+            };
+        }else{
+            return {
+                products: [...state.products],
+            };
+        }
+    }),
+
     computed: {
         get totalUnidades() {
             return get().items;

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from 'react-na
 import { Checkbox, TextInput } from "react-native-paper";
 import { MyIcon } from '../presentation/components/ui/MyIcon';
 import { globalStyles } from '../presentation/theme/global.styles';
+import { useCamionStore } from '../presentation/store/auth/camionStore';
 
 interface DetalleItem {
   id: string;

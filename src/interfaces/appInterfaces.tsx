@@ -167,19 +167,19 @@ export interface DataCausa {
 // nuevas intefases
 export interface InfoItem {
   BAHIA?: string;
-  STATUS_GUIA: any;
+  STATUS_GUIA: string;
   ZONA?: string;
   WERKS?: string;
   PERNR?: string;
   HORACREACION?: string;
-  CAMION_REASIG?: any;
+  CAMION_REASIG?: string;
   MANDT?: string;
-  STATUS_LINEA?: any;
+  STATUS_LINEA?: string;
   CAMION?: string;
   RUTA?: string;
   FECHACREACION?: string;
-  LGNUM?: any;
-  CANTIDAD: number;
+  LGNUM?: string;
+  CANTIDAD: string;
   MATNR: string;
   MAKTX: string;
   FECHA_ENTREGA?: string;
@@ -190,9 +190,10 @@ export interface InfoItem {
   IND_CHEQUEO?: string;
   IND_PICKING?: string;
   VIAJE?: string;
-  MUELLE?: any;
-  TIPO_TARIMA?: any;
+  MUELLE?: string;
+  TIPO_TARIMA?: string;
   OT?: string;
+  cantidadConfirmada: Number | 0;
 }
 
 export interface ResumenItem {

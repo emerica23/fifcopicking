@@ -22,6 +22,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { ChequeoCamionesNavigationProp } from '../../Navigators/NavigationRoutes';
 import { solicitaGuias } from '../../../actions/products/solicita-guia';
 import { MyIcon } from '../../components/ui/MyIcon';
+import { useCamionStore } from '../../store/auth/camionStore';
 
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const nomUsuario = "00000769"
@@ -40,6 +41,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
 
   useEffect( () => {
     navigation.setOptions({ headerShown: false });      
+    loadProducts();
   }, []);
 
 
@@ -67,6 +69,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const [poolTiquetes, setPoolTiquetes] = useState(null);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
+  const loadProducts = useCamionStore( state => state.loadProducts);
 
   const estados: Estados[] = [
     {value: 'Pendiente', key: 'P', color: 'yellow'},

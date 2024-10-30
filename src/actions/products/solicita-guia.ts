@@ -10,9 +10,10 @@ import { STAGE,
     CLAVE
  } from '@env';
  import { encode } from 'base-64';
+import { InfoItem } from '../../interfaces/appInterfaces';
 
 
-export const solicitaGuias = async (nomUsuario:string): Promise<Guia> => {
+export const solicitaGuias = async (nomUsuario:string): Promise<InfoItem[]> => {
     try{
         const url = `${RUTA}/ws_ZWM_SOLICITA_GUIA_V2`;
         // const nomUsuario = '00000769';

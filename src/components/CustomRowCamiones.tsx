@@ -3,9 +3,11 @@ import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from 'react-na
 import { Checkbox, TextInput } from "react-native-paper";
 import { MyIcon } from '../presentation/components/ui/MyIcon';
 import { globalStyles } from '../presentation/theme/global.styles';
+import { useCamionStore } from '../presentation/store/auth/camionStore';
 
 interface DetalleItem {
   id: string;
+  codigoMaterial: string;
   guia: string;
   color: string;
   cantidad: number;
@@ -26,6 +28,8 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
   const [aplicado, setAplicado] = useState(false); // Estado para controlar si el campo es editable
   const [color, setColor] = useState('yellow');
   const inputRef = useRef(null);
+  const actualizarCantidad = useCamionStore(state => state.actualizarCantidad);
+
 
   const updateCantidad = (newCantidad: string) => {
     const parsedCantidad = parseInt(newCantidad, 10);
@@ -53,12 +57,15 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
               defaultValue={item.cantidad.toString()}
               value={cantidad}
               onChangeText={setCantidad}
-              onBlur={() => updateCantidad(cantidad)}
+              onBlur={() => {
+                updateCantidad(cantidad);
+                actualizarCantidad(item);
+              }}
               editable={!aplicado && item.status === 'Pendiente'}
             />
             <View>
               <Text style={styles.cellGrde}>Bahía: {item.bahia}</Text>
-              <Text style={styles.cellGrde}>Código: {item.id}</Text>
+              <Text style={styles.cellGrde}>Código: {item.codigoMaterial}</Text>
               <Text style={styles.cellExGrde}>{item.descripcion}</Text>
               <View>
               <Checkbox

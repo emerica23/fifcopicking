@@ -29,9 +29,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario = route.params.nomUsuario;
   const items = useCamionStore(state => state.items);
   const actualizarCantidad = useCamionStore(state => state.actualizarCantidad);
-  const computed = useCamionStore(state => state.computed);
-
+  const totalCantidades = useCamionStore( state => state.computed.totalUnidades);
+  let productos = useCamionStore(state => state.products);
   const {item, dataDetalle} = route.params;
+  productos = dataDetalle;
+
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [encabezado, setEncabezado] = useState(item);
@@ -286,7 +288,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
-          Total de Cantidades: {computed.totalUnidades}
+          Total de Cantidades: {totalCantidades}
         </Text>
         <View>
           <FAB 
