@@ -26,7 +26,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const products = useCamionStore(useShallow( state => state.products));
   const loadProducts = useCamionStore(useShallow( state => state.loadProducts));
   const camiones = useCamionStore(useShallow(state => state.camiones));
-  const camionProducts = useCamionStore(useShallow(state => state.products));
 
 
   const [modalVisible, setModalVisible] = useState(false);
@@ -67,9 +66,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
       const cargarDatos = async () =>{
         setLoading(true);
         await loadProducts(nomUsuario);
-        console.log("CAMIONES DESDE EL SCREEN", camiones);    
-        setPoolTiquetes(camiones);
-        setDataDetalle(camionProducts);
         setLoading(false);
       }
     

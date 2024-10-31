@@ -27,11 +27,15 @@ interface Props
 
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario = route.params.nomUsuario;
+  const dataDetalle = useCamionStore(useShallow(state => state.products));
+
+
   const items = useCamionStore(state => state.items);
   const actualizarCantidad = useCamionStore(state => state.actualizarCantidad);
   const totalCantidades = useCamionStore( state => state.computed.totalUnidades);
   let productos = useCamionStore(state => state.products);
-  const {item, dataDetalle} = route.params;
+  // const {item, dataDetalle} = route.params;
+  const {item} = route.params;
   productos = dataDetalle;
 
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
