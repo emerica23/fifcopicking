@@ -9,7 +9,6 @@ import { TouchableOpacity } from 'react-native';
 import { encode } from 'base-64';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../interfaces/appInterfaces'
-import { USUARIO, CLAVE, RUTA } from "@env";
 import { globalStyles } from '../../theme/global.styles';
 import CustomRowCamiones from '../../../components/CustomRowCamiones';
 import { DetalleTiqueteScreen} from '../../screens/fifco/DetalleTiqueteScreen';
@@ -19,18 +18,15 @@ import { solicitaGuias } from '../../../actions/products/solicita-guia';
 import { MyIcon } from '../../components/ui/MyIcon';
 import { useCamionStore } from '../../store/auth/camionStore';
 import { useShallow } from 'zustand/react/shallow';
+import { StorageAdapter } from '../../../config/adapters/storage-adapter';
+
 
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
-  const nomUsuario = "00000769"
-
-  const products = useCamionStore(useShallow( state => state.products));
   const loadProducts = useCamionStore(useShallow( state => state.loadProducts));
   const camiones = useCamionStore(useShallow(state => state.camiones));
 
 
   const [modalVisible, setModalVisible] = useState(false);
-  const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =
-    useState(false);
   const [modalMarchamosVisible, setModalMarchamosVisible] =
     useState(false);
   const [selectedTicket, setSelectedTicket] = useState('');
@@ -53,6 +49,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const [marchamo5,setMarchamo5] = useState('');
   const [marchamo6,setMarchamo6] = useState('');
 
+  let nomUsuario = '';
 
   useEffect( () => {
     navigation.setOptions({ headerShown: false });      
@@ -65,6 +62,8 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
       // getPoolTiquetes();          
       const cargarDatos = async () =>{
         setLoading(true);
+        nomUsuario = await StorageAdapter.getItem('userId');
+
         await loadProducts(nomUsuario);
         setLoading(false);
       }
@@ -90,176 +89,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     return dataDetalle.filter(item => item.guia === guia);
   };
 
-
-  // const getPoolTiquetes = async() => {
-  //   setLoading(true);
-  //   const datos = await solicitaGuias(nomUsuario);
-  //   const estructura = obtenerEstructura(datos);
-  //   setPoolTiquetes(estructura["maestro"]);
-  //   setDataDetalle(estructura["detalle"]);    
-  //   setLoading(false);
-  //   return estructura;
-  // };
-
-
-  const TicketModal = () => (
-    <View
-      style={{
-        flex: 1,
-        marginTop: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#01a7e1',
-      }}>
-      <View flexDirection="row">
-        <View style={{marginLeft:50}}>
-          <Text style={{fontSize: 20, color:'white', alignSelf:'center'}}>
-            Número de Tiquete: {selectedTicket}
-          </Text>
-        <View flexDirection="row" style={{alignContent:'center'}}>
-            <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
-                Camion: {selectedRow?.cam}
-            </Text>
-            <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
-              Viaje: {selectedRow?.viajes}
-            </Text>
-        </View>
-        <View flexDirection="row" style={{alignContent:'center'}}>
-            <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
-              Muelle: {selectedRow?.mj}
-            </Text>
-            <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
-              Zona: {selectedRow?.zona}
-            </Text>
-          </View>
-        </View>        
-      </View>
-      <TableDetail />
-      <View style={{height:100}}>
-        <Text
-          style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
-          Suma Total de Cantidades: {totalCantidad}
-        </Text>
-        <View>
-          <FAB 
-            onPress={() => navigation.navigate('MarchamosScreen',{nomUsuario})}
-            label='Registrar Marchamos'
-          />
-        </View>
-        <View>
-        </View>
-      </View>
-    </View>    
-  );
-
-  const MarchamosModal = () => (
-    <View
-    style={{
-      flex: 1,
-      marginTop: 20,
-      justifyContent: 'center',
-      alignItems: 'center',
-      backgroundColor: '#01a7e1',      
-    }}>
-        <KeyboardAwareScrollView>
-        <Text style={{...globalStyles.cellExGrde, fontSize: 30}}>
-          Marchamos
-        </Text>
-        <View flexDirection='column' style={{marginTop:15}}>
-          <View flexDirection='row' >
-            <View >
-              <Text style={{fontSize:20, color:'white'}}>Marchamo 1</Text>
-              <TextInput
-                autoCorrect={false}
-                style={{...globalStyles.cellGrde, backgroundColor:'#002983', fontSize:20, borderColor:'orange', borderWidth:2, width:150, margin:10}}
-                enterKeyHint='enter'
-                onChangeText={(val) => setMarchamo1(val)}
-                blurOnSubmit={false}
-                autoCapitalize="none"
-                value={marchamo1}
-              />
-            </View>
-            <View >
-              <Text style={{fontSize:20, color:'white'}}>Marchamo 2</Text>
-              <TextInput 
-                style={{...globalStyles.cellGrde, backgroundColor:'#002983', fontSize:20, borderColor:'orange', borderWidth:2, width:150, margin:10}}
-                onChangeText={setMarchamo2}
-                blurOnSubmit={false}
-                autoCapitalize="none"
-                value={marchamo2}
-              />
-            </View>
-          </View>
-          <View flexDirection='row' >
-            <View >
-            <Text style={{fontSize:20, color:'white'}}>Marchamo 3</Text>
-              <TextInput 
-                style={{...globalStyles.cellGrde, backgroundColor:'#002983', fontSize:20, borderColor:'orange', borderWidth:2, width:150, margin:10}}
-                onChangeText={texto => setMarchamo3(texto)}
-                value={marchamo3}
-              />
-            </View>
-            <View >
-            <Text style={{fontSize:20, color:'white'}}>Marchamo 4</Text>
-              <TextInput 
-                style={{...globalStyles.cellGrde, backgroundColor:'#002983', fontSize:20, borderColor:'orange', borderWidth:2, width:150, margin:10}}
-                onChangeText={texto => setMarchamo4(texto)}
-                value={marchamo4}
-              />
-            </View>
-          </View>
-          <View flexDirection='row' >
-            <View >
-              <Text style={{fontSize:20, color:'white'}}>Marchamo 5</Text>
-              <TextInput 
-                style={{...globalStyles.cellGrde, backgroundColor:'#002983', fontSize:20, borderColor:'orange', borderWidth:2, width:150, margin:10}}
-                onChangeText={texto => setMarchamo5(texto)}
-                value={marchamo5}
-              >
-              </TextInput>
-            </View>
-            <View >
-              <Text style={{fontSize:20, color:'white'}}>Marchamo 6</Text>
-              <TextInput 
-                style={{...globalStyles.cellGrde, backgroundColor:'#002983', fontSize:20, borderColor:'orange', borderWidth:2, width:150, margin:10}}
-                onChangeText={texto => setMarchamo6(texto)}
-                value={marchamo6}
-              >
-              </TextInput>
-            </View>
-          </View>
-        </View>
-
-        <View
-          style={{
-            alignItems: 'center',
-            flexDirection: 'row',
-            marginLeft: 5,
-            marginTop:110,
-            alignSelf: 'center',
-          }}>
-          <FAB
-            style={globalStyles.fabI}
-            onPress={() => {
-              console.log("MARCHAMO1: ",marchamo1);
-              // if (marchamo1 != ''){
-              //   setModalMarchamosVisible(false);
-              //   setModalVisible(false);
-              // }
-              }}
-          label='Procesar'
-          />
-          <FAB
-              style={{...globalStyles.fabD, width:120}}
-              onPress={() => {
-                setModalMarchamosVisible(false);
-                }}
-              label='Regresar'
-            />
-        </View>
-      </KeyboardAwareScrollView>
-      </View>
-  );
 
   const sumarizarTotal = (detalle: DetalleItem[]) => {
     const sumaTotal = detalle.reduce(
@@ -485,20 +314,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
             keyExtractor={item => item.id}
             keyboardShouldPersistTaps="handled"
           />
-          <Modal
-            animationType="slide"
-            transparent={true}
-            visible={modalVisible}
-            onRequestClose={() => setModalVisible(false)}>
-            <TicketModal />
-          </Modal>
-          <Modal
-            animationType="slide"
-            transparent={true}
-            visible={modalMarchamosVisible}
-            onRequestClose={() => setModalMarchamosVisible(false)}>
-            <MarchamosModal />
-          </Modal>
         </View>
       )}
       <View style={{
