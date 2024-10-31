@@ -132,7 +132,7 @@ const SideMenuNavigator = () => {
     >
       {userLoaded ? (
         <>
-          <Drawer.Screen name="Home" component={HomeScreen} />
+          <Drawer.Screen name="Menu" component={HomeScreen} />
           <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesNavigator} />
           <Drawer.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasNavigator} />
           <Drawer.Screen name="Chequeo de Tiquetes" component={ChequeoTiquetesNavigator} />

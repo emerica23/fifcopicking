@@ -138,9 +138,10 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
             marginTop:110,
             alignSelf: 'center',
           }}>
-          <FAB
-            // style={globalStyles.fabI}
-            onPress={() => {
+            
+          <TouchableOpacity
+            style={{...globalStyles.fabC, width:300}} 
+            onPress={()=> {
               // TODO: Llamada a las funciones Z
               // https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CONFIRMA_GUIA_V2
               // https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_STATUS_LINEA_TARIMA_V2
@@ -172,9 +173,12 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
                 setModalMarchamosVisible(false);
                 setModalVisible(false);
               }
-              }}
-          label='Procesar'
-          />
+            }
+            }
+            >
+              <Text style={globalStyles.buttonText}>Procesar</Text>
+          </TouchableOpacity>
+
         </View>
         </View>
       </KeyboardAwareScrollView>

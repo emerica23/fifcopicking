@@ -233,7 +233,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           <SectionList
             scrollEnabled={true}
             ListHeaderComponent={() => (
-              <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center' }}>
+              <Text style={{ marginTop:10, fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center' }}>
                 DETALLE
               </Text>
             )}
@@ -295,12 +295,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           Total de Cantidades: {getTotalUnidades(item.guia)}
         </Text>
         <View>
-          <FAB 
-            // onPress={() => setModalMarchamosVisible(true)}
-            // onPress={() => navigation.navigate('MarchamosScreen',{nomUsuario})}        
-            onPress={() => validarDetalleTiquete(nomUsuario, encabezado, dataDetalle)}
-            label='Registrar Marchamos'
-          />
+          <TouchableOpacity
+            style={{...globalStyles.fabC, width:300}} onPress={()=> validarDetalleTiquete(nomUsuario, encabezado, dataDetalle)}>
+              <Text style={globalStyles.buttonText}>Registrar Marchamos</Text>
+          </TouchableOpacity>
+
         </View>
       </View>
     </View>
