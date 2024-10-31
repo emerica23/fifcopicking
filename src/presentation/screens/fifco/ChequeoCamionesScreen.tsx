@@ -60,7 +60,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
       const cargarDatos = async () =>{
         setLoading(true);
         nomUsuario = await StorageAdapter.getItem('userId');
-
+        setSelectedRow(null);
         await loadProducts(nomUsuario);
         setLoading(false);
       }
@@ -100,7 +100,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   // Callback function to update the Dropdown value
   const TablaTiquetes = () => {
     const renderItem = ({item}) => (
-      <View style={{height:35}}>
+      <View style={{height:40}}>
         <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
           <View style={globalStyles.row}>
             <Text style={globalStyles.cellPeq}>{item.id}</Text>
@@ -137,7 +137,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     };
 
     return (
-      <KeyboardAwareScrollView style={{backgroundColor:'blue', flex:1}}>
+      <KeyboardAwareScrollView style={{backgroundColor:'#001A36'}}>
         {/* <View style={globalStyles.container}> */}
         <View>
           {loading && <ActivityIndicator size="large" color="#ffffff" />}
@@ -176,16 +176,19 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   };
 
   return (
-    <KeyboardAwareScrollView>
-      <ScrollView style={{height:400, backgroundColor:'blue'}}>        
-          <TablaTiquetes />       
-      </ScrollView>    
+    <>
+    <TablaTiquetes />       
     <View
       style={{
+        position:'absolute',
+        bottom:0,        
         flexDirection: 'row',
         paddingHorizontal:10,
         paddingBottom:10,
+        marginBottom:10,
         marginTop:10,
+        width: '100%',
+        alignItems:'center',
         backgroundColor:'#011b56',
       }}>
       {selectedRow && (
@@ -212,7 +215,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
                   <Text style={{marginRight:20, color: 'white', fontWeight:'bold', fontSize: 20}}>
                     Total Unidades: {getTotalUnidades(item.guia)}
                   </Text>
-                  <Text>DoNothing</Text>
                 </View>
               </View>
             )}
@@ -222,10 +224,12 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
         </View>
       )}
       </View>
+      <View style={{marginTop:10, marginBottom:90}}>
       <TouchableOpacity
         style={globalStyles.fabC} onPress={()=> showProductos(selectedRow)}>
           <Text style={globalStyles.buttonText}>Chequeo</Text>
-        </TouchableOpacity>
-    </KeyboardAwareScrollView>    
+      </TouchableOpacity>
+    </View>
+    </>      
   );
 };

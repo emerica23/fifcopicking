@@ -118,10 +118,11 @@ export const globalStyles = StyleSheet.create({
   },  
   fabC:{
     position: 'relative',
+    marginTop:15,
     bottom: 20, // Ajusta la distancia del fondo de la pantalla
     alignSelf: 'center', // Centra horizontalmente
-    backgroundColor: '#ff6347', // Color de fondo del botón
-    borderRadius: 5, // Hace que el botón sea redondo
+    backgroundColor: '#087AF3', // Color de fondo del botón
+    borderRadius: 15, // Hace que el botón sea redondo
     width: 150,
     height: 60,
     justifyContent: 'center',
