@@ -25,7 +25,7 @@ import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const loadProducts = useCamionStore(useShallow( state => state.loadProducts));
   const camiones = useCamionStore(useShallow(state => state.camiones));
-
+  const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
   const [selectedTicket, setSelectedTicket] = useState('');
   const [selectedRow, setSelectedRow] = useState<DetalleItem>();
@@ -196,7 +196,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
               <View flexDirection="row">
                 <View>
                   <Text style={{color: 'white', fontWeight:'bold', fontSize: 20}}>
-                    Tiquete #: {item.guia}
+                    Guia #: {item.guia}
                   </Text>
                   <Text style={{color: 'white', fontWeight:'bold', fontSize: 20}}>
                     Camion: {item.cam}
@@ -209,6 +209,10 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
                   <Text style={{marginLeft:20, color: 'white', fontWeight:'bold', fontSize: 20}}>
                     OT: {item.ot}
                   </Text>
+                  <Text style={{marginRight:20, color: 'white', fontWeight:'bold', fontSize: 20}}>
+                    Total Unidades: {getTotalUnidades(item.guia)}
+                  </Text>
+                  <Text>DoNothing</Text>
                 </View>
               </View>
             )}
@@ -217,16 +221,11 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
           />
         </View>
       )}
-      <View style={{
-        marginTop:150,
-      }}>
-      <FAB
-        style={globalStyles.fabD}
-        onPress={()=> showProductos(selectedRow)}
-        label='Chequeo'
-      />
       </View>
-    </View>
+      <TouchableOpacity
+        style={globalStyles.fabC} onPress={()=> showProductos(selectedRow)}>
+          <Text style={globalStyles.buttonText}>Chequeo</Text>
+        </TouchableOpacity>
     </KeyboardAwareScrollView>    
   );
 };

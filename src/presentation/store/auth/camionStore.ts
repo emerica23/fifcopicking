@@ -48,6 +48,7 @@ export interface camionStorage{
         totalUnidades: number;
     }
     items: number;
+    getTotalUnidades: (guia: string) => number
 }
 
 function obtenerEstructura(datos: InfoItem[]){
@@ -118,6 +119,13 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
     products: [],
     camiones:[],
     items:101,
+    getTotalUnidades: (guia) => {
+        const { products } = get();
+        return products.reduce((total, item) => {
+            // Filtrar por la guía especificada antes de sumar la cantidad
+            return item.guia === guia ? total + item.cantidadConfirmada : total;
+        }, 0);
+    },
     loadProducts: async (userName) =>{
         const datos = await solicitaGuias(userName);
         const estructura = obtenerEstructura(datos);

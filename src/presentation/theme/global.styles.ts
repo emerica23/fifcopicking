@@ -25,9 +25,11 @@ export const globalStyles = StyleSheet.create({
     alignItems: 'center'
   },
   container: {
-    flex: 1, 
-    padding: 16, 
-    paddingTop: 10, 
+    flex:1, 
+    justifyContent:'center',
+    alignItems:'center',
+    // padding: 16, 
+    // paddingTop: 10, 
     backgroundColor: '#011b56',
     // height:450
   },
@@ -109,7 +111,28 @@ export const globalStyles = StyleSheet.create({
       justifyContent:'flex-end',
       alignContent:'center'
   },
-  fabD:{
+  buttonText: {
+    color: '#fff', // Color del texto del botón
+    fontSize: 24,
+    fontWeight: 'bold',
+  },  
+  fabC:{
+    position: 'relative',
+    bottom: 20, // Ajusta la distancia del fondo de la pantalla
+    alignSelf: 'center', // Centra horizontalmente
+    backgroundColor: '#ff6347', // Color de fondo del botón
+    borderRadius: 5, // Hace que el botón sea redondo
+    width: 150,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5, // Sombra en Android
+    shadowColor: '#000', // Sombra en iOS
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 3.5,
+},
+fabD:{
       position:'absolute',
       // alignSelf:'center',
       margin:5,
