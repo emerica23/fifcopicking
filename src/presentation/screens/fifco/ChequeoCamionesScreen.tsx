@@ -21,17 +21,14 @@ import { useShallow } from 'zustand/react/shallow';
 import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 
+
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const loadProducts = useCamionStore(useShallow( state => state.loadProducts));
   const camiones = useCamionStore(useShallow(state => state.camiones));
+  const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
-
-  const [modalVisible, setModalVisible] = useState(false);
-  const [modalMarchamosVisible, setModalMarchamosVisible] =
-    useState(false);
   const [selectedTicket, setSelectedTicket] = useState('');
   const [selectedRow, setSelectedRow] = useState<DetalleItem>();
-  const [totalCantidad, setTotalCantidad] = useState(0);
   const [miEstado, setMiEstado] = useState<Estados>();
   const [miAuxiliar, setMiAuxiliar] = useState<IAuxiliar>();
   const [selected, setSelected] = useState('');
@@ -39,7 +36,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const [filteredData, setFilteredData] = useState<DetalleItem[]>([]);
   const [poolTiquetes, setPoolTiquetes] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [total, setTotal] = useState(0);
 
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [marchamo1,setMarchamo1] = useState('');
@@ -63,7 +59,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
       const cargarDatos = async () =>{
         setLoading(true);
         nomUsuario = await StorageAdapter.getItem('userId');
-
+        setSelectedRow(null);
         await loadProducts(nomUsuario);
         setLoading(false);
       }
@@ -89,26 +85,12 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     return dataDetalle.filter(item => item.guia === guia);
   };
 
-
-  const sumarizarTotal = (detalle: DetalleItem[]) => {
-    const sumaTotal = detalle.reduce(
-      (total, currentItem) => total + currentItem.cantidad,
-      0,
-    );
-    return sumaTotal;
-  };
-  const calcularTotal = (cantidades) => {
-    const nuevoTotal = cantidades.reduce((acumulador, cantidad) => acumulador + parseInt(cantidad), 0);
-    setTotal(nuevoTotal);
-  };
-
   const showProductos = (item: DetalleItem) => {
     if (item){
       const detalle = filterDataByGuia(item.guia);
       navigation.navigate('DetalleTiqueteScreen', 
         {nomUsuario, item ,dataDetalle:detalle}
       );
-      
     } else {
       Alert.alert("Error", "Debe seleccionar un tiquete")
     }
@@ -117,7 +99,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   // Callback function to update the Dropdown value
   const TablaTiquetes = () => {
     const renderItem = ({item}) => (
-      <View style={{height:35}}>
+      <View style={{height:40}}>
         <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
           <View style={globalStyles.row}>
             <Text style={globalStyles.cellPeq}>{item.id}</Text>
@@ -141,7 +123,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     }
 
     // Función para mostrar un mensaje con el ID de la fila seleccionada
-    const showRowTiquetesId = item => {
+    const showRowTiquetesId = (item) => {
       console.log('Encabezado Tiquete: ', item);
       setSelectedRow(item);
       setSelectedTicket(item.guia);
@@ -154,7 +136,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     };
 
     return (
-      <KeyboardAwareScrollView style={{backgroundColor:'blue', flex:1}}>
+      <KeyboardAwareScrollView style={{backgroundColor:'#001A36'}}>
         {/* <View style={globalStyles.container}> */}
         <View>
           {loading && <ActivityIndicator size="large" color="#ffffff" />}
@@ -193,16 +175,19 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   };
 
   return (
-    <KeyboardAwareScrollView>
-      <ScrollView style={{height:400, backgroundColor:'blue'}}>        
-          <TablaTiquetes />       
-      </ScrollView>    
+    <>
+    <TablaTiquetes />       
     <View
       style={{
+        position:'absolute',
+        bottom:0,        
         flexDirection: 'row',
         paddingHorizontal:10,
         paddingBottom:10,
+        marginBottom:10,
         marginTop:10,
+        width: '100%',
+        alignItems:'center',
         backgroundColor:'#011b56',
       }}>
       {selectedRow && (
@@ -213,7 +198,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
               <View flexDirection="row">
                 <View>
                   <Text style={{color: 'white', fontWeight:'bold', fontSize: 20}}>
-                    Tiquete #: {item.guia}
+                    Guia #: {item.guia}
                   </Text>
                   <Text style={{color: 'white', fontWeight:'bold', fontSize: 20}}>
                     Camion: {item.cam}
@@ -226,6 +211,9 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
                   <Text style={{marginLeft:20, color: 'white', fontWeight:'bold', fontSize: 20}}>
                     OT: {item.ot}
                   </Text>
+                  <Text style={{marginRight:20, color: 'white', fontWeight:'bold', fontSize: 20}}>
+                    Total Unidades: {getTotalUnidades(item.guia)}
+                  </Text>
                 </View>
               </View>
             )}
@@ -234,16 +222,13 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
           />
         </View>
       )}
-      <View style={{
-        marginTop:150,
-      }}>
-      <FAB
-        style={globalStyles.fabD}
-        onPress={()=> showProductos(selectedRow)}
-        label='Chequeo'
-      />
       </View>
+      <View style={{marginTop:10, marginBottom:90}}>
+      <TouchableOpacity
+        style={globalStyles.fabC} onPress={()=> showProductos(selectedRow)}>
+          <Text style={globalStyles.buttonText}>Chequeo</Text>
+      </TouchableOpacity>
     </View>
-    </KeyboardAwareScrollView>    
+    </>      
   );
 };

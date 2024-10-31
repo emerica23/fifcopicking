@@ -1,5 +1,5 @@
 import React, { useEffect, useReducer, useState, useRef } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { Checkbox, TextInput } from "react-native-paper";
 import { MyIcon } from '../presentation/components/ui/MyIcon';
 import { globalStyles } from '../presentation/theme/global.styles';
@@ -32,8 +32,20 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
 
 
   const updateCantidad = (newCantidad: string) => {
+
     const parsedCantidad = parseInt(newCantidad, 10);
     if (!isNaN(parsedCantidad)) {
+      if (item.status === "Pendiente" && parsedCantidad < item.cantidad) {
+        Alert.alert(
+          'Confirmación',
+          `La cantidad ingresada es menor. La cantidad actual es ${item.cantidad} y usted ingresó ${parsedCantidad}`,
+          [
+            { text: 'Cancelar', onPress: () => setCantidad(item.cantidad.toString()), style: 'cancel' },
+            { text: 'Aceptar', onPress: () => setCantidad(newCantidad) }
+          ]
+        );
+      }
+
       item.cantidadConfirmada = parsedCantidad;
       setCantidad(parsedCantidad.toString());
       handleUpdateCantidad(item.guia, parsedCantidad); // Corregido: item.guia en lugar de index.guia
@@ -73,7 +85,6 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
                 onPress={handleAplicadoChange}
                 disabled={aplicado} // Desactiva el checkbox una vez aplicado
               />
-              <Text style={styles.checkboxLabel}>Aplicado</Text>            
               </View>
             </View>
           </View>

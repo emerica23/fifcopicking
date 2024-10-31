@@ -28,6 +28,7 @@ interface Props
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario = route.params.nomUsuario;
   const dataDetalle = useCamionStore(useShallow(state => state.products));
+  const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
 
   const items = useCamionStore(state => state.items);
@@ -232,7 +233,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           <SectionList
             scrollEnabled={true}
             ListHeaderComponent={() => (
-              <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center' }}>
+              <Text style={{ marginTop:10, fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center' }}>
                 DETALLE
               </Text>
             )}
@@ -249,7 +250,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
               </View>
             )}
           />
-          <Text>Total: {totalCantidad}</Text>
         </View>
       </KeyboardAwareScrollView>
     );
@@ -292,15 +292,14 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
-          Total de Cantidades: {totalCantidades}
+          Total de Cantidades: {getTotalUnidades(item.guia)}
         </Text>
         <View>
-          <FAB 
-            // onPress={() => setModalMarchamosVisible(true)}
-            // onPress={() => navigation.navigate('MarchamosScreen',{nomUsuario})}        
-            onPress={() => validarDetalleTiquete(nomUsuario, encabezado, dataDetalle)}
-            label='Registrar Marchamos'
-          />
+          <TouchableOpacity
+            style={{...globalStyles.fabC, width:300}} onPress={()=> validarDetalleTiquete(nomUsuario, encabezado, dataDetalle)}>
+              <Text style={globalStyles.buttonText}>Registrar Marchamos</Text>
+          </TouchableOpacity>
+
         </View>
       </View>
     </View>
