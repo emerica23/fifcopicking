@@ -2,56 +2,32 @@ import {createStackNavigator, StackScreenProps, StackScreenPropsCustomRow} from 
 import React, {useContext, useEffect, useState, useReducer, Component, useCallback} from 'react';
 import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
   Alert, Keyboard, ActivityIndicator, TextInput } from 'react-native';
-import {ProductsStackParams} from '../navigator/ProductsNavigator';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {SelectList} from 'react-native-dropdown-select-list';
 import {Int32} from 'react-native/Libraries/Types/CodegenTypes';
-import axios from 'axios';
 import { Button, FAB } from "react-native-paper";
 import { TouchableOpacity } from 'react-native';
 import { encode } from 'base-64';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../interfaces/appInterfaces'
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { USUARIO, CLAVE, RUTA } from "@env";
 import { globalStyles } from '../../theme/global.styles';
 import CustomRowCamiones from '../../../components/CustomRowCamiones';
 import { DetalleTiqueteScreen} from '../../screens/fifco/DetalleTiqueteScreen';
 import { RootStackParams } from '../../StackNavigator';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { ChequeoCamionesNavigationProp } from '../../Navigators/NavigationRoutes';
 import { solicitaGuias } from '../../../actions/products/solicita-guia';
 import { MyIcon } from '../../components/ui/MyIcon';
 import { useCamionStore } from '../../store/auth/camionStore';
+import { useShallow } from 'zustand/react/shallow';
 
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const nomUsuario = "00000769"
 
-  // TODO: Pendiente de actualizar este codigo en el authReducer
-  //   const [state, dispatch] = useReducer(authReducer, authInitialState);  
+  const products = useCamionStore(useShallow( state => state.products));
+  const loadProducts = useCamionStore(useShallow( state => state.loadProducts));
+  const camiones = useCamionStore(useShallow(state => state.camiones));
+  const camionProducts = useCamionStore(useShallow(state => state.products));
 
-  const [jsonData, setJsonData] = useState<any[]>([]);
-  const [marchamo1,setMarchamo1] = useState('');
-  const [marchamo2,setMarchamo2] = useState('');
-  const [marchamo3,setMarchamo3] = useState('');
-  const [marchamo4,setMarchamo4] = useState('');
-  const [marchamo5,setMarchamo5] = useState('');
-  const [marchamo6,setMarchamo6] = useState('');
-
-
-  useEffect( () => {
-    navigation.setOptions({ headerShown: false });      
-    loadProducts();
-  }, []);
-
-
-  useFocusEffect(
-    useCallback(() => {
-      // Lógica para cargar los datos
-      getPoolTiquetes();
-    }, []) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
-  );
-  
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =
@@ -69,8 +45,43 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const [poolTiquetes, setPoolTiquetes] = useState(null);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
-  const loadProducts = useCamionStore( state => state.loadProducts);
 
+  const [jsonData, setJsonData] = useState<any[]>([]);
+  const [marchamo1,setMarchamo1] = useState('');
+  const [marchamo2,setMarchamo2] = useState('');
+  const [marchamo3,setMarchamo3] = useState('');
+  const [marchamo4,setMarchamo4] = useState('');
+  const [marchamo5,setMarchamo5] = useState('');
+  const [marchamo6,setMarchamo6] = useState('');
+
+
+  useEffect( () => {
+    navigation.setOptions({ headerShown: false });      
+  }, []);
+
+
+  useFocusEffect(  
+    useCallback(() => {
+      // Lógica para cargar los datos
+      // getPoolTiquetes();          
+      const cargarDatos = async () =>{
+        setLoading(true);
+        await loadProducts(nomUsuario);
+        console.log("CAMIONES DESDE EL SCREEN", camiones);    
+        setPoolTiquetes(camiones);
+        setDataDetalle(camionProducts);
+        setLoading(false);
+      }
+    
+      cargarDatos();
+  
+    }
+    // , [loadProducts, camiones]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
+    , [loadProducts]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
+  );
+  
+
+  
   const estados: Estados[] = [
     {value: 'Pendiente', key: 'P', color: 'yellow'},
     {value: 'Rechazado', key: 'R', color: 'red'},
@@ -83,76 +94,17 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     return dataDetalle.filter(item => item.guia === guia);
   };
 
-  function obtenerEstructura(datos: ITiquete[]){
-    // Creamos un objeto para almacenar los datos maestros y detalles
-    
-    let detalle = [];
-    let maestro = [];
-    let indice = 1;
-    let indiceDetalle = 1;
-    let guia = '';
 
-    datos.forEach((item: InfoItem) => {
-      if (guia !== item.GUIA) {
-        maestro.push(
-        {
-          id: indice,
-          color: 'yellow',
-          werks: item.WERKS,
-          lgnum: item.LGNUM,
-          guia: item.GUIA,
-          cam: item.CAMION,
-          zona: item.ZONA,
-          status: item.STATUS_GUIA,
-          marchamo1: '',
-          ot: item.ot,
-          marchamo2: '',
-          marchamo3: '',
-          marchamo4: '',
-          marchamo5: '',
-          marchamo6: '',
-          tpTarima: item.TIPO_TARIMA,
-          mj: item.RUTA,
-          // responsable: item.SNAME,
-          viajes: item.VIAJE,
-        });
-        guia = item.GUIA;
-        indice += 1;
-      }
-      let cantidad = 0;
-      if (item.CANTIDAD<1){
-        cantidad = item.CANTIDAD*100;
-      }else{
-        cantidad = item.CANTIDAD;
-      }
-      detalle.push({
-        id:indiceDetalle,
-        guia: item.GUIA,
-        color: 'yellow',
-        cantidad: cantidad,
-        codigoMaterial: parseInt(item.MATNR),
-        descripcion: item.MAKTX,
-        status: (item.STATUS_LINEA != null ? item.STATUS_LINEA !=  null : "Pendiente"),
-        bahia: item.BAHIA,
-        werks: item.WERKS,
-        zona: item.ZONA,
-      });
-      indiceDetalle += 1;
+  // const getPoolTiquetes = async() => {
+  //   setLoading(true);
+  //   const datos = await solicitaGuias(nomUsuario);
+  //   const estructura = obtenerEstructura(datos);
+  //   setPoolTiquetes(estructura["maestro"]);
+  //   setDataDetalle(estructura["detalle"]);    
+  //   setLoading(false);
+  //   return estructura;
+  // };
 
-  });
-  return {"maestro":maestro,"detalle":detalle};
-
-  }
-
-  const getPoolTiquetes = async() => {
-    setLoading(true);
-    const datos = await solicitaGuias(nomUsuario);
-    const estructura = obtenerEstructura(datos);
-    setPoolTiquetes(estructura["maestro"]);
-    setDataDetalle(estructura["detalle"]);    
-    setLoading(false);
-    return estructura;
-  };
 
   const TicketModal = () => (
     <View
@@ -402,8 +354,8 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
             {/* Cuerpo de la tabla */}
             <FlatList
               style={{marginTop: 30}}
-              // data={data}
-              data={poolTiquetes}
+              data={camiones}
+              // data={poolTiquetes}
               renderItem={renderItem}
               keyExtractor={item => item.id}
               keyboardShouldPersistTaps="handled"

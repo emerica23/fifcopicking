@@ -3,7 +3,28 @@ import { solicitaGuias } from '../../../actions/products/solicita-guia';
 import { InfoItem, ITiquete } from '../../../interfaces/appInterfaces';
 // import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
-  
+interface CamionItem{
+    id: string;
+    color: string;
+    werks: string;
+    lgnum: string;
+    guia: string;
+    cam: string;
+    zona: string;
+    status: string;
+    marchamo1: string;
+    ot: string;
+    marchamo2: string;
+    marchamo3: string;
+    marchamo4: string;
+    marchamo5: string;
+    marchamo6: string;
+    tpTarima: string;
+    mj: string;
+    viajes: string;
+
+}  
+
 interface DetalleItem {
     id: string;
     codigoMaterial: string;
@@ -19,9 +40,10 @@ interface DetalleItem {
 export interface camionStorage{
     nomUsuario: string;
     products: Array<DetalleItem>;
+    camiones: Array<CamionItem>;
     actualizarCantidad: (product: DetalleItem) => void;
     actualizarEstado: (product: DetalleItem) => void;
-    loadProducts: () => Promise<void>;
+    loadProducts: (userName:string) => Promise<void>;
     computed: {
         totalUnidades: number;
     }
@@ -94,14 +116,17 @@ function obtenerEstructura(datos: InfoItem[]){
 export const useCamionStore = create<camionStorage>()((set, get)=>({
     nomUsuario: '',
     products: [],
+    camiones:[],
     items:101,
-    loadProducts: async () =>{
-        const datos = await solicitaGuias('00000769');
+    loadProducts: async (userName) =>{
+        const datos = await solicitaGuias(userName);
         const estructura = obtenerEstructura(datos);
         const cantItems = estructura['detalle'].length;
-        console.log('Desde el camionStore Papi vealo', cantItems);
-        set({ products: estructura["detalle"]})
-
+        const cantCamiones = estructura['maestro'].length;
+        set({ camiones: estructura["maestro"]});
+        console.log('*** CANTIDAD DE CAMIONES', cantCamiones);
+        set({ products: estructura["detalle"]});
+        console.log('*** CANTIDAD DE LINEAS', cantItems);
     },
     actualizarCantidad: (product: DetalleItem) => set((state)=> {
         console.log("************ Producto recibido en el Store", product);
@@ -150,6 +175,5 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
         get totalUnidades() {
             return get().items;
         },
-    },
-
+    }
 }));
