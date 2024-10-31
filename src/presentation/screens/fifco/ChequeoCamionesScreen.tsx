@@ -36,7 +36,6 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const [filteredData, setFilteredData] = useState<DetalleItem[]>([]);
   const [poolTiquetes, setPoolTiquetes] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [total, setTotal] = useState(0);
 
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [marchamo1,setMarchamo1] = useState('');

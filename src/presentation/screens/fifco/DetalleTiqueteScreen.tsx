@@ -28,6 +28,7 @@ interface Props
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario = route.params.nomUsuario;
   const dataDetalle = useCamionStore(useShallow(state => state.products));
+  const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
 
   const items = useCamionStore(state => state.items);
@@ -249,7 +250,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
               </View>
             )}
           />
-          <Text>Total: {totalCantidad}</Text>
         </View>
       </KeyboardAwareScrollView>
     );
@@ -292,7 +292,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
-          Total de Cantidades: {totalCantidades}
+          Total de Cantidades: {getTotalUnidades(item.guia)}
         </Text>
         <View>
           <FAB 
