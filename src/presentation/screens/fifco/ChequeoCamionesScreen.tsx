@@ -21,17 +21,14 @@ import { useShallow } from 'zustand/react/shallow';
 import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 
+
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const loadProducts = useCamionStore(useShallow( state => state.loadProducts));
   const camiones = useCamionStore(useShallow(state => state.camiones));
 
 
-  const [modalVisible, setModalVisible] = useState(false);
-  const [modalMarchamosVisible, setModalMarchamosVisible] =
-    useState(false);
   const [selectedTicket, setSelectedTicket] = useState('');
   const [selectedRow, setSelectedRow] = useState<DetalleItem>();
-  const [totalCantidad, setTotalCantidad] = useState(0);
   const [miEstado, setMiEstado] = useState<Estados>();
   const [miAuxiliar, setMiAuxiliar] = useState<IAuxiliar>();
   const [selected, setSelected] = useState('');
@@ -89,26 +86,12 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     return dataDetalle.filter(item => item.guia === guia);
   };
 
-
-  const sumarizarTotal = (detalle: DetalleItem[]) => {
-    const sumaTotal = detalle.reduce(
-      (total, currentItem) => total + currentItem.cantidad,
-      0,
-    );
-    return sumaTotal;
-  };
-  const calcularTotal = (cantidades) => {
-    const nuevoTotal = cantidades.reduce((acumulador, cantidad) => acumulador + parseInt(cantidad), 0);
-    setTotal(nuevoTotal);
-  };
-
   const showProductos = (item: DetalleItem) => {
     if (item){
       const detalle = filterDataByGuia(item.guia);
       navigation.navigate('DetalleTiqueteScreen', 
         {nomUsuario, item ,dataDetalle:detalle}
       );
-      
     } else {
       Alert.alert("Error", "Debe seleccionar un tiquete")
     }
@@ -141,7 +124,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
     }
 
     // Función para mostrar un mensaje con el ID de la fila seleccionada
-    const showRowTiquetesId = item => {
+    const showRowTiquetesId = (item) => {
       console.log('Encabezado Tiquete: ', item);
       setSelectedRow(item);
       setSelectedTicket(item.guia);
