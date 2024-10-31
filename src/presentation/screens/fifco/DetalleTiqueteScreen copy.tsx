@@ -145,31 +145,15 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   const TableDetail = () => {
     // Renderizar cada fila de la tabla
-    const renderItem = ({detalle}) => (           
-      <TouchableOpacity>
-        {/* <View style={globalStyles.row}> */}
-        {/* <View>
-          <Text style={globalStyles.cellMed}>{item.codigoMaterial}</Text>
-          <Text style={globalStyles.cellExGrde}>{item.descripcion}</Text>
-        </View> */}
-        <View>
-          <MyIcon name='arrow-forward-outline' white/>          
-          <TextInput            
-            style={{
-              ...globalStyles.cellMed,
-              backgroundColor: 'green',
-              fontWeight: 'bold',
-              height: 10,
-              textAlign: 'right',
-            }}
-            value={item.cantidad.toString()}
-            onChange={()=> Alert.alert("Cambio")}
-            selectTextOnFocus={true}
-            keyboardType="numeric"
+    const renderItem = ({ item, section }) => (
+        expandedSections[section.title] && (
+          <CustomRowCamiones 
+            item={item} 
+            index={section} 
+            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
           />
-        </View>
-      </TouchableOpacity>
-    );
+        )
+      );
 
     // Función para mostrar el detalle de tiquete seleccionado
 
@@ -202,7 +186,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   
   // Convertimos el objeto de agrupación en un array con `title` y `data`
   const seccionesArray = Object.keys(secciones).map(key => ({
-    title: `Bahia ${key}`,
+    title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Unds: ${secciones.calcularTotal()}`,
     data: secciones[key],
   }));
 
@@ -216,22 +200,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   return (
     <KeyboardAwareScrollView>
-    <View>
-      {/* <ScrollView horizontal scrollEnabled={false}> */}
+      <View>
         <SectionList   
           scrollEnabled={true}               
-          ListHeaderComponent={() => <Text style={{ fontWeight:'bold', color:'white', fontSize:22, marginBottom:10, alignSelf:'center'}}>DETALLE</Text>}
+          ListHeaderComponent={() => <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center'}}>DETALLE</Text>}
           sections={seccionesArray}
           keyExtractor={(item, index) => item.guia + index}
-          renderItem={({ item, section }) => (
-            expandedSections[section.title] && (
-              <CustomRowCamiones 
-                item={item} 
-                index={section} 
-                onUpdateCantidad={handleUpdateCantidad} // Pasar la función de actualización
-                />
-              )
-            )}
+          renderItem={renderItem}
           renderSectionHeader={({ section }) => (
             <TouchableOpacity onPress={() => toggleSection(section.title)}>
               <View style={styles.headerContainer}>
@@ -240,10 +215,9 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             </TouchableOpacity>
           )}
         />
-      {/* </ScrollView> */}
-      <Text>Total: {totalCantidad}</Text>
-    </View>
-    </KeyboardAwareScrollView>
+        <Text>Total: {totalCantidad}</Text>
+      </View>
+    </KeyboardAwareScrollView>    
   );
   };
 

@@ -24,7 +24,10 @@ export const LoginScreen = ({navigation}:Props)=> {
         const wasSuccessful = await login();
         setIsPosting(false);
 
-        if (wasSuccessful) {return;}
+        if (wasSuccessful) {
+            console.log('Resultado del Login:', wasSuccessful);
+            return;
+        }
 
         Alert.alert('Error','Usuario o contrasena incorrectos');
     }

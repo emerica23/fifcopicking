@@ -18,21 +18,48 @@ import { encode } from 'base-64';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces';
 import { MyIcon } from '../../components/ui/MyIcon';
+import { useCamionStore } from '../../store/auth/camionStore';
+import { useShallow } from 'zustand/react/shallow';
 
 
 interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
-  const nomUsuario = '00000769';
+  const nomUsuario = route.params.nomUsuario;
+  const dataDetalle = useCamionStore(useShallow(state => state.products));
 
-  const {item, dataDetalle} = route.params;
+
+  const items = useCamionStore(state => state.items);
+  const actualizarCantidad = useCamionStore(state => state.actualizarCantidad);
+  const totalCantidades = useCamionStore( state => state.computed.totalUnidades);
+  let productos = useCamionStore(state => state.products);
+  // const {item, dataDetalle} = route.params;
+  const {item} = route.params;
+  productos = dataDetalle;
+
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [encabezado, setEncabezado] = useState(item);
+
+    // Estado para almacenar detalles de las líneas
+    const [lineas, setLineas] = useState([
+      {
+        id: '1',
+        guia: 'Guia1',
+        color: 'yellow',
+        cantidad: 5,
+        descripcion: 'Descripción 1',
+        status: 'Pendiente',
+        bahia: 'Bahía 1',
+        cantidadConfirmada: 0,
+      },
+      // ... Otras líneas
+    ]);
+
   useEffect(() => {
     navigation.setOptions({
-      title: 'Detalle de la Guia',
+      title: 'Detalle del Tiquete',
     });      
   }, []);
 
@@ -87,6 +114,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
    
   // Función para manejar la actualización de la cantidad
   const handleUpdateCantidad = (guia: string, nuevaCantidad: number) => {
+
+    setLineas(prevLineas =>
+      prevLineas.map(linea =>
+        linea.guia === guia ? { ...linea, cantidadConfirmada: nuevaCantidad } : linea
+      )
+    );
+
     // Actualizar la cantidad en el detalle
     const nuevoDetalle = detalle.map(item => 
       item.guia === guia ? {...item, cantidad: nuevaCantidad} : item
@@ -96,7 +130,17 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     setDetalle(nuevoDetalle);
 
     // Recalcular el total de cantidades
-    recalcularTotalCantidad(nuevoDetalle);
+    // recalcularTotalCantidad(nuevoDetalle);
+  };
+
+
+  // Manejar la actualización del estado de chequeo
+  const handleUpdateChequeo = (guia) => {
+    setLineas(prevLineas =>
+      prevLineas.map(linea =>
+        linea.guia === guia ? { ...linea, status: !linea.status } : linea
+      )
+    );
   };
 
   const calcularTotal = () => {
@@ -111,10 +155,10 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   };
 
   
-  useEffect(() => {
-    const total = calcularTotal();
-    setTotalCantidad(total); // Actualiza el estado del total de cantidad
-  }, [dataDetalle]);
+  // useEffect(() => {
+  //   const total = calcularTotal();
+  //   setTotalCantidad(total); // Actualiza el estado del total de cantidad
+  // }, [dataDetalle]);
   
   
   const showProductos = (item: DetalleItem) => {
@@ -142,39 +186,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }
   }
 
-
   const TableDetail = () => {
-    // Renderizar cada fila de la tabla
-    const renderItem = ({ item, section }) => (
-        expandedSections[section.title] && (
-          <CustomRowCamiones 
-            item={item} 
-            index={section} 
-            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
-          />
-        )
-      );
-
-    // Función para mostrar el detalle de tiquete seleccionado
-
-    const updateCantidad = (itemId: string, newCantidad: Int32) => {
-      // Actualiza la cantidad en el arreglo de datos (detalle)
-      // console.log('CANTIDAD', newCantidad);
-      // const updatedDataDetalle = detalle.map(item =>
-      //   item.id === itemId ? {...item, cantidad: newCantidad} : item,
-      // );
-      const updatedDataDetalle = detalle.map(item => 
-        item.guia === itemId ? { ...item, cantidad: newCantidad } : item
-      );
-      setDetalle(updatedDataDetalle);
-      recalcularTotalCantidad(updatedDataDetalle);
-
-    };
-
- // Estado para controlar las secciones expandidas o colapsadas
- const [expandedSections, setExpandedSections] = useState({});
-     
-  // Agrupar los datos por el campo bahia
+    // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
+    const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  
+    // Agrupar los datos por el campo bahia
     const secciones = dataDetalle.reduce((result, item) => {
       const { bahia } = item;
       if (!result[bahia]) {
@@ -184,42 +200,61 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       return result;
     }, {});
   
-  // Convertimos el objeto de agrupación en un array con `title` y `data`
-  const seccionesArray = Object.keys(secciones).map(key => ({
-    title: `Bahia ${key}`,
-    data: secciones[key],
-  }));
-
-  // Función para manejar la expansión o colapso de una sección
-  const toggleSection = (bahia:string) => {
-    setExpandedSections(prevState => ({
-      ...prevState,
-      [bahia]: !prevState[bahia],
+    // Convertimos el objeto de agrupación en un array con `title` y `data`
+    const seccionesArray = Object.keys(secciones).map(key => ({
+      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length}`, // Ajusta si quieres cambiar el texto del título
+      data: secciones[key],
     }));
-  };
-
-  return (
-    <KeyboardAwareScrollView>
-      <View>
-        <SectionList   
-          scrollEnabled={true}               
-          ListHeaderComponent={() => <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center'}}>DETALLE</Text>}
-          sections={seccionesArray}
-          keyExtractor={(item, index) => item.guia + index}
-          renderItem={renderItem}
-          renderSectionHeader={({ section }) => (
-            <TouchableOpacity onPress={() => toggleSection(section.title)}>
-              <View style={styles.headerContainer}>
-                <Text style={styles.headerText}>{section.title}</Text>
+  
+    // Función para manejar la expansión o colapso de una sección
+    const toggleSection = (bahia: string) => {
+      // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
+      setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
+    };
+  
+    // Renderizar cada fila de la tabla
+    const renderItem = ({ item, section }) => (
+      expandedSection === section.title && (
+        <View style={styles.itemContainer}>          
+          <CustomRowCamiones 
+            item={item} 
+            index={section} 
+            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
+            handleUpdateChequeo={handleUpdateChequeo} // Añadido: pasar el manejador
+          />
+        </View>
+      )
+    );
+  
+    return (
+      <KeyboardAwareScrollView>
+        <View>
+          <SectionList
+            scrollEnabled={true}
+            ListHeaderComponent={() => (
+              <Text style={{ fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center' }}>
+                DETALLE
+              </Text>
+            )}
+            sections={seccionesArray}
+            keyExtractor={(item, index) => item.guia + index}
+            renderItem={renderItem}
+            renderSectionHeader={({ section }) => (
+              <View style={styles.sectionContainer}>
+                <TouchableOpacity onPress={() => toggleSection(section.title)}>
+                  <View style={styles.headerContainer}>
+                    <Text style={styles.headerText}>{section.title}</Text>
+                  </View>
+                </TouchableOpacity>
               </View>
-            </TouchableOpacity>
-          )}
-        />
-        <Text>Total: {totalCantidad}</Text>
-      </View>
-    </KeyboardAwareScrollView>    
-  );
+            )}
+          />
+          <Text>Total: {totalCantidad}</Text>
+        </View>
+      </KeyboardAwareScrollView>
+    );
   };
+  
 
   return (
     <KeyboardAvoidingView
@@ -257,7 +292,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
-          Total de Cantidades: {totalCantidad}
+          Total de Cantidades: {totalCantidades}
         </Text>
         <View>
           <FAB 
@@ -275,24 +310,38 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
 
 const styles = StyleSheet.create({
+  sectionContainer: {
+    width: '100%', // Las secciones ocuparán el 100% del ancho disponible
+    paddingHorizontal: 5,
+    marginVertical: 5,
+    backgroundColor: '#f1f1f1',
+    flex: 1, // Asegura que todas las secciones ocupen el mismo espacio
+  },
   headerContainer: {
     backgroundColor: '#002983',
-    padding: 10,
+    padding: 5,
     alignSelf:'center',
+    width:'100%',
 
   },
   headerText: {
     color: 'white',
     fontSize: 20,
     fontWeight: 'bold',
-    width:'100%',
+    textAlign:'center'
   },
   itemContainer: {
+    flexDirection: 'row', // Distribuye los elementos en fila
+    justifyContent: 'space-between', // Asegura que los elementos se distribuyan uniformemente
+    alignItems: 'center', // Centra verticalmente los elementos
+    paddingVertical: 5,
     paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: '#f9f9f9',    
+    backgroundColor: '#f9f9f9',
+    width:'100%',
   },
   itemText: {
     fontSize: 16,
+    flex:1,
+    textAlign:'center',
   },
 });

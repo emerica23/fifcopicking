@@ -1,9 +1,10 @@
 import type { Guia } from "../../domain/entities/guia";
+import { InfoItem } from "../../interfaces/appInterfaces";
 import type { InformaticaSolicitaGuia } from "../interfaces/zwm_solicita_guia_v2_output";
 
 
 export class GuiaMapper {
-    static informaticaGuiaToEntity( informaticaGuia: InformaticaSolicitaGuia): Guia{
+    static informaticaGuiaToEntity( informaticaGuia: InformaticaSolicitaGuia): InfoItem{
         return {
             BAHIA:         informaticaGuia.BAHIA,
             STATUS_GUIA:   informaticaGuia.STATUS_GUIA,
@@ -28,6 +29,7 @@ export class GuiaMapper {
             VIAJE:         informaticaGuia.VIAJE,
             MUELLE:        informaticaGuia.MUELLE,
             TIPO_TARIMA:   informaticaGuia.TIPO_TARIMA,
+            OT:   informaticaGuia.OT,
         };
     }
 }
