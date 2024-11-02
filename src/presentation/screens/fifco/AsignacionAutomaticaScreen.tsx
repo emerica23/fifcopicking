@@ -42,6 +42,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // import { err } from 'react-native-svg';
 import { USUARIO, CLAVE, RUTA } from "@env";
 import { MyIcon } from '../../components/ui/MyIcon';
+import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 
 interface Props
@@ -59,9 +60,6 @@ const authInitialState: AuthState = {
 
 export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
   const [loading, setLoading] = useState(false);
-
-  // const {nomUsuario} = route.params;
-  // const [state, dispatch] = useReducer(authReducer, authInitialState);
 
   const estadoActual = useTiqueteStore(state => state.estadoActual);
   const estadoNuevo = useTiqueteStore(state => state.estadoNuevo);  
@@ -164,11 +162,13 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
 
   const getPoolTiquetes = async() => {
     setLoading(true);
+      const nomUsuario = await StorageAdapter.getItem('userId');
+
       try {
           let data = JSON.stringify({
             ZWM_SOLICITA_TARIMAS_V2_INPUT: {
               Import: {
-                IM_PERSNR: '00000769',
+                IM_PERSNR: nomUsuario,
               },
             },
           });
@@ -265,13 +265,8 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
         },
       });
 
-      // const usuarioServicio= await AsyncStorage.getItem('usuarioSap');  
-      // const claveServicio = await AsyncStorage.getItem('claveSap');   
-      const usuarioServicio = USUARIO
-      const claveServicio = CLAVE
 
-      const url = RUTA+'/ws_ZWM_CONFIRMA_TARIMA_V2'
-      // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CONFIRMA_TARIMA_V2',
+      const url = RUTA + '/ws_ZWM_CONFIRMA_TARIMA_V2'
 
       let config = {
         method: 'post',
@@ -279,7 +274,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
         url: url,
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Basic ${encode(`${usuarioServicio}:${claveServicio}`)}`,
+          'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
         },
         data: data,
       };

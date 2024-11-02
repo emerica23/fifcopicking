@@ -104,7 +104,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
           <View style={globalStyles.row}>
             <Text style={globalStyles.cellPeq}>{item.id}</Text>
             <Text style={{...globalStyles.cellMed }}>
-              <MyIcon name='radio-button-on' color={item.color} />
+              <MyIcon name='alert-triangle-outline' color={item.color} />
             </Text>
             <Text style={globalStyles.cellPeq}>{item.cam}</Text>
             <Text style={globalStyles.cellPeq}>{item.zona}</Text>

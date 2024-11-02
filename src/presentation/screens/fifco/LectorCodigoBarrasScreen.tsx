@@ -37,6 +37,7 @@ import { ITiquete, InfoItem, authInitialState } from '../interfaces/appInterface
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { USUARIO, CLAVE, RUTA } from "@env";
 import { styles } from '../../../theme/appTheme';
+import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 interface Props
   extends StackScreenProps<MolidadStackParams, 'ChequeoTiquetesScreen'> {}
@@ -55,7 +56,7 @@ interface Props
 
 export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
   // const {nomUsuario} = route.params;
-  const nomUsuario = '00000769';
+  let nomUsuario = '';
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const barcodeValue = "123456789"; // Valor del código de barras
   const isFocused = useIsFocused();
@@ -73,7 +74,12 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
   };
 
   useEffect(() => {
-    navigation.setOptions({ headerShown: false });      
+    navigation.setOptions({ headerShown: false }); 
+    const setUsuario = async() =>{
+      nomUsuario = await StorageAdapter.getItem('userId');
+
+    } 
+    setUsuario();
   }, []);
 
   useEffect(() => {    
@@ -179,15 +185,8 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
           },
         },
       });
-
-     
-        // const usuario= await AsyncStorage.getItem('usuarioSap');   
-        // const clave = await AsyncStorage.getItem('claveSap'); 
-        const usuario= USUARIO
-        const clave = CLAVE
       
       const url = RUTA+'/ws_ZWM_SOLICITA_TARIMAS_V2'
-      // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_SOLICITA_TARIMAS_V2'
 
       let config = {
         method: 'post',
@@ -195,7 +194,7 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
         url: url,
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Basic ${encode(`${usuario}:${clave}`)}`,
+          'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
         },
         data: data,
       };

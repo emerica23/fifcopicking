@@ -24,7 +24,7 @@ interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
-  const nomUsuario = '00000769';
+  let nomUsuario = '';
 
   const {item, dataDetalle} = route.params;
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
