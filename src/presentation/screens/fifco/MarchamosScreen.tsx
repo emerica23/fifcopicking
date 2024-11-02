@@ -19,13 +19,14 @@ import { USUARIO, CLAVE, RUTA } from "@env";
 import { globalStyles } from '../../theme/global.styles';
 import { confirmarGuia } from '../../../actions/products/confirmarGuia';
 import { statusLineaTarima } from '../../../actions/products/statusLineaTarima';
+import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 
 interface Props
   extends StackScreenProps<ProductsStackParams, 'ProductsScreen'> {}
 
 export const MarchamosScreen = ({navigation, route}: Props) => {
-  const {nomUsuario, encabezado, dataDetalle} = route.params;
+  const {encabezado, dataDetalle} = route.params;
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const ambiente = "";
@@ -54,8 +55,16 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
   const [total, setTotal] = useState(0);
   // const [dataDetalle, setDataDetalle] = useState([])
 
+  let nomUsuario = '';
+
   useEffect(() => {
     navigation.setOptions( { title:'Marchamos' });      
+
+    const setUsuario = async () =>{
+      nomUsuario = await StorageAdapter.getItem('userId');
+    }
+    setUsuario();
+
   },[]);
 
   return (
@@ -149,7 +158,7 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
                 try{
                   //Procesar el encabezado de la guia
                   confirmarGuia(
-                    '00000769',
+                    nomUsuario,
                     encabezado.werks,
                     encabezado.lgnum,
                     encabezado.guia,

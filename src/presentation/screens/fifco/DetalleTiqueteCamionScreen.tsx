@@ -17,12 +17,13 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces'
 import { USUARIO, CLAVE, RUTA } from "@env";
 import CustomRow from '../../../components/CustomRow';
+import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
+let nomUsuario;
 export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
-  const nomUsuario ='00000769';
   const {item, dataDetalle} = route.params;
   const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
@@ -31,7 +32,14 @@ export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
   useEffect(() => {
     navigation.setOptions({
       title: 'Detalle de la Guia',
-    });      
+    });  
+    const setUsuario = async () =>{
+      nom
+      Usuario = await StorageAdapter.getItem('userId');
+    } 
+    
+    setUsuario();
+    
     console.log("ITEM RECIBIDO", item);
     if (item){
       setEncabezado(item[0]);      

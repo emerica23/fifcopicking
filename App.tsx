@@ -18,6 +18,7 @@ import { AuthProvider } from './src/context/AuthContext';
 import { LoginScreen } from './src/presentation/screens/auth/LoginScreen';
 import { useAuthStore } from './src/presentation/store/auth/useAuthStore';
 import { StorageAdapter } from './src/config/adapters/storage-adapter';
+import { PaperProvider } from 'react-native-paper';
 // import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
@@ -170,7 +171,7 @@ export const App = () => {
   // getUserData();
 
   return (
-    <>
+    <PaperProvider>    
       <IconRegistry icons={EvaIconsPack} />
       <ApplicationProvider {...eva} theme={theme}>
         <NavigationContainer>
@@ -179,6 +180,6 @@ export const App = () => {
           </AuthProvider>
         </NavigationContainer>
       </ApplicationProvider>
-    </>
+    </PaperProvider>      
   );
 }

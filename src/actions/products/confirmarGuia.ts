@@ -28,7 +28,6 @@ export const confirmarGuia = async (
     ): Promise<boolean> => {
     try{
         const url = `${RUTA}/ws_ZWM_CONFIRMA_GUIA_V2`;
-        // const nomUsuario = '00000769';
 
         const parametros = JSON.stringify({
           ZWM_CONFIRMA_GUIA_INPUT: {
