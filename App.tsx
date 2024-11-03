@@ -171,15 +171,15 @@ export const App = () => {
   // getUserData();
 
   return (
-    <PaperProvider>    
-      <IconRegistry icons={EvaIconsPack} />
-      <ApplicationProvider {...eva} theme={theme}>
-        <NavigationContainer>
-          <AuthProvider>      
-            <SideMenuNavigator />
-          </AuthProvider>
-        </NavigationContainer>
-      </ApplicationProvider>
-    </PaperProvider>      
+    <>
+    <IconRegistry icons={EvaIconsPack} />
+    <ApplicationProvider {...eva} theme={theme}>
+      <NavigationContainer>
+        <AuthProvider>      
+          <SideMenuNavigator />
+        </AuthProvider>
+      </NavigationContainer>
+    </ApplicationProvider>
+    </>    
   );
 }
