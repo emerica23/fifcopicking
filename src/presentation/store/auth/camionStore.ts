@@ -41,7 +41,7 @@ export interface camionStorage{
     nomUsuario: string;
     products: Array<DetalleItem>;
     camiones: Array<CamionItem>;
-    actualizarCantidad: (product: DetalleItem) => void;
+    actualizarCantidad: (product: DetalleItem, cantidad: number) => void;
     actualizarEstado: (product: DetalleItem) => void;
     loadProducts: (userName:string) => Promise<void>;
     computed: {
@@ -118,7 +118,7 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
     nomUsuario: '',
     products: [],
     camiones:[],
-    items:101,
+    items:0,
     getTotalUnidades: (guia) => {
         const { products } = get();
         return products.reduce((total, item) => {
@@ -136,47 +136,46 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
         set({ products: estructura["detalle"]});
         console.log('*** CANTIDAD DE LINEAS', cantItems);
     },
-    actualizarCantidad: (product: DetalleItem) => set((state)=> {
-        console.log("************ Producto recibido en el Store", product);
-        console.log("************ Productos", state.products);
+    actualizarCantidad: (product: DetalleItem, cantidad: number) => set((state)=> {
+        // console.log("************ Producto recibido en el Store", product);
+        // product.cantidadConfirmada = cantidad;
+        // console.log("************ Producto actualizado en el Store", product);
 
-        const hasProduct = state.products.find(p => p.codigoMaterial === product.codigoMaterial);
-        console.log("************ hasProduct", hasProduct);
-
-        if (hasProduct){
-            return {
-                products: state.products.map(p => {
-                    if (p.id === product.id){
-                        p.cantidadConfirmada = product.cantidadConfirmada;
-                        return {...p};
-                    }
-                    return p;
-                }),
-            };
-        }else{
-            return {
-                products: [...state.products],
-            };
-        }
+        product.cantidadConfirmada = cantidad;
+        return {
+            products: state.products.map(p => {
+                if (p.codigoMaterial === product.codigoMaterial) { // Coincidencia por 'codigoMaterial'
+                    console.log("Producto actualizado", {...p, cantidadConfirmada: product.cantidadConfirmada });
+                    return {
+                        ...p,
+                        cantidadConfirmada: cantidad, // Copia inmutable
+                    };
+                }
+                return p; // Devolver otros productos sin cambios
+            }),
+        };
     }),
 
     actualizarEstado: (product: DetalleItem) => set((state)=> {
-        const hasProduct = state.products.find(p => p.codigoMaterial === product.codigoMaterial);
-        if (hasProduct){
-            return {
-                products: state.products.map(p => {
-                    if (p.id === product.id){
-                        p.status = product.status;
-                        return {...p};
-                    }
-                    return p;
-                }),
-            };
-        }else{
-            return {
-                products: [...state.products],
-            };
-        }
+        // const hasProduct = state.products.find(p => p.codigoMaterial === product.codigoMaterial);
+        // if (hasProduct){
+        product.status = 'Aprobado';
+        console.log("Producto actualizado", product);
+
+        return {
+            products: state.products.map(p => {
+                if (p.codigoMaterial === product.codigoMaterial){
+                    p.status = 'Aprobado';
+                    return {...p};
+                }
+                return p;
+            }),
+        };
+        // }else{
+        //     return {
+        //         products: [...state.products],
+        //     };
+        // }
     }),
 
     computed: {

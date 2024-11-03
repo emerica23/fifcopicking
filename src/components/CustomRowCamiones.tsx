@@ -1,10 +1,11 @@
-import React, { useEffect, useReducer, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, Alert } from 'react-native';
-import { Checkbox, TextInput } from "react-native-paper";
+import { TextInput } from "react-native-paper";
 import { MyIcon } from '../presentation/components/ui/MyIcon';
 import { globalStyles } from '../presentation/theme/global.styles';
 import { useCamionStore } from '../presentation/store/auth/camionStore';
 import { CheckBox } from '@ui-kitten/components';
+import { useShallow } from 'zustand/react/shallow';
 
 interface DetalleItem {
   id: string;
@@ -26,55 +27,69 @@ interface CustomRowProps {
 
 const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdateCantidad }) => {
   const [cantidad, setCantidad] = useState(item.cantidadConfirmada?.toString() || item.cantidad.toString());
-  const [aplicado, setAplicado] = useState(false); // Estado para controlar si el campo es editable
+  // const [aplicado, setAplicado] = useState(item.status === 'Aprobado');
+  const [aplicado, setAplicado] = useState(false);
   const [color, setColor] = useState('yellow');
   const inputRef = useRef(null);
-  const actualizarCantidad = useCamionStore(state => state.actualizarCantidad);
 
+  const actualizarCantidad = useCamionStore(useShallow(state => state.actualizarCantidad));
+  const actualizarEstado = useCamionStore(useShallow(state => state.actualizarEstado));
+
+  useEffect(() => {
+    // Set initial `aplicado` based on item.status
+    setAplicado(item.status === 'Aprobado');
+  }, [item.status]);
 
   const onCheckedChange = () => {
-    if (item.status === "Pendiente") {
+    if (item.status === 'Pendiente') {
       Alert.alert(
         'Confirmación',
         `Confirmar chequeo del producto Codigo: ${item.codigoMaterial} Descripcion: ${item.descripcion} Cantidad: ${item.cantidadConfirmada}`,
         [
           { text: 'Cancelar', style: 'cancel' },
-          { text: 'Aceptar', onPress: () => {
-            setAplicado(true);
-            handleAplicadoChange(); // Llama al método cuando cambia el estado
-        
-          }}
+          {
+            text: 'Aceptar',
+            onPress: () => {
+              setAplicado(true);
+              handleAplicadoChange();
+            },
+          },
         ]
       );
+    } else if (item.status === 'Aprobado') {
+      setAplicado(true);
     }
   };
 
-    
   const updateCantidad = (newCantidad: string) => {
-
     const parsedCantidad = parseInt(newCantidad, 10);
     if (!isNaN(parsedCantidad)) {
-      if (item.status === "Pendiente" && parsedCantidad < item.cantidad) {
+      if (item.status === 'Pendiente' && parsedCantidad < item.cantidad) {
         Alert.alert(
           'Confirmación',
           `La cantidad ingresada es menor. La cantidad actual es ${item.cantidad} y usted ingresó ${parsedCantidad}`,
           [
             { text: 'Cancelar', onPress: () => setCantidad(item.cantidad.toString()), style: 'cancel' },
-            { text: 'Aceptar', onPress: () => {
-              setCantidad(newCantidad);
-            }}
+            {
+              text: 'Aceptar',
+              onPress: () => {
+                item.cantidadConfirmada = parsedCantidad;
+                actualizarCantidad(item, parsedCantidad);
+              },
+            },
           ]
         );
+      } else {
+        actualizarCantidad(item, parsedCantidad);
       }
-
-      item.cantidadConfirmada = parsedCantidad;
-      setCantidad(parsedCantidad.toString());
-      handleUpdateCantidad(item.guia, parsedCantidad); // Corregido: item.guia en lugar de index.guia
     }
   };
 
   const handleAplicadoChange = () => {
     setAplicado(!aplicado);
+    actualizarEstado(item);
+    // const updatedItem = { ...item, status: 'Aprobado' };
+    // actualizarEstado(updatedItem); // Update state in camionStore
   };
 
   return (
@@ -83,7 +98,6 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
         <View flexDirection="column" style={{ alignItems: 'center' }}>
           <View flexDirection="row" alignItems="center" style={{ flex: 1 }}>
             <MyIcon name={aplicado ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={aplicado ? 'green' : item.color} />
-            {/* <MyIcon name='radio-button-on' color={aplicado ? 'green' : item.color} /> */}
             <TextInput
               ref={inputRef}
               style={{ ...globalStyles.input, width: 100, textAlign: 'right' }}
@@ -91,10 +105,7 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
               defaultValue={item.cantidad.toString()}
               value={cantidad}
               onChangeText={setCantidad}
-              onBlur={() => {
-                updateCantidad(cantidad);
-                actualizarCantidad(item);
-              }}
+              onBlur={() => updateCantidad(cantidad)}
               editable={!aplicado && item.status === 'Pendiente'}
             />
             <View>
@@ -102,13 +113,12 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
               <Text style={styles.cellGrde}>Código: {item.codigoMaterial}</Text>
               <Text style={styles.cellExGrde}>{item.descripcion}</Text>
               <View>
-              <CheckBox
-                checked={aplicado}
-                disabled={aplicado}
-                onChange={onCheckedChange}
-                style={styles.checkbox}              
-              >                
-              </CheckBox>
+                <CheckBox
+                  checked={aplicado}
+                  disabled={aplicado}
+                  onChange={onCheckedChange}
+                  style={styles.checkbox}
+                />
               </View>
             </View>
           </View>
@@ -123,26 +133,18 @@ const styles = StyleSheet.create({
   cellGrde: {
     marginRight: 20,
     width: 100,
-    color: 'white'
+    color: 'white',
   },
   cellExGrde: {
     marginRight: 20,
     width: 200,
-    color: 'white'
-  },
-  checkboxLabel: {
     color: 'white',
-    marginLeft: 8
   },
   checkbox: {
     margin: 8,
-    backgroundColor:'grey',
-    width:20,
+    backgroundColor: 'grey',
+    width: 20,
   },
-  label: {
-    color: 'white',
-    marginLeft: 8,
-  },  
 });
 
 export default CustomRowCamiones;

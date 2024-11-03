@@ -32,9 +32,9 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
 
   const items = useCamionStore(state => state.items);
-  const actualizarCantidad = useCamionStore(state => state.actualizarCantidad);
-  const totalCantidades = useCamionStore( state => state.computed.totalUnidades);
-  let productos = useCamionStore(state => state.products);
+  const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
+  const totalCantidades = useCamionStore(useShallow (state => state.computed.totalUnidades));
+  let productos = useCamionStore(useShallow (state => state.products));
   // const {item, dataDetalle} = route.params;
   const {item} = route.params;
   productos = dataDetalle;
