@@ -30,6 +30,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const dataDetalle = useCamionStore(useShallow(state => state.products));
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
+  const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
 
   const items = useCamionStore(state => state.items);
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
@@ -62,7 +63,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     navigation.setOptions({
       title: 'Detalle del Tiquete',
     });      
-  }, []);
+  }, [navigation]);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =
@@ -207,15 +208,20 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       data: secciones[key],
     }));
   
+
     // Función para manejar la expansión o colapso de una sección
-    const toggleSection = (bahia: string) => {
+    const toggleSection = (sectionTitle: string) => {
       // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
-      setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
+      // setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
+      setExpandedSections(prev => ({
+        ...prev,
+        [sectionTitle]: !prev[sectionTitle]
+      }));      
     };
   
     // Renderizar cada fila de la tabla
     const renderItem = ({ item, section }) => (
-      expandedSection === section.title && (
+      expandedSections[section.title] && (
         <View style={styles.itemContainer}>          
           <CustomRowCamiones 
             item={item} 
@@ -288,7 +294,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           </View>        
         </View>
       </View>
-        <TableDetail />
+        {dataDetalle.length > 0 ? (
+          <TableDetail />
+        ) : (
+          <Text style={styles.emptyMessage}>No hay detalles para mostrar.</Text>
+        )}
       <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
@@ -312,7 +322,9 @@ const styles = StyleSheet.create({
   sectionContainer: {
     width: '100%', // Las secciones ocuparán el 100% del ancho disponible
     paddingHorizontal: 5,
+    paddingVertical: 8,
     marginVertical: 5,
+    marginBottom:8,
     backgroundColor: '#f1f1f1',
     flex: 1, // Asegura que todas las secciones ocupen el mismo espacio
   },
