@@ -80,7 +80,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const [poolTiquetes, setPoolTiquetes] = useState(null);
   const [loading, setLoading] = useState(false);
   const [total, setTotal] = useState(0);
-
+  const [selectedItems, setSelectedItems] = useState({});
   const estados: Estados[] = [
     {value: 'Pendiente', key: 'P', color: 'yellow'},
     {value: 'Rechazado', key: 'R', color: 'red'},
@@ -188,6 +188,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }
   }
 
+
   const TableDetail = () => {
     // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
     const [expandedSection, setExpandedSection] = useState<string | null>(null);
@@ -208,6 +209,26 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       data: secciones[key],
     }));
   
+    const areAllItemsSelected = (section) => {
+      return section.data.every(item => selectedItems[item.id]);
+    };
+
+    const renderSectionHeader = ({ section }) => {
+      const isAllSelected = areAllItemsSelected(section);
+    
+      return (
+        <Text style={[styles.sectionHeader, isAllSelected && styles.sectionHeaderSelected]}>
+          {section.title}
+        </Text>
+      );
+    };
+
+    const toggleItemSelection = (item) => {
+      setSelectedItems(prevState => ({
+        ...prevState,
+        [item.id]: !prevState[item.id],
+      }));
+    };
 
     // Función para manejar la expansión o colapso de una sección
     const toggleSection = (sectionTitle: string) => {
@@ -355,4 +376,12 @@ const styles = StyleSheet.create({
     flex:1,
     textAlign:'center',
   },
+  sectionHeader: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: 'black', // Color predeterminado
+  },
+  sectionHeaderSelected: {
+    color: 'green', // Color cuando todos los elementos están marcados
+  },  
 });
