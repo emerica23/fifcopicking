@@ -188,7 +188,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }
   }
 
-
   const TableDetail = () => {
     // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
     const [expandedSection, setExpandedSection] = useState<string | null>(null);
@@ -202,13 +201,42 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       result[bahia].push(item);
       return result;
     }, {});
-  
+
     // Convertimos el objeto de agrupación en un array con `title` y `data`
-    const seccionesArray = Object.keys(secciones).map(key => ({
-      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length}`, // Ajusta si quieres cambiar el texto del título
-      data: secciones[key],
-    }));
+    const { seccionesArray, totalCantidadConfirmada } = Object.keys(secciones).reduce(
+        (acc, key) => {      
+      const data = secciones[key];
+      
+      const totalSeccion = data.reduce((sum,item)=> sum+(item.cantidadConfirmada || 0), 0);
+      
+      acc.totalCantidadConfirmada += totalSeccion;
+
+      acc.seccionesArray.push({
+      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length} | TotalUnds: ${totalSeccion} `,
+      data: data,
+    });
+    return acc;
+    },
+    { seccionesArray:[], calcularTotalCantidadConfirmada:0}
+  );
+    
+    const calcularTotalCantidadConfirmada = (secciones) => {
+      // Sumar la cantidadConfirmada de cada elemento en todas las secciones
+      if (!Array.isArray(secciones)) {
+        console.error("El array 'secciones' está indefinido o no es un array.");
+        return 0;
+      }
+
+      const totalCantidadConfirmada = secciones.reduce((totalSecciones, seccion) => {
+        return totalSecciones + seccion.data.reduce((totalItems, item) => {
+          return totalItems + (item.cantidadConfirmada || 0);
+        }, 0);
+      }, 0);
+    
+      return totalCantidadConfirmada;
+    };
   
+
     const areAllItemsSelected = (section) => {
       return section.data.every(item => selectedItems[item.id]);
     };
