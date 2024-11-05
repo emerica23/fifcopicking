@@ -131,8 +131,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     // Actualizar el estado del detalle
     setDetalle(nuevoDetalle);
 
-    // Recalcular el total de cantidades
-    // recalcularTotalCantidad(nuevoDetalle);
   };
 
 
@@ -156,12 +154,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     return total;    
   };
 
-  
-  // useEffect(() => {
-  //   const total = calcularTotal();
-  //   setTotalCantidad(total); // Actualiza el estado del total de cantidad
-  // }, [dataDetalle]);
-  
   
   const showProductos = (item: DetalleItem) => {
     console.log("GUIA A MOSTRAR", item);
@@ -203,16 +195,23 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }, {});
 
     // Convertimos el objeto de agrupación en un array con `title` y `data`
-    const { seccionesArray, totalCantidadConfirmada } = Object.keys(secciones).reduce(
+    const { seccionesArray, totalCantidadConfirmada, totalPendiente } = Object.keys(secciones).reduce(
         (acc, key) => {      
       const data = secciones[key];
       
-      const totalSeccion = data.reduce((sum,item)=> sum+(item.cantidadConfirmada || 0), 0);
+      const totalSeccion = data.reduce((sum,item)=> sum+(item.cantidadConfirmada || 0), 0);      
       
+      // Filtrar y contar los ítems con `status` = 'Pendiente'      
+      const pendientesSeccion = data.filter(item => item.status === 'Aprobado').length;
+
+      // Acumular el total general de `cantidadConfirmada`
       acc.totalCantidadConfirmada += totalSeccion;
 
+      // Acumular el total general de `status` = 'Pendiente'      
+      acc.totalPendientes += pendientesSeccion;
+
       acc.seccionesArray.push({
-      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length} | TotalUnds: ${totalSeccion} `,
+      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length} | TotalUnds: ${totalSeccion} | Lineas por procesar: ${secciones[key].length-pendientesSeccion} `,
       data: data,
     });
     return acc;
@@ -299,7 +298,10 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
               <View style={styles.sectionContainer}>
                 <TouchableOpacity onPress={() => toggleSection(section.title)}>
                   <View style={styles.headerContainer}>
-                    <Text style={styles.headerText}>{section.title}</Text>
+                    <Text 
+                    style={styles.headerText}>
+                      {section.title}
+                    </Text>
                   </View>
                 </TouchableOpacity>
               </View>
@@ -386,6 +388,12 @@ const styles = StyleSheet.create({
   },
   headerText: {
     color: 'white',
+    fontSize: 20,
+    fontWeight: 'bold',
+    textAlign:'center'
+  },
+  headerTextCompleted: {
+    color: 'green',
     fontSize: 20,
     fontWeight: 'bold',
     textAlign:'center'
