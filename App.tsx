@@ -19,6 +19,7 @@ import { LoginScreen } from './src/presentation/screens/auth/LoginScreen';
 import { useAuthStore } from './src/presentation/store/auth/useAuthStore';
 import { StorageAdapter } from './src/config/adapters/storage-adapter';
 import { PaperProvider } from 'react-native-paper';
+import { authCheckStatus } from './src/actions/auth/auth';
 // import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
@@ -159,16 +160,15 @@ export const App = () => {
   const colorScheme = useColorScheme();  
   const theme = colorScheme === 'dark' ? eva.dark : eva.light;
 
-  // const getUserData = async () => {
-  //   const storedToken =  StorageAdapter.getItem('token');
-  //   const storedUserName = StorageAdapter.getItem('userName');
-  //   const storedUserId = StorageAdapter.getItem('userId');
-  //   console.log('Storage Token', storedToken);
-  //   console.log('Storage UserName', storedUserName);
-  //   console.log('Storage UserId', storedUserId);
-  // }
-  
-  // getUserData();
+  const getUserData = async () => {
+    const {user, token} = await authCheckStatus();
+    console.log("USER", user);
+    console.log("TOKEN", token);
+  };
+
+  useEffect(() =>{
+    getUserData();
+  }, []);
 
   return (
     <>
@@ -183,3 +183,4 @@ export const App = () => {
     </>    
   );
 }
+

@@ -31,14 +31,31 @@ const defaultAuthState = {
  
 
 export class AuthManager {
+
   static signInAsync = async () => {
     const result = await authorize(config);
 
+    const setCurrentTime = () => {
+      const now = Date.now(); // Hora actual en milisegundos
+      return now;
+    };
+
+    const setTokenExpiration = () => {
+      const now = Date.now(); // Hora actual en milisegundos
+      const expirationTime = now + 1 * 60 * 60 * 1000; // Sumar 8 horas en milisegundos
+      return expirationTime;
+    };
+
+    // TODO: Probar el menejo de sesiones para ver si vence cada hora
+  
     // Store the access token, refresh token, and expiration time in storage
     // await AsyncStorage.setItem('userToken', result.accessToken);
     await AsyncStorage.setItem('token', result.accessToken);
     // await AsyncStorage.setItem('refreshToken', result.refreshToken);
-    await AsyncStorage.setItem('expireTime', result.accessTokenExpirationDate);
+    console.log("Brother son las ", new Date(setCurrentTime()).toLocaleString());
+    console.log("Brother El ACCESSTOKEN EXPERIA EL",  new Date(setTokenExpiration()).toLocaleString());
+    await AsyncStorage.setItem('expireTime', setTokenExpiration().toString());
+    // await AsyncStorage.setItem('expireTime', result.accessTokenExpirationDate);
     return result;
   };
 
@@ -58,7 +75,7 @@ export class AuthManager {
       // If it's <= 5 minutes before expiration, then refresh
       const expire = sub(parseISO(expireTime), {minutes: 5});
       const now = new Date();
-
+      console.log("EXPIRE TOKEN", expire);
       if (compareAsc(now, expire) >= 0) {
         // Expired, refresh
         console.log('Sesion vencida');
