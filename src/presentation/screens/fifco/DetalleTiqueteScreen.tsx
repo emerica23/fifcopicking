@@ -171,20 +171,30 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }
   };
 
-  const validarDetalleTiquete = (nomUsuario, encabezado,dataDetalle)=> {
-    let marchamar = true;    
+  // const validarDetalleTiquete = (nomUsuario, encabezado,dataDetalle)=> {
+  //   let marchamar = true;    
 
-    if (marchamar === true){
-      // console.log("Contenido detalle", dataDetalle);
-      navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle});
-    }else{
-      Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
+  //   if (marchamar === true){
+  //     // console.log("Contenido detalle", dataDetalle);
+  //     navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle});
+  //   }else{
+  //     Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
+  //   }
+  // }
+
+  const validarDetalleTiquete = (nomUsuario, encabezado, dataDetalle) => {
+    const lineasPendientes = dataDetalle.some(item => item.status === 'Pendiente');
+    if (lineasPendientes) {
+      Alert.alert("Error", "Hay líneas sin Aprobar");
+    } else {
+      navigation.navigate('MarchamosScreen', { nomUsuario, encabezado, dataDetalle });
     }
-  }
+  };
 
+  
   const TableDetail = () => {
     // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
-    const [expandedSection, setExpandedSection] = useState<string | null>(null);
+    // const [expandedSection, setExpandedSection] = useState<string | null>(null);
   
     // Agrupar los datos por el campo bahia
     const secciones = dataDetalle.reduce((result, item) => {
@@ -228,12 +238,16 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         return 0;
       }
 
-      const totalCantidadConfirmada = secciones.reduce((totalSecciones, seccion) => {
-        return totalSecciones + seccion.data.reduce((totalItems, item) => {
-          return totalItems + (item.cantidadConfirmada || 0);
-        }, 0);
-      }, 0);
+      // const totalCantidadConfirmada = secciones.reduce((totalSecciones, seccion) => {
+      //   return totalSecciones + seccion.data.reduce((totalItems, item) => {
+      //     return totalItems + (item.cantidadConfirmada || 0);
+      //   }, 0);
+      // }, 0);
     
+      const totalCantidadConfirmada = useMemo(() => {
+        return calcularTotalCantidadConfirmada(seccionesArray);
+      }, [seccionesArray]);
+
       return totalCantidadConfirmada;
     };
   
@@ -263,26 +277,43 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     const toggleSection = (sectionTitle: string) => {
       // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
       // setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
+
       setExpandedSections(prev => ({
         ...prev,
         [sectionTitle]: !prev[sectionTitle]
-      }));      
+      }));
     };
-  
+
+    
     // Renderizar cada fila de la tabla
-    const renderItem = ({ item, section }) => (
-      expandedSections[section.title] && (
-        <View style={styles.itemContainer}>          
-          <CustomRowCamiones 
-            item={item} 
-            index={section} 
-            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
-            handleUpdateChequeo={handleUpdateChequeo} // Añadido: pasar el manejador
+    // const renderItem = ({ item, section }) => (
+    //   expandedSections[section.title] && (
+    //     <View style={styles.itemContainer}>          
+    //       <CustomRowCamiones 
+    //         item={item} 
+    //         index={section} 
+    //         handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
+    //         handleUpdateChequeo={handleUpdateChequeo} // Añadido: pasar el manejador
+    //       />
+    //     </View>
+    //   )
+    // );
+
+    const renderItem = ({ item, section }) => {
+      if (!expandedSections[section.title]) return null; // Only render expanded sections
+      return (
+        <View style={styles.itemContainer}>
+          <CustomRowCamiones
+            item={item}
+            index={section}
+            handleUpdateCantidad={handleUpdateCantidad}
+            handleUpdateChequeo={handleUpdateChequeo}
           />
         </View>
-      )
-    );
-  
+      );
+    };
+        
+
     return (
       <KeyboardAvoidingView
       style={{ flex: 1 }}
@@ -307,7 +338,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
               <View style={styles.sectionContainer}>
                 <TouchableOpacity onPress={() => toggleSection(section.title)}>
                   <View style={styles.headerContainer}>
-                    <Text 
+                    <Text
                     style={styles.headerText}>
                       {section.title}
                     </Text>
