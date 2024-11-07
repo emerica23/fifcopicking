@@ -31,7 +31,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const dataDetalle = useCamionStore(useShallow(state => state.products));
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
-  const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
+  // const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
+
 
   const items = useCamionStore(state => state.items);
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
@@ -56,7 +57,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         bahia: 'Bahía 1',
         cantidadConfirmada: 0,
       },
-      // ... Otras líneas
     ]);
 
   useEffect(() => {
@@ -87,33 +87,14 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     {value: 'Aprobado', key: 'A', color: 'green'},
   ];
 
-  const Separator = () => {
-    <View
-      style={{
-        height: 1,
-        width: '100%',
-        backgroundColor: '#CED0CE',
-      }}
-    />
-  };
-
   const sumarizarTotal = (detalle: DetalleItem[]) => {
     const sumaTotal = detalle.reduce(
-      (total, currentItem) => total + currentItem.cantidad,
+      (miTotal, currentItem) => miTotal + currentItem.cantidad,
       0,
     );
     return sumaTotal;
   };
-  
-  // Función para recalcular el total de cantidades
-  const recalcularTotalCantidad = (nuevoDetalle: DetalleItem[]) => {
-    const total = nuevoDetalle.reduce((acumulador, item) => {
-      const cantidad = Number(item.cantidad) || 0;
-      return acumulador + cantidad;
-    }, 0);
-    setTotalCantidad(total); // Actualiza el total de cantidades
-  };
-   
+    
   // Función para manejar la actualización de la cantidad
   const handleUpdateCantidad = (guia: string, nuevaCantidad: number) => {
     setLineas(prevLineas =>
@@ -143,18 +124,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       )
     );
   };
-
-  const calcularTotal = () => {
-    // Usa reduce para sumar todas las cantidades
-    const total = dataDetalle.reduce((acumulador, item) => {
-      // Verifica que el campo 'cantidad' esté presente y sea numérico
-      const cantidad = Number(item.cantidad) || 0; 
-      return acumulador + cantidad;
-    }, 0);
-    setTotal(total);
-    return total;    
-  };
-
   
   const showProductos = (item: DetalleItem) => {
     console.log("GUIA A MOSTRAR", item);
@@ -170,17 +139,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       Alert.alert("Error", "Debe seleccionar un tiquete")
     }
   };
-
-  // const validarDetalleTiquete = (nomUsuario, encabezado,dataDetalle)=> {
-  //   let marchamar = true;    
-
-  //   if (marchamar === true){
-  //     // console.log("Contenido detalle", dataDetalle);
-  //     navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle});
-  //   }else{
-  //     Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
-  //   }
-  // }
 
   const validarDetalleTiquete = (nomUsuario, encabezado, dataDetalle) => {
     const lineasPendientes = dataDetalle.some(item => item.status === 'Pendiente');
@@ -273,6 +231,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       }));
     };
 
+    const [expandedSections, setExpandedSections] = useState({}); //nuevo cambio
+
     // Función para manejar la expansión o colapso de una sección
     const toggleSection = (sectionTitle: string) => {
       // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
@@ -283,21 +243,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         [sectionTitle]: !prev[sectionTitle]
       }));
     };
-
-    
-    // Renderizar cada fila de la tabla
-    // const renderItem = ({ item, section }) => (
-    //   expandedSections[section.title] && (
-    //     <View style={styles.itemContainer}>          
-    //       <CustomRowCamiones 
-    //         item={item} 
-    //         index={section} 
-    //         handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
-    //         handleUpdateChequeo={handleUpdateChequeo} // Añadido: pasar el manejador
-    //       />
-    //     </View>
-    //   )
-    // );
 
     const renderItem = ({ item, section }) => {
       if (!expandedSections[section.title]) return null; // Only render expanded sections
@@ -349,10 +294,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
           />
         </View>
         </KeyboardAvoidingView>
-
     );
   };
-  
 
   return (
     <View style={{backgroundColor:'#011b56', height:'100%'}}>
@@ -392,12 +335,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         {dataDetalle.length > 0 ? (
           <TableDetail />
         ) : (
-          <Text style={styles.emptyMessage}>No hay detalles para mostrar.</Text>
+          <Text style={styles.itemText}>No hay detalles para mostrar.</Text>
         )}
     </View>
   );
 };
-
 
 const styles = StyleSheet.create({
   sectionContainer: {
