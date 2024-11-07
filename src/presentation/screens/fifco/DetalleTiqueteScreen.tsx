@@ -2,7 +2,8 @@ import {StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/sta
 import React, {useContext, useEffect, useState, useReducer, Component} from 'react';
 import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
   Alert, Keyboard, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, 
-  SectionList} from 'react-native';
+  SectionList,
+  Pressable} from 'react-native';
 import {ProductsStackParams} from '../navigator/ProductsNavigator';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SelectList} from 'react-native-dropdown-select-list';
@@ -30,7 +31,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const dataDetalle = useCamionStore(useShallow(state => state.products));
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
-  const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
+  // const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
+
 
   const items = useCamionStore(state => state.items);
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
@@ -38,7 +40,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   let productos = useCamionStore(useShallow (state => state.products));
   // const {item, dataDetalle} = route.params;
   const {item} = route.params;
-  productos = dataDetalle;
 
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
@@ -56,14 +57,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         bahia: 'Bahía 1',
         cantidadConfirmada: 0,
       },
-      // ... Otras líneas
     ]);
 
   useEffect(() => {
     navigation.setOptions({
       title: 'Detalle del Tiquete',
-    });      
-  }, [navigation]);
+    });
+  }, []);
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =
@@ -87,41 +87,23 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     {value: 'Aprobado', key: 'A', color: 'green'},
   ];
 
-  const Separator = () => {
-    <View
-      style={{
-        height: 1,
-        width: '100%',
-        backgroundColor: '#CED0CE',
-      }}
-    />
-  };
-
   const sumarizarTotal = (detalle: DetalleItem[]) => {
     const sumaTotal = detalle.reduce(
-      (total, currentItem) => total + currentItem.cantidad,
+      (miTotal, currentItem) => miTotal + currentItem.cantidad,
       0,
     );
     return sumaTotal;
   };
-  
-  // Función para recalcular el total de cantidades
-  const recalcularTotalCantidad = (nuevoDetalle: DetalleItem[]) => {
-    const total = nuevoDetalle.reduce((acumulador, item) => {
-      const cantidad = Number(item.cantidad) || 0;
-      return acumulador + cantidad;
-    }, 0);
-    setTotalCantidad(total); // Actualiza el total de cantidades
-  };
-   
+    
   // Función para manejar la actualización de la cantidad
   const handleUpdateCantidad = (guia: string, nuevaCantidad: number) => {
-
     setLineas(prevLineas =>
       prevLineas.map(linea =>
         linea.guia === guia ? { ...linea, cantidadConfirmada: nuevaCantidad } : linea
       )
     );
+    console.log("Item que se va actualizar", item);
+    actualizarCantidad(item,nuevaCantidad);
 
     // Actualizar la cantidad en el detalle
     const nuevoDetalle = detalle.map(item => 
@@ -142,18 +124,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       )
     );
   };
-
-  const calcularTotal = () => {
-    // Usa reduce para sumar todas las cantidades
-    const total = dataDetalle.reduce((acumulador, item) => {
-      // Verifica que el campo 'cantidad' esté presente y sea numérico
-      const cantidad = Number(item.cantidad) || 0; 
-      return acumulador + cantidad;
-    }, 0);
-    setTotal(total);
-    return total;    
-  };
-
   
   const showProductos = (item: DetalleItem) => {
     console.log("GUIA A MOSTRAR", item);
@@ -170,19 +140,19 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }
   };
 
-  const validarDetalleTiquete = (nomUsuario, encabezado,dataDetalle)=> {
-    let marchamar = true;
-    if (marchamar === true){
-      // console.log("Contenido detalle", dataDetalle);
-      navigation.navigate('MarchamosScreen',{nomUsuario, encabezado, dataDetalle});
-    }else{
-      Alert.alert("Error","Hay lineas sin Aprobar o Rechazar");
+  const validarDetalleTiquete = (nomUsuario, encabezado, dataDetalle) => {
+    const lineasPendientes = dataDetalle.some(item => item.status === 'Pendiente');
+    if (lineasPendientes) {
+      Alert.alert("Error", "Hay líneas sin Aprobar");
+    } else {
+      navigation.navigate('MarchamosScreen', { nomUsuario, encabezado, dataDetalle });
     }
-  }
+  };
 
+  
   const TableDetail = () => {
     // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
-    const [expandedSection, setExpandedSection] = useState<string | null>(null);
+    // const [expandedSection, setExpandedSection] = useState<string | null>(null);
   
     // Agrupar los datos por el campo bahia
     const secciones = dataDetalle.reduce((result, item) => {
@@ -226,12 +196,16 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         return 0;
       }
 
-      const totalCantidadConfirmada = secciones.reduce((totalSecciones, seccion) => {
-        return totalSecciones + seccion.data.reduce((totalItems, item) => {
-          return totalItems + (item.cantidadConfirmada || 0);
-        }, 0);
-      }, 0);
+      // const totalCantidadConfirmada = secciones.reduce((totalSecciones, seccion) => {
+      //   return totalSecciones + seccion.data.reduce((totalItems, item) => {
+      //     return totalItems + (item.cantidadConfirmada || 0);
+      //   }, 0);
+      // }, 0);
     
+      const totalCantidadConfirmada = useMemo(() => {
+        return calcularTotalCantidadConfirmada(seccionesArray);
+      }, [seccionesArray]);
+
       return totalCantidadConfirmada;
     };
   
@@ -257,39 +231,50 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       }));
     };
 
+    const [expandedSections, setExpandedSections] = useState({}); //nuevo cambio
+
     // Función para manejar la expansión o colapso de una sección
     const toggleSection = (sectionTitle: string) => {
       // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
       // setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
+
       setExpandedSections(prev => ({
         ...prev,
         [sectionTitle]: !prev[sectionTitle]
-      }));      
+      }));
     };
-  
-    // Renderizar cada fila de la tabla
-    const renderItem = ({ item, section }) => (
-      expandedSections[section.title] && (
-        <View style={styles.itemContainer}>          
-          <CustomRowCamiones 
-            item={item} 
-            index={section} 
-            handleUpdateCantidad={handleUpdateCantidad} // Pasar la función aquí
-            handleUpdateChequeo={handleUpdateChequeo} // Añadido: pasar el manejador
+
+    const renderItem = ({ item, section }) => {
+      if (!expandedSections[section.title]) return null; // Only render expanded sections
+      return (
+        <View style={styles.itemContainer}>
+          <CustomRowCamiones
+            item={item}
+            index={section}
+            handleUpdateCantidad={handleUpdateCantidad}
+            handleUpdateChequeo={handleUpdateChequeo}
           />
         </View>
-      )
-    );
-  
+      );
+    };
+        
+
     return (
-      <KeyboardAwareScrollView>
+      <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
+      >
         <View>
           <SectionList
             scrollEnabled={true}
             ListHeaderComponent={() => (
-              <Text style={{ marginTop:10, fontWeight: 'bold', color: 'white', fontSize: 22, marginBottom: 10, alignSelf: 'center' }}>
-                DETALLE
-              </Text>
+              <Pressable
+                style={{...globalStyles.fabC, width:300, marginTop:5}} 
+                onPress={()=> validarDetalleTiquete(nomUsuario, encabezado, dataDetalle)}
+              >
+                <Text style={globalStyles.buttonText}>Registrar Marchamos</Text>
+              </Pressable>
             )}
             sections={seccionesArray}
             keyExtractor={(item, index) => item.guia + index}
@@ -298,7 +283,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
               <View style={styles.sectionContainer}>
                 <TouchableOpacity onPress={() => toggleSection(section.title)}>
                   <View style={styles.headerContainer}>
-                    <Text 
+                    <Text
                     style={styles.headerText}>
                       {section.title}
                     </Text>
@@ -308,19 +293,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             )}
           />
         </View>
-      </KeyboardAwareScrollView>
+        </KeyboardAvoidingView>
     );
   };
-  
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
-    >
-    <View style={{backgroundColor:'#01a7e1', height:'100%'}}>
-      <View style={{height:80}}>
+    <View style={{backgroundColor:'#011b56', height:'100%'}}>
+      <View style={{height:120}}>
         <View flexDirection="row">
           <View style={{marginLeft:10}}>
             <Text style={{fontSize: 20, color:"white", alignContent:'center'}}>
@@ -342,32 +321,25 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
                 Zona: {encabezado.zona}
               </Text>
             </View>
+            <View flexDirection="row" style={{alignContent:'center'}}>
+              <Text
+                style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
+                Total de Cantidades: {getTotalUnidades(item.guia)}
+              </Text>
+            </View>
+            <View>
+            </View>
           </View>        
         </View>
       </View>
         {dataDetalle.length > 0 ? (
           <TableDetail />
         ) : (
-          <Text style={styles.emptyMessage}>No hay detalles para mostrar.</Text>
+          <Text style={styles.itemText}>No hay detalles para mostrar.</Text>
         )}
-      <View>
-        <Text
-          style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
-          Total de Cantidades: {getTotalUnidades(item.guia)}
-        </Text>
-        <View>
-          <TouchableOpacity
-            style={{...globalStyles.fabC, width:300}} onPress={()=> validarDetalleTiquete(nomUsuario, encabezado, dataDetalle)}>
-              <Text style={globalStyles.buttonText}>Registrar Marchamos</Text>
-          </TouchableOpacity>
-
-        </View>
-      </View>
     </View>
-   </KeyboardAvoidingView>
   );
 };
-
 
 const styles = StyleSheet.create({
   sectionContainer: {
@@ -380,21 +352,21 @@ const styles = StyleSheet.create({
     flex: 1, // Asegura que todas las secciones ocupen el mismo espacio
   },
   headerContainer: {
-    backgroundColor: '#002983',
-    padding: 5,
+    backgroundColor: '#011b56',
+    padding: 3,
     alignSelf:'center',
     width:'100%',
 
   },
   headerText: {
     color: 'white',
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     textAlign:'center'
   },
   headerTextCompleted: {
     color: 'green',
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
     textAlign:'center'
   },
@@ -403,17 +375,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between', // Asegura que los elementos se distribuyan uniformemente
     alignItems: 'center', // Centra verticalmente los elementos
     paddingVertical: 5,
-    paddingHorizontal: 20,
+    paddingHorizontal: 10,
     backgroundColor: '#f9f9f9',
     width:'100%',
   },
   itemText: {
-    fontSize: 16,
+    fontSize: 14,
     flex:1,
     textAlign:'center',
   },
   sectionHeader: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     color: 'black', // Color predeterminado
   },

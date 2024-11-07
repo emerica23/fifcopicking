@@ -100,7 +100,7 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
             <MyIcon name={aplicado ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={aplicado ? 'green' : item.color} />
             <TextInput
               ref={inputRef}
-              style={{ ...globalStyles.input, width: 100, textAlign: 'right' }}
+              style={{ ...globalStyles.input, width: 80, textAlign: 'right' }}
               keyboardType="number-pad"
               defaultValue={item.cantidad.toString()}
               value={cantidad}
@@ -109,17 +109,18 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
               editable={!aplicado && item.status === 'Pendiente'}
             />
             <View>
-              <Text style={styles.cellGrde}>Bahía: {item.bahia}</Text>
-              <Text style={styles.cellGrde}>Código: {item.codigoMaterial}</Text>
+              <CheckBox
+                checked={aplicado}
+                disabled={aplicado}
+                onChange={onCheckedChange}
+                style={styles.checkbox}
+              />
+            </View>
+
+            <View>
+              {/* <Text style={styles.cellGrde}>Bahía: {item.bahia}</Text> */}
+              <Text style={styles.cellExGrde}>Código: {item.codigoMaterial}</Text>
               <Text style={styles.cellExGrde}>{item.descripcion}</Text>
-              <View>
-                <CheckBox
-                  checked={aplicado}
-                  disabled={aplicado}
-                  onChange={onCheckedChange}
-                  style={styles.checkbox}
-                />
-              </View>
             </View>
           </View>
         </View>
@@ -134,11 +135,13 @@ const styles = StyleSheet.create({
     marginRight: 20,
     width: 100,
     color: 'white',
+    fontSize: 18
   },
   cellExGrde: {
     marginRight: 20,
-    width: 200,
+    width: 250,
     color: 'white',
+    fontSize: 18
   },
   checkbox: {
     margin: 8,

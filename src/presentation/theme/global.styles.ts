@@ -118,20 +118,21 @@ export const globalStyles = StyleSheet.create({
   },  
   fabC:{
     position: 'relative',
-    marginTop:15,
-    bottom: 20, // Ajusta la distancia del fondo de la pantalla
+    marginTop:5,
+    marginBottom:5,
+    bottom: 10, // Ajusta la distancia del fondo de la pantalla
     alignSelf: 'center', // Centra horizontalmente
     backgroundColor: '#087AF3', // Color de fondo del botón
     borderRadius: 15, // Hace que el botón sea redondo
     width: 150,
-    height: 60,
+    height: 40,
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 5, // Sombra en Android
+    elevation: 10, // Sombra en Android
     shadowColor: '#000', // Sombra en iOS
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 3.5,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.9,
+    shadowRadius: 5.5,
 },
 fabD:{
       position:'absolute',
@@ -147,15 +148,17 @@ fabD:{
       bottom:15
   },
   input: {
-      height: 38,
-      margin: 10,
-      borderWidth: 2,      
-      backgroundColor:'grey',
-      padding: 10,
+      height: 30,
+      width:200,
+      margin: 5,
+      borderWidth: 2,
+      backgroundColor:'lightgrey',
+      padding: 2,
       borderColor: '#01a7e1',
-      borderRadius: 10,
+      borderRadius: 5,
       color: colors.text,
-      fontWeight:'bold'
+      fontWeight:'bold',
+      fontSize:16,
       
     },
     mainContainer: {
