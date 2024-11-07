@@ -20,8 +20,11 @@ interface Props
 
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario = route.params.nomUsuario;
-  const dataDetalle = useCamionStore(useShallow(state => state.products));
+  const {item} = route.params;
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
+
+  const { getDetallesPorGuia } = useCamionStore();
+  const dataDetalle = getDetallesPorGuia(item.guia);
 
   // Estado para almacenar la sección expandida  
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
@@ -29,7 +32,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
   const totalCantidades = useCamionStore(useShallow (state => state.getTotalUnidades));
   let productos = useCamionStore(useShallow (state => state.products));
-  const {item} = route.params;
 
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [encabezado, setEncabezado] = useState(item);
