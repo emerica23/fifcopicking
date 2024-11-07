@@ -11,7 +11,7 @@ import { STAGE,
  } from '@env';
  import { encode } from 'base-64';
 import { InfoItemTarima } from '../../interfaces/appInterfaces';
-
+import jsonData from '../../../tarimas.json';
 
 export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima[]> => {
     try{
@@ -39,15 +39,13 @@ export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima
         // Usa await directamente en la llamada de la API
         const { data } = await informaticaApi.request<InformaticaSolicitaTarimas[]>(config);
         const resultado = data['ZWM_SOLICITA_TARIMAS_V2_OUTPUT'];
-
         if (resultado["Export"]["EX_ERROR"] === "X") {
           console.log(resultado["Export"]["EX_ERROR_TXT"]);
-          return null; // Manejo de error si se recibe un código de error
+          return null;
         }
-    
-        if (resultado['Table_Output']['TA_INFO'] != null) {
+        else if (resultado['Table_Output']['TA_INFO'] != null) {
           const tarimas = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaTarimas[];
-          // console.log("GUIAS", guias);
+          console.log("TARIMAS", tarimas);
           const result = tarimas.map(TarimaMapper.informaticaTarimaToEntity);
           // console.log("GUIAS OPTIMIZADA", result);
           return result; // Retorna la lista de guías

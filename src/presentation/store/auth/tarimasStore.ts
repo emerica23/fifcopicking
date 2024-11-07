@@ -69,9 +69,9 @@ function obtenerEstructura(datos: InfoItemTarima[]) {
             codigoMaterial: parseInt(item.MATNR, 10),
             descripcion: item.MAKTX,
             status: item.STATUS_LINEA || "Pendiente",
+            estado: item.STATUS_LINEA || "Pendiente",
             bahia: item.BAHIA,
-            werks: item.WERKS,
-            zona: item.ZONA,
+            werks: item.WERKS
         };
 
         // Añadir el detalle en la lista correspondiente a la guía
@@ -92,7 +92,8 @@ function obtenerEstructura(datos: InfoItemTarima[]) {
                 guia: item.GUIA,
                 cam: item.CAMION,
                 zona: item.ZONA,
-                status: item.STATUS_GUIA,
+                status: item.STATUS_TIQ,
+                estado: item.STATUS_LINEA,
                 marchamo1: '',
                 ot: item.OT,
                 marchamo2: '',
@@ -100,9 +101,10 @@ function obtenerEstructura(datos: InfoItemTarima[]) {
                 marchamo4: '',
                 marchamo5: '',
                 marchamo6: '',
-                tpTarima: item.TIPO_TARIMA,
+                tpTarima: '',
                 mj: item.RUTA,
                 viajes: item.VIAJE,
+                responsable: item.ENAME,
                 detalles: detallesPorGuia[guia] // Asociar detalles al maestro
             });
         }
@@ -112,7 +114,7 @@ function obtenerEstructura(datos: InfoItemTarima[]) {
 }
 
 
-export const useCamionStore = create<camionStorage>()((set, get)=>({
+export const useTarimaStore = create<camionStorage>()((set, get)=>({
     nomUsuario: '',
     products: [],
     camiones:[],
@@ -128,7 +130,7 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
     },
 
     loadCamiones: async (userName) => {
-        const datos = await tsolicitaTarimas(userName);
+        const datos = await solicitaTarimas(userName); // obtiene los datos del Store
         const estructura = obtenerEstructura(datos);
         set({ camiones: estructura.maestros });
     },

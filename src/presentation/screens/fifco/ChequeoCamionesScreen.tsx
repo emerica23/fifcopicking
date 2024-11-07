@@ -62,10 +62,8 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
         setSelectedRow(null);
         await loadCamiones(nomUsuario);
         setLoading(false);
-      }
-    
+      }    
       cargarDatos();
-  
     }
     , [loadCamiones]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
   );
