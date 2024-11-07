@@ -56,7 +56,7 @@ interface Props
 
 export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
   // const {nomUsuario} = route.params;
-  let nomUsuario = '';
+  let nomUsuario = '00000769';
   // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const barcodeValue = "123456789"; // Valor del código de barras
   const isFocused = useIsFocused();
@@ -231,15 +231,15 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
               showProductos(estructura, textValue);
             } else {
               console.log("ERROR CARGANDO LOS DATOS .......");
-              dispatch({
-                type: 'addError',
-                payload: 'Información incorrecta',
-              });
+              // dispatch({
+              //   type: 'addError',
+              //   payload: 'Información incorrecta',
+              // });
             }
-            dispatch({
-              type: 'loadPoolTiquetes',
-              payload: {data: resultado['Table_Output']['TA_INFO']},
-            });
+            // dispatch({
+            //   type: 'loadPoolTiquetes',
+            //   payload: {data: resultado['Table_Output']['TA_INFO']},
+            // });
             // await AsyncStorage.setItem('token', data.token);
             setLoading(false);
           }
@@ -252,10 +252,10 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
     } catch (error) {
       setLoading(false);
       console.log("Error AsignacionAutomaticaScree" , error);
-      dispatch({
-        type: 'addError',
-        payload: error || 'Información incorrecta',
-      });
+      // dispatch({
+      //   type: 'addError',
+      //   payload: error || 'Información incorrecta',
+      // });
     }
   };  
 
@@ -281,10 +281,11 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
       const encabezado = resultado["encabezadoGuia"] 
       console.log("RESULTADO ENCABEZADO", encabezado);
       // TODO: PENDIENTE VALIDAR CUANDO NO ENCUENTRE LA GUIA INGRESADA
+      // TODO: VOY POR AQUI MIERCOLES 6/11/2024
       if (encabezado.length>0){
         const item = resultado["encabezadoGuia"];
         const dataDetalle = resultado["detalleGuia"];
-        navigation.navigate('DetalleTiqueteCamionScreen',{nomUsuario, item, dataDetalle})  
+        navigation.navigate('DetalleTiqueteCamionScreen',{nomUsuario, item, dataDetalle}); 
       }else{
         Alert.alert("NO ENCONTRADO", "El número de tiquete ingresado no es válido!");
       }

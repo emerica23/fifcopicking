@@ -20,6 +20,7 @@ import { useAuthStore } from './src/presentation/store/auth/useAuthStore';
 import { StorageAdapter } from './src/config/adapters/storage-adapter';
 import { PaperProvider } from 'react-native-paper';
 import { authCheckStatus } from './src/actions/auth/auth';
+import { DetalleTiqueteCamionScreen } from './src/presentation/screens/fifco/DetalleTiqueteCamionScreen';
 // import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
@@ -37,6 +38,7 @@ const ChequeoCamionesNavigator = () => (
 const LectorCodigoBarrasNavigator = () => (
   <Stack.Navigator>
     <Stack.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasScreen} />
+    <Stack.Screen name="DetalleTiqueteCamionScreen" component={DetalleTiqueteCamionScreen} />
   </Stack.Navigator>
 );
 

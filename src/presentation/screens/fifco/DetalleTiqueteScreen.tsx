@@ -1,23 +1,13 @@
-import {StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/stack';
-import React, {useContext, useEffect, useState, useReducer, Component} from 'react';
-import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
-  Alert, Keyboard, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, 
-  SectionList,
+import {StackScreenProps} from '@react-navigation/stack';
+import React, {useEffect, useState} from 'react';
+import { Text, View, StyleSheet, Alert, KeyboardAvoidingView, Platform, SectionList,
   Pressable} from 'react-native';
 import {ProductsStackParams} from '../navigator/ProductsNavigator';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {SelectList} from 'react-native-dropdown-select-list';
-import {Int32} from 'react-native/Libraries/Types/CodegenTypes';
-import axios from 'axios';
-// import {AuthState, authReducer} from '../context/authReducer';
 import CustomRowCamiones from '../../../components/CustomRowCamiones';
 
-import { Button, FAB } from "react-native-paper";
 import { globalStyles } from '../../../presentation/theme/global.styles';
 import { TouchableOpacity } from 'react-native';
-import { encode } from 'base-64';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces';
+import {DetalleItem, Estados} from '../../../interfaces/appInterfaces';
 import { MyIcon } from '../../components/ui/MyIcon';
 import { useCamionStore } from '../../store/auth/camionStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -26,22 +16,21 @@ import { useShallow } from 'zustand/react/shallow';
 interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
+
+
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario = route.params.nomUsuario;
   const dataDetalle = useCamionStore(useShallow(state => state.products));
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
-  // const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
+  // Estado para almacenar la sección expandida  
+  const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
-
-  const items = useCamionStore(state => state.items);
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
-  const totalCantidades = useCamionStore(useShallow (state => state.computed.totalUnidades));
+  const totalCantidades = useCamionStore(useShallow (state => state.getTotalUnidades));
   let productos = useCamionStore(useShallow (state => state.products));
-  // const {item, dataDetalle} = route.params;
   const {item} = route.params;
 
-  // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [encabezado, setEncabezado] = useState(item);
 
@@ -115,7 +104,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   };
 
-
   // Manejar la actualización del estado de chequeo
   const handleUpdateChequeo = (guia) => {
     setLineas(prevLineas =>
@@ -149,10 +137,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }
   };
 
-  
   const TableDetail = () => {
     // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
-    // const [expandedSection, setExpandedSection] = useState<string | null>(null);
   
     // Agrupar los datos por el campo bahia
     const secciones = dataDetalle.reduce((result, item) => {
@@ -196,20 +182,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         return 0;
       }
 
-      // const totalCantidadConfirmada = secciones.reduce((totalSecciones, seccion) => {
-      //   return totalSecciones + seccion.data.reduce((totalItems, item) => {
-      //     return totalItems + (item.cantidadConfirmada || 0);
-      //   }, 0);
-      // }, 0);
-    
-      const totalCantidadConfirmada = useMemo(() => {
+    const totalCantidadConfirmada = useMemo(() => {
         return calcularTotalCantidadConfirmada(seccionesArray);
       }, [seccionesArray]);
 
       return totalCantidadConfirmada;
     };
   
-
     const areAllItemsSelected = (section) => {
       return section.data.every(item => selectedItems[item.id]);
     };
@@ -236,16 +215,12 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     // Función para manejar la expansión o colapso de una sección
     const toggleSection = (sectionTitle: string) => {
       // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
-      // setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
-
-      setExpandedSections(prev => ({
-        ...prev,
-        [sectionTitle]: !prev[sectionTitle]
-      }));
+      setExpandedSection(prev => (prev === sectionTitle ? null : sectionTitle));
     };
 
     const renderItem = ({ item, section }) => {
-      if (!expandedSections[section.title]) return null; // Only render expanded sections
+      // if (!expandedSections[section.title]) return null; // Only render expanded sections
+      if (expandedSection !== section.title) return null; // Solo renderiza los ítems de la sección expandida
       return (
         <View style={styles.itemContainer}>
           <CustomRowCamiones
@@ -257,7 +232,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         </View>
       );
     };
-        
 
     return (
       <KeyboardAvoidingView
@@ -327,15 +301,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
                 Total de Cantidades: {getTotalUnidades(item.guia)}
               </Text>
             </View>
-            <View>
-            </View>
-          </View>        
+          </View>
         </View>
       </View>
         {dataDetalle.length > 0 ? (
           <TableDetail />
         ) : (
-          <Text style={styles.itemText}>No hay detalles para mostrar.</Text>
+          <Text style={styles.headerText}>No hay detalles para mostrar.</Text>
         )}
     </View>
   );
@@ -391,5 +363,5 @@ const styles = StyleSheet.create({
   },
   sectionHeaderSelected: {
     color: 'green', // Color cuando todos los elementos están marcados
-  },  
+  },
 });
