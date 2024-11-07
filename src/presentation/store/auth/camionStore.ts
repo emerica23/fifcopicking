@@ -83,6 +83,7 @@ function obtenerEstructura(datos: InfoItem[]){
         });
         guia = item.GUIA;
         indice += 1;
+        
       }
       let cantidad = 0;
       if (parseInt(item.CANTIDAD,10)<1){

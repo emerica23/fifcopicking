@@ -1,23 +1,13 @@
-import {StackScreenProps, StackScreenPropsCustomRow} from '@react-navigation/stack';
-import React, {useContext, useEffect, useState, useReducer, Component} from 'react';
-import { Modal, Text, View, FlatList, Image, ImageBackground, StyleSheet, ScrollView,
-  Alert, Keyboard, ActivityIndicator, TextInput, KeyboardAvoidingView, Platform, 
-  SectionList,
+import {StackScreenProps} from '@react-navigation/stack';
+import React, {useEffect, useState} from 'react';
+import { Text, View, StyleSheet, Alert, KeyboardAvoidingView, Platform, SectionList,
   Pressable} from 'react-native';
 import {ProductsStackParams} from '../navigator/ProductsNavigator';
-import Icon from 'react-native-vector-icons/Ionicons';
-import {SelectList} from 'react-native-dropdown-select-list';
-import {Int32} from 'react-native/Libraries/Types/CodegenTypes';
-import axios from 'axios';
-// import {AuthState, authReducer} from '../context/authReducer';
 import CustomRowCamiones from '../../../components/CustomRowCamiones';
 
-import { Button, FAB } from "react-native-paper";
 import { globalStyles } from '../../../presentation/theme/global.styles';
 import { TouchableOpacity } from 'react-native';
-import { encode } from 'base-64';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import {DetalleItem, Estados, IAuxiliar, ITiquete, InfoItem, authInitialState} from '../../../interfaces/appInterfaces';
+import {DetalleItem, Estados} from '../../../interfaces/appInterfaces';
 import { MyIcon } from '../../components/ui/MyIcon';
 import { useCamionStore } from '../../store/auth/camionStore';
 import { useShallow } from 'zustand/react/shallow';
@@ -31,18 +21,11 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const dataDetalle = useCamionStore(useShallow(state => state.products));
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
-  // const [expandedSections, setExpandedSections] = useState<{ [key: string]: boolean }>({});
-
-
-  const items = useCamionStore(state => state.items);
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
-  // const totalCantidades = useCamionStore(useShallow (state => state.computed.totalUnidades));
   const totalCantidades = useCamionStore(useShallow (state => state.getTotalUnidades));
   let productos = useCamionStore(useShallow (state => state.products));
-  // const {item, dataDetalle} = route.params;
   const {item} = route.params;
 
-  // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [encabezado, setEncabezado] = useState(item);
 
@@ -327,8 +310,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
                 style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
                 Total de Cantidades: {getTotalUnidades(item.guia)}
               </Text>
-            </View>
-            <View>
             </View>
           </View>        
         </View>
