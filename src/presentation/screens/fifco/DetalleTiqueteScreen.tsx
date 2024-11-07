@@ -36,7 +36,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   const items = useCamionStore(state => state.items);
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
-  const totalCantidades = useCamionStore(useShallow (state => state.computed.totalUnidades));
+  // const totalCantidades = useCamionStore(useShallow (state => state.computed.totalUnidades));
+  const totalCantidades = useCamionStore(useShallow (state => state.getTotalUnidades));
   let productos = useCamionStore(useShallow (state => state.products));
   // const {item, dataDetalle} = route.params;
   const {item} = route.params;
@@ -335,7 +336,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         {dataDetalle.length > 0 ? (
           <TableDetail />
         ) : (
-          <Text style={styles.itemText}>No hay detalles para mostrar.</Text>
+          <Text style={styles.headerText}>No hay detalles para mostrar.</Text>
         )}
     </View>
   );

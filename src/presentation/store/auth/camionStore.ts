@@ -44,9 +44,9 @@ export interface camionStorage{
     actualizarCantidad: (product: DetalleItem, cantidad: number) => void;
     actualizarEstado: (product: DetalleItem) => void;
     loadProducts: (userName:string) => Promise<void>;
-    computed: {
-        totalUnidades: number;
-    }
+    // computed: {
+    //     totalUnidades: number;
+    // }
     items: number;
     getTotalUnidades: (guia: string) => number
 }
@@ -119,13 +119,13 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
     products: [],
     camiones:[],
     items:0,
+
     getTotalUnidades: (guia) => {
         const { products } = get();
-        return products.reduce((total, item) => {
-            // Filtrar por la guía especificada antes de sumar la cantidad
-            return item.guia === guia ? total + item.cantidadConfirmada : total;
-        }, 0);
-    },
+        const productosFiltrados = products.filter(item => item.guia === guia);
+        return productosFiltrados.reduce((total, item) => total + item.cantidadConfirmada, 0);
+    },    
+
     loadProducts: async (userName) =>{
         const datos = await solicitaGuias(userName);
         const estructura = obtenerEstructura(datos);
@@ -144,7 +144,7 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
         product.cantidadConfirmada = cantidad;
         return {
             products: state.products.map(p => {
-                if (p.codigoMaterial === product.codigoMaterial) { // Coincidencia por 'codigoMaterial'
+                if (p.codigoMaterial === product.codigoMaterial && p.bahia === product.bahia) { // Coincidencia por 'codigoMaterial'
                     console.log("Producto actualizado", {...p, cantidadConfirmada: product.cantidadConfirmada });
                     return {
                         ...p,
@@ -178,9 +178,9 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
         // }
     }),
 
-    computed: {
-        get totalUnidades() {
-            return get().items;
-        },
-    }
+    // computed: {
+    //     get totalUnidades() {
+    //         return get().items;
+    //     },
+    // }
 }));
