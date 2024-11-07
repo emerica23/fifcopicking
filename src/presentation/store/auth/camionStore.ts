@@ -44,9 +44,6 @@ export interface camionStorage{
     actualizarCantidad: (product: DetalleItem, cantidad: number) => void;
     actualizarEstado: (product: DetalleItem) => void;
     loadProducts: (userName:string) => Promise<void>;
-    // computed: {
-    //     totalUnidades: number;
-    // }
     items: number;
     getTotalUnidades: (guia: string) => number
 }
@@ -132,20 +129,13 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
         const cantItems = estructura['detalle'].length;
         const cantCamiones = estructura['maestro'].length;
         set({ camiones: estructura["maestro"]});
-        console.log('*** CANTIDAD DE CAMIONES', cantCamiones);
         set({ products: estructura["detalle"]});
-        console.log('*** CANTIDAD DE LINEAS', cantItems);
     },
     actualizarCantidad: (product: DetalleItem, cantidad: number) => set((state)=> {
-        // console.log("************ Producto recibido en el Store", product);
-        // product.cantidadConfirmada = cantidad;
-        // console.log("************ Producto actualizado en el Store", product);
-
         product.cantidadConfirmada = cantidad;
         return {
             products: state.products.map(p => {
                 if (p.codigoMaterial === product.codigoMaterial && p.bahia === product.bahia) { // Coincidencia por 'codigoMaterial'
-                    console.log("Producto actualizado", {...p, cantidadConfirmada: product.cantidadConfirmada });
                     return {
                         ...p,
                         cantidadConfirmada: cantidad, // Copia inmutable
@@ -157,30 +147,16 @@ export const useCamionStore = create<camionStorage>()((set, get)=>({
     }),
 
     actualizarEstado: (product: DetalleItem) => set((state)=> {
-        // const hasProduct = state.products.find(p => p.codigoMaterial === product.codigoMaterial);
-        // if (hasProduct){
         product.status = 'Aprobado';
-        console.log("Producto actualizado", product);
-
         return {
             products: state.products.map(p => {
-                if (p.codigoMaterial === product.codigoMaterial){
-                    p.status = 'Aprobado';
+                if (p.codigoMaterial === product.codigoMaterial && p.bahia === product.bahia) { // Coincidencia por 'codigoMaterial'
+                        p.status = 'Aprobado';
                     return {...p};
                 }
                 return p;
             }),
         };
-        // }else{
-        //     return {
-        //         products: [...state.products],
-        //     };
-        // }
     }),
 
-    // computed: {
-    //     get totalUnidades() {
-    //         return get().items;
-    //     },
-    // }
 }));
