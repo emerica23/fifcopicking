@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import { solicitaGuias } from '../../../actions/products/solicita-guia';
-import { InfoItem, ITiquete } from '../../../interfaces/appInterfaces';
-import { ca, gu } from 'date-fns/locale';
-// import { StorageAdapter } from '../../../config/adapters/storage-adapter';
+import { InfoItem } from '../../../interfaces/appInterfaces';
 
 
 interface DetalleItem {
