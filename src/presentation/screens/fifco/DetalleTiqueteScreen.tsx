@@ -99,7 +99,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   };
 
-
   // Manejar la actualización del estado de chequeo
   const handleUpdateChequeo = (guia) => {
     setLineas(prevLineas =>
@@ -133,10 +132,8 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     }
   };
 
-  
   const TableDetail = () => {
     // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
-    // const [expandedSection, setExpandedSection] = useState<string | null>(null);
   
     // Agrupar los datos por el campo bahia
     const secciones = dataDetalle.reduce((result, item) => {
@@ -180,20 +177,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         return 0;
       }
 
-      // const totalCantidadConfirmada = secciones.reduce((totalSecciones, seccion) => {
-      //   return totalSecciones + seccion.data.reduce((totalItems, item) => {
-      //     return totalItems + (item.cantidadConfirmada || 0);
-      //   }, 0);
-      // }, 0);
-    
-      const totalCantidadConfirmada = useMemo(() => {
+    const totalCantidadConfirmada = useMemo(() => {
         return calcularTotalCantidadConfirmada(seccionesArray);
       }, [seccionesArray]);
 
       return totalCantidadConfirmada;
     };
   
-
     const areAllItemsSelected = (section) => {
       return section.data.every(item => selectedItems[item.id]);
     };
@@ -220,8 +210,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     // Función para manejar la expansión o colapso de una sección
     const toggleSection = (sectionTitle: string) => {
       // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
-      // setExpandedSection(prevBahia => (prevBahia === bahia ? null : bahia));
-
       setExpandedSections(prev => ({
         ...prev,
         [sectionTitle]: !prev[sectionTitle]
@@ -241,7 +229,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         </View>
       );
     };
-        
 
     return (
       <KeyboardAvoidingView
@@ -311,7 +298,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
                 Total de Cantidades: {getTotalUnidades(item.guia)}
               </Text>
             </View>
-          </View>        
+          </View>
         </View>
       </View>
         {dataDetalle.length > 0 ? (
@@ -373,5 +360,5 @@ const styles = StyleSheet.create({
   },
   sectionHeaderSelected: {
     color: 'green', // Color cuando todos los elementos están marcados
-  },  
+  },
 });
