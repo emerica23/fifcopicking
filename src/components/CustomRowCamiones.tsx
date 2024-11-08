@@ -73,7 +73,7 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
       );
     } else {
       handleUpdateCantidad(item.guia, parsedCantidad);
-      // actualizarCantidad(item, parsedCantidad);
+      actualizarCantidad(item, parsedCantidad);
     }
   };
 
