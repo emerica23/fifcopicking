@@ -11,7 +11,6 @@ import { STAGE,
  } from '@env';
  import { encode } from 'base-64';
 import { InfoItemTarima } from '../../interfaces/appInterfaces';
-import jsonData from '../../../tarimas.json';
 
 export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima[]> => {
     try{
@@ -45,9 +44,17 @@ export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima
         }
         else if (resultado['Table_Output']['TA_INFO'] != null) {
           const tarimas = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaTarimas[];
-          console.log("TARIMAS", tarimas);
           const result = tarimas.map(TarimaMapper.informaticaTarimaToEntity);
-          // console.log("GUIAS OPTIMIZADA", result);
+
+          result.sort((a, b) => {
+            const bahiaComparison = a.BAHIA - b.BAHIA;  // Comparación numérica
+            if (bahiaComparison !== 0) {
+              return bahiaComparison;
+            }
+            // Si `BAHIA` es igual, ordenar por `DESCRIPCION`
+            return a.DESCRIPCION.localeCompare(b.DESCRIPCION);
+          });
+                    
           return result; // Retorna la lista de guías
         } else {
           return null; // Si no hay guías, retorna null

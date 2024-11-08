@@ -64,6 +64,7 @@ const authInitialState: AuthState = {
 interface CustomRowProps {
   item: {
     // color: miEstado && colors[miEstado] ? colors[miEstado] : 'yellow',
+    bahia: string;
     color: colors[miEstado];
     estadoInicial: 'Pendiente';
     cantidad: number;
@@ -557,6 +558,7 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
             /> */}
             <Text style={styles.cellExGrde}>{item.descripcion}</Text>
             <Text style={{...styles.cellGrde, textAlign:'left'}}>{item.codigoMaterial}</Text>
+            <Text style={{...styles.cellPeq, textAlign:'left'}}>{item.bahia}</Text>
             <Text style={styles.cellExGrde}>{causaRechazoSelected}</Text>            
           </View>
           <View flexDirection="row" alignItems="center">

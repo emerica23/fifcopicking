@@ -95,7 +95,6 @@ function obtenerEstructura(datos: InfoItemTarima[]) {
                 status: item.STATUS_TIQ,
                 estado: item.STATUS_LINEA,
                 marchamo1: '',
-                ot: item.OT,
                 marchamo2: '',
                 marchamo3: '',
                 marchamo4: '',

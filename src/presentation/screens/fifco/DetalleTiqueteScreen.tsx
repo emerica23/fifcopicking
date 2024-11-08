@@ -16,8 +16,6 @@ import { useShallow } from 'zustand/react/shallow';
 interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
-
-
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario = route.params.nomUsuario;
   const {item} = route.params;
@@ -27,7 +25,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const dataDetalle = getDetallesPorGuia(item.guia);
 
   // Estado para almacenar la sección expandida  
-  const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
   const totalCantidades = useCamionStore(useShallow (state => state.getTotalUnidades));
@@ -52,7 +49,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   useEffect(() => {
     navigation.setOptions({
-      title: 'Detalle del Tiquete',
+      title: 'Detalle del Tiquetes',
     });
   }, []);
 
@@ -93,21 +90,19 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
         linea.guia === guia ? { ...linea, cantidadConfirmada: nuevaCantidad } : linea
       )
     );
-    console.log("Item que se va actualizar", item);
     actualizarCantidad(item,nuevaCantidad);
-
     // Actualizar la cantidad en el detalle
-    const nuevoDetalle = detalle.map(item => 
-      item.guia === guia ? {...item, cantidad: nuevaCantidad} : item
-    );
+    // const nuevoDetalle = detalle.map(item => 
+    //   item.guia === guia ? {...item, cantidad: nuevaCantidad} : item
+    // );
 
     // Actualizar el estado del detalle
-    setDetalle(nuevoDetalle);
+    // setDetalle(nuevoDetalle);
 
   };
 
   // Manejar la actualización del estado de chequeo
-  const handleUpdateChequeo = (guia) => {
+  const handleUpdateChequeo = (guia:string) => {
     setLineas(prevLineas =>
       prevLineas.map(linea =>
         linea.guia === guia ? { ...linea, status: !linea.status } : linea
@@ -115,21 +110,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     );
   };
   
-  const showProductos = (item: DetalleItem) => {
-    console.log("GUIA A MOSTRAR", item);
-    if (item){
-      setSelectedTicket(item.guia);
-      const filtered = filterDataByGuia(item.guia);
-      console.log("Datos filtrados", filtered);
-      setFilteredData(filtered);
-      const resultado = sumarizarTotal(filtered);
-      setTotalCantidad(resultado);
-      setModalVisible(true);  
-    } else {
-      Alert.alert("Error", "Debe seleccionar un tiquete")
-    }
-  };
-
   const validarDetalleTiquete = (nomUsuario, encabezado, dataDetalle) => {
     const lineasPendientes = dataDetalle.some(item => item.status === 'Pendiente');
     if (lineasPendientes) {
@@ -141,6 +121,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   const TableDetail = () => {
     // Estado para controlar qué sección está expandida. Solo puede haber una expandida a la vez.
+    const [expandedSection, setExpandedSection] = useState<string | null>(null);
   
     // Agrupar los datos por el campo bahia
     const secciones = dataDetalle.reduce((result, item) => {
@@ -168,9 +149,13 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       // Acumular el total general de `status` = 'Pendiente'      
       acc.totalPendientes += pendientesSeccion;
 
+      // const titulo = `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length} | TotalUnds: ${totalSeccion} | Lineas por procesar: ${secciones[key].length-pendientesSeccion} `,
+      const titulo = `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length} | TotalUnds: ${totalSeccion} | Lineas por procesar: ${secciones[key].length-pendientesSeccion} `;
+
       acc.seccionesArray.push({
-      title: `Bahia: ${parseInt(key)} | Zona: ${item.zona} | Total Lineas: ${secciones[key].length} | TotalUnds: ${totalSeccion} | Lineas por procesar: ${secciones[key].length-pendientesSeccion} `,
+      title: titulo,
       data: data,
+      isExpanded: false,
     });
     return acc;
     },
@@ -195,14 +180,52 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       return section.data.every(item => selectedItems[item.id]);
     };
 
-    const renderSectionHeader = ({ section }) => {
-      const isAllSelected = areAllItemsSelected(section);
-    
-      return (
-        <Text style={[styles.sectionHeader, isAllSelected && styles.sectionHeaderSelected]}>
-          {section.title}
-        </Text>
-      );
+    const renderSectionHeader = ({ section }: any) => {
+      // const isAllSelected = areAllItemsSelected(section);
+      // const isExpanded = expandedSection === section.title;
+
+    // const toggleExpand = (sectionTitle) => {
+    //   setSections((prevSections) =>
+    //     prevSections.map((section) =>
+    //       section.title === sectionTitle
+    //         ? { ...section, isExpanded: !section.isExpanded }
+    //         : section
+    //     )
+    //   );
+    // };
+
+      // return (
+      //   // <TouchableOpacity onPress={() => toggleSection(section.title)}>
+      //   //   <View style={styles.sectionHeader}>
+      //   //     <Text style={[styles.sectionHeaderText, isExpanded && styles.expandedHeader]}>
+      //   //       {section.title}
+      //   //     </Text>
+      //   //   </View>
+      //   // </TouchableOpacity>
+      //   <View style={styles.sectionContainer}>
+      //   <TouchableOpacity onPress={() => toggleSection(section.title)}>
+      //     <View style={styles.headerContainer}>
+      //       <Text
+      //       style={styles.headerText}>
+      //         {section.title}
+      //       </Text>
+      //     </View>
+      //   </TouchableOpacity>
+      // </View>
+      // );
+
+
+
+      // return (
+      //   <Text style={[styles.sectionHeader, isAllSelected && styles.sectionHeaderSelected]}>
+      //     {section.title}
+      //   </Text>
+      // );
+      <View style={styles.sectionContainer}>
+      <TouchableOpacity onPress={() => toggleSection(section.title)}>
+        <Text style={styles.headerText}>{section.title}</Text>
+      </TouchableOpacity>
+    </View>      
     };
 
     const toggleItemSelection = (item) => {
@@ -220,14 +243,14 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       setExpandedSection(prev => (prev === sectionTitle ? null : sectionTitle));
     };
 
-    const renderItem = ({ item, section }) => {
+    const renderItem = ({ item, section }: any) => {
       // if (!expandedSections[section.title]) return null; // Only render expanded sections
       if (expandedSection !== section.title) return null; // Solo renderiza los ítems de la sección expandida
       return (
         <View style={styles.itemContainer}>
           <CustomRowCamiones
             item={item}
-            index={section}
+            // index={section}
             handleUpdateCantidad={handleUpdateCantidad}
             handleUpdateChequeo={handleUpdateChequeo}
           />
@@ -243,7 +266,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       >
         <View>
           <SectionList
-            scrollEnabled={true}
+            // scrollEnabled={true}
             ListHeaderComponent={() => (
               <Pressable
                 style={{...globalStyles.fabC, width:300, marginTop:5}} 
@@ -255,6 +278,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
             sections={seccionesArray}
             keyExtractor={(item, index) => item.guia + index}
             renderItem={renderItem}
+            // renderSectionHeader={renderSectionHeader}
             renderSectionHeader={({ section }) => (
               <View style={styles.sectionContainer}>
                 <TouchableOpacity onPress={() => toggleSection(section.title)}>
@@ -363,6 +387,9 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: 'black', // Color predeterminado
   },
+  expandedHeader: {
+    color: 'blue',
+  },  
   sectionHeaderSelected: {
     color: 'green', // Color cuando todos los elementos están marcados
   },

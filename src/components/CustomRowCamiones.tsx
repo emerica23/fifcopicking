@@ -27,69 +27,59 @@ interface CustomRowProps {
 
 const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdateCantidad }) => {
   const [cantidad, setCantidad] = useState(item.cantidadConfirmada?.toString() || item.cantidad.toString());
-  // const [aplicado, setAplicado] = useState(item.status === 'Aprobado');
-  const [aplicado, setAplicado] = useState(false);
-  const [color, setColor] = useState('yellow');
+  const [aplicado, setAplicado] = useState(item.status === 'Aprobado');
   const inputRef = useRef(null);
-
+  
   const actualizarCantidad = useCamionStore(useShallow(state => state.actualizarCantidad));
   const actualizarEstado = useCamionStore(useShallow(state => state.actualizarEstado));
 
   useEffect(() => {
-    // Set initial `aplicado` based on item.status
     setAplicado(item.status === 'Aprobado');
   }, [item.status]);
 
   const onCheckedChange = () => {
-    if (item.status === 'Pendiente') {
-      Alert.alert(
-        'Confirmación',
-        `Confirmar chequeo del producto Codigo: ${item.codigoMaterial} Descripcion: ${item.descripcion} Cantidad: ${item.cantidadConfirmada}`,
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          {
-            text: 'Aceptar',
-            onPress: () => {
-              setAplicado(true);
-              handleAplicadoChange();
-            },
+    if (item.status !== 'Pendiente') return; // Solo activar si el estado es Pendiente
+    Alert.alert(
+      'Confirmación',
+      `Confirmar chequeo del producto Codigo: ${item.codigoMaterial} Descripcion: ${item.descripcion} Cantidad: ${item.cantidadConfirmada}`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Aceptar',
+          onPress: () => {
+            setAplicado(true);
+            handleAplicadoChange();
           },
-        ]
-      );
-    } else if (item.status === 'Aprobado') {
-      setAplicado(true);
-    }
+        },
+      ]
+    );
   };
 
   const updateCantidad = (newCantidad: string) => {
     const parsedCantidad = parseInt(newCantidad, 10);
-    if (!isNaN(parsedCantidad)) {
-      if (item.status === 'Pendiente' && parsedCantidad < item.cantidad) {
-        Alert.alert(
-          'Confirmación',
-          `La cantidad ingresada es menor. La cantidad actual es ${item.cantidad} y usted ingresó ${parsedCantidad}`,
-          [
-            { text: 'Cancelar', onPress: () => setCantidad(item.cantidad.toString()), style: 'cancel' },
-            {
-              text: 'Aceptar',
-              onPress: () => {
-                item.cantidadConfirmada = parsedCantidad;
-                actualizarCantidad(item, parsedCantidad);
-              },
-            },
-          ]
-        );
-      } else {
-        actualizarCantidad(item, parsedCantidad);
-      }
+    if (isNaN(parsedCantidad)) return;
+
+    if (parsedCantidad < item.cantidad && item.status === 'Pendiente') {
+      Alert.alert(
+        'Confirmación',
+        `La cantidad ingresada (${parsedCantidad}) es menor que la original (${item.cantidad})`,
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Aceptar', onPress: () => {
+              item.cantidadConfirmada = parsedCantidad;
+              actualizarCantidad(item, parsedCantidad);
+          }}         
+        ]
+      );
+    } else {
+      handleUpdateCantidad(item.guia, parsedCantidad);
+      actualizarCantidad(item, parsedCantidad);
     }
   };
 
   const handleAplicadoChange = () => {
     setAplicado(!aplicado);
     actualizarEstado(item);
-    // const updatedItem = { ...item, status: 'Aprobado' };
-    // actualizarEstado(updatedItem); // Update state in camionStore
   };
 
   return (
@@ -108,17 +98,13 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
               onBlur={() => updateCantidad(cantidad)}
               editable={!aplicado && item.status === 'Pendiente'}
             />
+            <CheckBox
+              checked={aplicado}
+              disabled={aplicado}
+              onChange={onCheckedChange}
+              style={styles.checkbox}
+            />
             <View>
-              <CheckBox
-                checked={aplicado}
-                disabled={aplicado}
-                onChange={onCheckedChange}
-                style={styles.checkbox}
-              />
-            </View>
-
-            <View>
-              {/* <Text style={styles.cellGrde}>Bahía: {item.bahia}</Text> */}
               <Text style={styles.cellExGrde}>Código: {item.codigoMaterial}</Text>
               <Text style={styles.cellExGrde}>{item.descripcion}</Text>
             </View>
@@ -130,18 +116,12 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 5, paddingTop: 5, backgroundColor: '#011b56' },
-  cellGrde: {
-    marginRight: 20,
-    width: 100,
-    color: 'white',
-    fontSize: 18
-  },
+  container: { flex: 1, padding: 5, backgroundColor: '#011b56' },
   cellExGrde: {
     marginRight: 20,
     width: 250,
     color: 'white',
-    fontSize: 18
+    fontSize: 18,
   },
   checkbox: {
     margin: 8,

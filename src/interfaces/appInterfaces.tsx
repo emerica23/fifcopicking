@@ -166,8 +166,8 @@ export interface DataCausa {
 
 // nuevas intefases
 export interface InfoItem {
-  BAHIA?: string;
-  STATUS_GUIA: string;
+  BAHIA?: number;
+  STATUS_GUIA?: string;
   ZONA?: string;
   WERKS?: string;
   PERNR?: string;
@@ -179,7 +179,7 @@ export interface InfoItem {
   RUTA?: string;
   FECHACREACION?: string;
   LGNUM?: string;
-  CANTIDAD: string;
+  CANTIDAD: number;
   MATNR: string;
   MAKTX: string;
   FECHA_ENTREGA?: string;
@@ -199,7 +199,7 @@ export interface InfoItem {
 export interface InfoItemTarima {
   MAKTX?: string;
   ENAME?: string;
-  BAHIA?: string;
+  BAHIA?: number;
   ZONA?: string;
   WERKS?: string;
   IDAREA?: string;

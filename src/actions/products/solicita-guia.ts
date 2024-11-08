@@ -50,7 +50,16 @@ export const solicitaGuias = async (nomUsuario:string): Promise<InfoItem[]> => {
           const guias = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaGuia[];
           // console.log("GUIAS", guias);
           const result = guias.map(GuiaMapper.informaticaGuiaToEntity);
-          // console.log("GUIAS OPTIMIZADA", result);
+
+          result.sort((a, b) => {
+            const bahiaComparison = a.BAHIA - b.BAHIA;  // Comparación numérica
+            if (bahiaComparison !== 0) {
+              return bahiaComparison;
+            }
+            // Si `BAHIA` es igual, ordenar por `DESCRIPCION`
+            return a.MAKTX.localeCompare(b.MAKTX);
+          });
+
           return result; // Retorna la lista de guías
         } else {
           return null; // Si no hay guías, retorna null
