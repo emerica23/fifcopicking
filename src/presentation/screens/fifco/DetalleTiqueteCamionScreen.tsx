@@ -25,7 +25,7 @@ interface Props
 let nomUsuario;
 export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
   const {item, dataDetalle} = route.params;
-  const [state, dispatch] = useReducer(authReducer, authInitialState);  
+  const [state, dispatch] = useReducer(authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const ambiente = "LOCAL";
   const [encabezado, setEncabezado] = useState(item);
@@ -34,7 +34,6 @@ export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
       title: 'Detalle de la Guia',
     });  
     const setUsuario = async () =>{
-      nom
       Usuario = await StorageAdapter.getItem('userId');
     } 
     
@@ -44,7 +43,7 @@ export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
     if (item){
       setEncabezado(item[0]);      
     }
-      console.log("DETALLE RECIBIDO", dataDetalle);
+      console.log("DETALLE RECIBIDO EN DETALLETIQUETESCREEN", dataDetalle);
   }, []);
 
   const [modalVisible, setModalVisible] = useState(false);

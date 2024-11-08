@@ -49,7 +49,7 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
 
   useEffect(() => {
     navigation.setOptions({
-      title: 'Detalle del Tiquete',
+      title: 'Detalle del Tiquetes',
     });
   }, []);
 
@@ -91,7 +91,6 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
       )
     );
     actualizarCantidad(item,nuevaCantidad);
-
     // Actualizar la cantidad en el detalle
     // const nuevoDetalle = detalle.map(item => 
     //   item.guia === guia ? {...item, cantidad: nuevaCantidad} : item

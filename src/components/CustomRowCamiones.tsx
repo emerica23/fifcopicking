@@ -29,7 +29,7 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
   const [cantidad, setCantidad] = useState(item.cantidadConfirmada?.toString() || item.cantidad.toString());
   const [aplicado, setAplicado] = useState(item.status === 'Aprobado');
   const inputRef = useRef(null);
-
+  
   const actualizarCantidad = useCamionStore(useShallow(state => state.actualizarCantidad));
   const actualizarEstado = useCamionStore(useShallow(state => state.actualizarEstado));
 
@@ -38,45 +38,42 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
   }, [item.status]);
 
   const onCheckedChange = () => {
-    if (item.status === 'Pendiente') {
-      Alert.alert(
-        'Confirmación',
-        `Confirmar chequeo del producto Codigo: ${item.codigoMaterial} Descripcion: ${item.descripcion} Cantidad: ${item.cantidadConfirmada}`,
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          {
-            text: 'Aceptar',
-            onPress: () => {
-              setAplicado(true);
-              handleAplicadoChange();
-            },
+    if (item.status !== 'Pendiente') return; // Solo activar si el estado es Pendiente
+    Alert.alert(
+      'Confirmación',
+      `Confirmar chequeo del producto Codigo: ${item.codigoMaterial} Descripcion: ${item.descripcion} Cantidad: ${item.cantidadConfirmada}`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Aceptar',
+          onPress: () => {
+            setAplicado(true);
+            handleAplicadoChange();
           },
-        ]
-      );
-    }
+        },
+      ]
+    );
   };
 
   const updateCantidad = (newCantidad: string) => {
     const parsedCantidad = parseInt(newCantidad, 10);
-    if (!isNaN(parsedCantidad)) {
-      if (item.status === 'Pendiente' && parsedCantidad < item.cantidad) {
-        Alert.alert(
-          'Confirmación',
-          `La cantidad ingresada es menor. La cantidad actual es ${item.cantidad} y usted ingresó ${parsedCantidad}`,
-          [
-            { text: 'Cancelar', onPress: () => setCantidad(item.cantidad.toString()), style: 'cancel' },
-            {
-              text: 'Aceptar',
-              onPress: () => {
-                item.cantidadConfirmada = parsedCantidad;
-                actualizarCantidad(item, parsedCantidad);
-              },
-            },
-          ]
-        );
-      } else {
-        actualizarCantidad(item, parsedCantidad);
-      }
+    if (isNaN(parsedCantidad)) return;
+
+    if (parsedCantidad < item.cantidad && item.status === 'Pendiente') {
+      Alert.alert(
+        'Confirmación',
+        `La cantidad ingresada (${parsedCantidad}) es menor que la original (${item.cantidad})`,
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Aceptar', onPress: () => {
+              item.cantidadConfirmada = parsedCantidad;
+              actualizarCantidad(item, parsedCantidad);
+          }}         
+        ]
+      );
+    } else {
+      handleUpdateCantidad(item.guia, parsedCantidad);
+      // actualizarCantidad(item, parsedCantidad);
     }
   };
 
