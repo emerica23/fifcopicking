@@ -7,7 +7,7 @@ export class TarimaMapper {
         return {
             MAKTX:         informaticaTarima.MAKTX,
             ENAME:         informaticaTarima.ENAME,
-            BAHIA:         informaticaTarima.BAHIA,
+            BAHIA:         parseInt(informaticaTarima.BAHIA,10),
             ZONA:          informaticaTarima.ZONA,
             WERKS:         informaticaTarima.WERKS,
             IDAREA:        informaticaTarima.IDAREA,

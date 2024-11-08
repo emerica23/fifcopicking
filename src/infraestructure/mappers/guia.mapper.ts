@@ -6,7 +6,7 @@ import type { InformaticaSolicitaGuia } from "../interfaces/zwm_solicita_guia_v2
 export class GuiaMapper {
     static informaticaGuiaToEntity( informaticaGuia: InformaticaSolicitaGuia): InfoItem{
         return {
-            BAHIA:         informaticaGuia.BAHIA,
+            BAHIA:         parseInt(informaticaGuia.BAHIA,10),
             STATUS_GUIA:   informaticaGuia.STATUS_GUIA,
             ZONA:          informaticaGuia.ZONA,
             WERKS:         informaticaGuia.WERKS,
@@ -17,7 +17,7 @@ export class GuiaMapper {
             CAMION:        informaticaGuia.CAMION,
             RUTA:          informaticaGuia.RUTA,
             LGNUM:         informaticaGuia.LGNUM,
-            CANTIDAD:      informaticaGuia.CANTIDAD,
+            CANTIDAD:      parseInt(informaticaGuia.CANTIDAD,10),
             MATNR:         informaticaGuia.MATNR,
             MAKTX:         informaticaGuia.MAKTX,
             AUXILIAR:      informaticaGuia.AUXILIAR,

@@ -97,8 +97,10 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
 
 
   const filterDataByGuia = (guia: string) => {
-    const dataDetalle = getDetallesPorGuia(guia); 
-    return dataDetalle.filter(item => item.guia === guia);
+    const dataDetalle = getDetallesPorGuia(guia);
+    const dataDetalleFiltrado = dataDetalle.filter(item => item.guia === guia);
+
+    return dataDetalleFiltrado;
   };
 
   
@@ -208,7 +210,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
         Número de Tiquete: {selectedTicket}
       </Text>
       {/* Puedes agregar más información aquí */}
-      <TableDetail />
+      <TableDetail/>
     </View>    
   );
 
@@ -272,6 +274,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
           <Text style={styles.cellPeq}>{item.id}</Text>
           <Text style={{...globalStyles.cellMed }}>
               <MyIcon name='radio-button-on' color={item.color} />
+              {/* <MyIcon name={aplicado ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={aplicado ? 'green' : item.color} /> */}
             </Text>
           <Text style={styles.cellPeq}>{item.cam}</Text>
           <Text style={styles.cellPeq}>{item.zona}</Text>
@@ -347,7 +350,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
           {/* Encabezado de la tabla */}
           <View style={styles.header}>
 
-            <Text style={styles.headerTextPeq}>Estados</Text>
+            <Text style={styles.headerTextPeq}>Estd.</Text>
             {/* <Text style={styles.headerTextExGrde}>Nuevo Est.</Text> */}
             {/* <Text style={styles.headerTextMed}>Cantidad</Text> */}
             {/* <Text style={{...styles.headerTextMed, height:100}}>Cod Producto</Text> */}

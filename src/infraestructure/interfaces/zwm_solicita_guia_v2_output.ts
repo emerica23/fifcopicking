@@ -1,5 +1,5 @@
 export interface InformaticaSolicitaGuia {
-    BAHIA:         string;
+    BAHIA:         number;
     STATUS_GUIA:   null;
     ZONA:          string;
     WERKS:         string;
