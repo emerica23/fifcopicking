@@ -1,12 +1,9 @@
-// import Svg from 'react-native-svg';
 import Barcode from 'react-native-barcode-builder';
 import axios from 'axios';
-// import {AuthState, authReducer} from '../context/authReducer';
 
 import {StackScreenProps} from '@react-navigation/stack';
 import {NavigationActions} from 'react-navigation';
 import React, {useEffect, useRef, useState, useContext, useReducer} from 'react';
-//import TcpSocket from 'react-native-tcp-socket';
 import {
   FlatList,
   Keyboard,
@@ -20,18 +17,13 @@ import {
   KeyboardAvoidingView,
 } from 'react-native';
 import {Divider} from 'react-native-paper';
-// import {ProductsStackParams} from '../navigator/ProductsNavigator';
 import {MolidadStackParams} from '../navigator/ModalidadNavigator';
-// import {styles} from '../theme/appTheme';
 import Icon from 'react-native-vector-icons/Ionicons';
-// import {AuthContext} from '../context/AuthContext';
 import {loginStyles} from '../theme/loginTheme';
 import { encode } from 'base-64';
 
-//import fifcoApi from '../api/fifcoApi';
 import {useIsFocused} from '@react-navigation/native';
 import { TextInputAffix } from 'react-native-paper/lib/typescript/components/TextInput/Adornment/TextInputAffix';
-// import { WhiteLogo } from '../components/WhiteLogo';
 
 import { ITiquete, InfoItem, authInitialState } from '../interfaces/appInterfaces';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -57,7 +49,6 @@ interface Props
 export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
   // const {nomUsuario} = route.params;
   let nomUsuario = '00000769';
-  // const [state, dispatch] = useReducer(authReducer, authInitialState);  
   const barcodeValue = "123456789"; // Valor del código de barras
   const isFocused = useIsFocused();
   // const {user, logOut} = useContext(AuthContext);

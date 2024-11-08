@@ -23,7 +23,7 @@ import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
-  const loadProducts = useCamionStore(useShallow( state => state.loadProducts));
+  const loadCamiones = useCamionStore(useShallow( state => state.loadCamiones));
   const camiones = useCamionStore(useShallow(state => state.camiones));
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
@@ -60,15 +60,12 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
         setLoading(true);
         nomUsuario = await StorageAdapter.getItem('userId');
         setSelectedRow(null);
-        await loadProducts(nomUsuario);
+        await loadCamiones(nomUsuario);
         setLoading(false);
-      }
-    
+      }    
       cargarDatos();
-  
     }
-    // , [loadProducts, camiones]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
-    , [loadProducts]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
+    , [loadCamiones]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
   );
   
 

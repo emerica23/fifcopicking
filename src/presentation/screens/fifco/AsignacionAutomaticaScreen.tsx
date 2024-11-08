@@ -1,36 +1,12 @@
 import {StackScreenProps} from '@react-navigation/stack';
-import React, {
-  useContext,
-  useEffect,
-  useState,
-  useReducer,
-  Component,
-} from 'react';
-import {
-  Modal,
-  Text,
-  TextInput,
-  View,
-  FlatList,
-  Image,
-  ImageBackground,
-  StyleSheet,
-  ScrollView,
-  Alert,
-  Keyboard,
-  Pressable,
-    ActivityIndicator,
-} from 'react-native';
-
+import React, { useCallback, useEffect, useState } from 'react';
+import { Modal, Text, View, FlatList, ImageBackground, StyleSheet, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import {ProductsStackParams} from '../navigator/ProductsNavigator';
-import {SelectList} from 'react-native-dropdown-select-list';
 import {Int32} from 'react-native/Libraries/Types/CodegenTypes';
 import {EntradaValores} from '../components/EntradaValores';
 import axios from 'axios';
-// import {AuthState, authReducer} from '../context/authReducer';
 import CustomRow from '../../../components/CustomRow';
 import { FAB } from "react-native-paper";
-import { WhiteLogo } from '../components/WhiteLogo';
 import { globalStyles } from '../../../presentation/theme/global.styles';
 import { TouchableOpacity } from 'react-native';
 import { Card } from '../components/Card';
@@ -39,10 +15,12 @@ import { useTiqueteStore } from '../../../store/tiquete-store';
 import { DetalleItem, Estados, ITiquete, InfoItem } from '../interfaces/appInterfaces';
 import Config from 'react-native-config';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// import { err } from 'react-native-svg';
 import { USUARIO, CLAVE, RUTA } from "@env";
 import { MyIcon } from '../../components/ui/MyIcon';
 import { StorageAdapter } from '../../../config/adapters/storage-adapter';
+import { useTarimaStore } from '../../store/auth/tarimasStore';
+import { useShallow } from 'zustand/react/shallow';
+import { useFocusEffect } from '@react-navigation/native';
 
 
 interface Props
@@ -60,6 +38,12 @@ const authInitialState: AuthState = {
 
 export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
   const [loading, setLoading] = useState(false);
+  
+  const loadCamiones = useTarimaStore(useShallow( state => state.loadCamiones));
+  const camiones = useTarimaStore(useShallow(state => state.camiones));
+  const getTotalUnidades = useTarimaStore(state => state.getTotalUnidades);
+  const { getDetallesPorGuia } = useTarimaStore();
+
 
   const estadoActual = useTiqueteStore(state => state.estadoActual);
   const estadoNuevo = useTiqueteStore(state => state.estadoNuevo);  
@@ -71,11 +55,26 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
   const changeCantidad = useTiqueteStore(state => state.changeCantidad);
   const [jsonData, setJsonData] = useState(null);
 
+  let nomUsuario = '';
+
   useEffect(() => {
     navigation.setOptions({ headerShown: false });      
-    getPoolTiquetes();
-
   }, []);
+
+  useFocusEffect(  
+    useCallback(() => {
+      // Lógica para cargar los datos
+      const cargarDatos = async () =>{
+        setLoading(true);
+        nomUsuario = await StorageAdapter.getItem('userId');
+        setSelectedRow(null);
+        await loadCamiones(nomUsuario);
+        setLoading(false);
+      }    
+      cargarDatos();
+    }
+    , [loadCamiones]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
+  );
 
   const [modalVisible, setModalVisible] = useState(false);
   const [modalCausaRechazoVisible, setModalCausaRechazoVisible] =
@@ -95,159 +94,14 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
   const [poolTiquetes, setPoolTiquetes] = useState(null);
   const [selectedEstadoBoleta, setEstadoBoleta] = useState('');
   const [total, setTotal] = useState(0);
-  const [dataDetalle, setDataDetalle] = useState([])
 
 
   const filterDataByGuia = (guia: string) => {
-    const detalleTiquete = dataDetalle.filter(item => item.guia === guia);
-    // changeLineasTiquete(detalleTiquete);    
-    //return lineasTiquete;
-    return detalleTiquete;
+    const dataDetalle = getDetallesPorGuia(guia); 
+    return dataDetalle.filter(item => item.guia === guia);
   };
 
-  function obtenerEstructura(datos: ITiquete[]){
-    // Creamos un objeto para almacenar los datos maestros y detalles    
-    let detalle = [];
-    let maestro = [];
-    let indice = 1;
-    let indiceDetalle = 1;
-    let guia = ""
-    datos.forEach((item: InfoItem) => {
-      if (guia!=item.GUIA) {
-        maestro.push(
-        {
-          id: indice,
-          color: 'yellow',
-          cam: item.CAMION,
-          zona: item.ZONA,
-          tpTarima: item.TIPO_TARIMA,
-          bahia:item.BAHIA,
-          werks: item.WERKS,
-          lgnum: item.LGNUM,
-          tpTarima: "",
-          mj: item.RUTA,
-          guia: item.GUIA,
-          responsable: item.ENAME,
-          viajes: item.VIAJE,
-          estado: item.STATUS_LINEA
-        });
-        guia = item.GUIA;
-        indice +=1;
-      }
-      let cantidad = 0;
-      if (item.CANTIDAD<1){
-        cantidad = item.CANTIDAD*100;
-      }else{
-        cantidad = item.CANTIDAD;
-      }
-      detalle.push({
-        id:indiceDetalle,
-        guia: item.GUIA,
-        color: 'yellow',
-        cantidad: cantidad,
-        codigoMaterial: parseInt(item.MATNR),
-        descripcion: item.MAKTX,
-        cantidadConfirmada: cantidad,
-        estado:'Pendiente',
-        bahia: item.BAHIA,
-        werks: item.WERKS
-      })
-      indiceDetalle +=1;
-    });
-    changeLineasTiquete= detalle;
-    calcularTotal(changeLineasTiquete,"cantidadConfirmada");
-    return {"maestro":maestro,"detalle":detalle};
-  }
- 
-
-  const getPoolTiquetes = async() => {
-    setLoading(true);
-      const nomUsuario = await StorageAdapter.getItem('userId');
-
-      try {
-          let data = JSON.stringify({
-            ZWM_SOLICITA_TARIMAS_V2_INPUT: {
-              Import: {
-                IM_PERSNR: nomUsuario,
-              },
-            },
-          });
-    
-        // const usuarioServicio= await AsyncStorage.getItem('usuarioSap');  
-        // const claveServicio = await AsyncStorage.getItem('claveSap');   
-          const usuarioServicio = USUARIO;
-          const claveServicio = CLAVE;
-        
-        const url = RUTA+'/ws_ZWM_SOLICITA_TARIMAS_V2'
-        // url: 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_SOLICITA_TARIMAS_V2',
-
-        let config = {
-          method: 'post',
-          maxBodyLength: Infinity,
-          url: url,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Basic ${encode(`${usuarioServicio}:${claveServicio}`)}`,
-          },
-          data: data,
-        };
-
-        setLoading(true);
-        axios.request(config)
-          .then(response => {
-            const resultado = response.data['ZWM_SOLICITA_TARIMAS_V2_OUTPUT'];
-            if (resultado['Export']['EX_ERROR'] ===null){
-              const datos = resultado['Table_Output']['TA_INFO'];
-              const estructura: {
-                ID: number;
-                ESTATUS: string;
-                CAMION: string;
-                Zona: string;
-                Bahia: string;
-                tipoTarima: string;
-                Mj: string;
-                Guia: string;
-                Responsable: string;
-                Viajes: string;
-                Estado: string;
-              }[] = obtenerEstructura(datos);
-              console.log("ESTRUCTURA", estructura['maestro']);            
-              setPoolTiquetes(estructura['maestro']);
-              setDataDetalle(estructura['detalle']);
-              setLoading(false);
-            } else {
-              Alert.alert("Atención","No se encontraron tiquetes para el usuario actual")
-              setLoading(false);
-
-              // dispatch({
-              //   type: 'addError',
-              //   payload: 'Información incorrecta',
-              // });
-            }
-            // dispatch({
-            //   type: 'loadPoolTiquetes',
-            //   payload: {data: resultado['Table_Output']['TA_INFO']},
-            // });
-            // await AsyncStorage.setItem('token', data.token);
-            // setLoading(false);
-          })        
-          .catch(error => {
-            Alert.alert("No hay datos para mostrar");
-            console.log('AsignacionAutomaticaScreen, Error validando el usuario: ', error);
-            setLoading(false);
-          });
-      } catch (error) {
-        setLoading(false);
-        console.log("Error AsignacionAutomaticaScree" , error);
-        // dispatch({
-        //   type: 'addError',
-        //   payload: error || 'Información incorrecta',
-        // });
-      }  
-  };
-
-
-
+  
   const procesarTiquete =async (im_status:string,im_bahia:string, 
     im_preparador:string, im_guia:string, im_picking:string, im_werks:string) =>{
     try{
@@ -474,7 +328,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
           <FlatList
             style={{marginTop: 30}}
             // data={data}
-            data={poolTiquetes}
+            data={camiones}
             renderItem={renderItem}
             keyExtractor={item => item.id}
           />
@@ -492,7 +346,8 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
         <ScrollView horizontal>
           {/* Encabezado de la tabla */}
           <View style={styles.header}>
-            <Text style={styles.headerTextPeq}>Estado</Text>
+
+            <Text style={styles.headerTextPeq}>Estados</Text>
             {/* <Text style={styles.headerTextExGrde}>Nuevo Est.</Text> */}
             {/* <Text style={styles.headerTextMed}>Cantidad</Text> */}
             {/* <Text style={{...styles.headerTextMed, height:100}}>Cod Producto</Text> */}
