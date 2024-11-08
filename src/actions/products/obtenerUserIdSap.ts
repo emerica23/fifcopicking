@@ -17,8 +17,18 @@ export const obtenerUserIdsap = async (
     ): Promise<any> => {
     try{
         if (nomUsuario === 'uidext1156'){
-          return '00000769';
-        }else{
+          return '00000769'
+        }
+        else if (nomUsuario.toLowerCase() === 'jeuder.parra'){
+          return '00001854';
+        }
+        else if (nomUsuario.toLowerCase() === 'ricky.martinez'){
+          return '00031123';
+        }
+        else if (nomUsuario.toLowerCase() === 'marvin.vega'){
+          return '00005339';
+        }
+        else{
           const url = `${RUTA}/ws_ZWM_VALIDA_USUARIO_V2`;
 
           const parametros = JSON.stringify({

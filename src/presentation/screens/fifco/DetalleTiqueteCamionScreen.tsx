@@ -43,7 +43,6 @@ export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
     if (item){
       setEncabezado(item[0]);      
     }
-      console.log("DETALLE RECIBIDO EN DETALLETIQUETESCREEN", dataDetalle);
   }, []);
 
   const [modalVisible, setModalVisible] = useState(false);
