@@ -27,16 +27,13 @@ interface CustomRowProps {
 
 const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdateCantidad }) => {
   const [cantidad, setCantidad] = useState(item.cantidadConfirmada?.toString() || item.cantidad.toString());
-  // const [aplicado, setAplicado] = useState(item.status === 'Aprobado');
-  const [aplicado, setAplicado] = useState(false);
-  const [color, setColor] = useState('yellow');
+  const [aplicado, setAplicado] = useState(item.status === 'Aprobado');
   const inputRef = useRef(null);
 
   const actualizarCantidad = useCamionStore(useShallow(state => state.actualizarCantidad));
   const actualizarEstado = useCamionStore(useShallow(state => state.actualizarEstado));
 
   useEffect(() => {
-    // Set initial `aplicado` based on item.status
     setAplicado(item.status === 'Aprobado');
   }, [item.status]);
 
@@ -56,8 +53,6 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
           },
         ]
       );
-    } else if (item.status === 'Aprobado') {
-      setAplicado(true);
     }
   };
 
@@ -88,8 +83,6 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
   const handleAplicadoChange = () => {
     setAplicado(!aplicado);
     actualizarEstado(item);
-    // const updatedItem = { ...item, status: 'Aprobado' };
-    // actualizarEstado(updatedItem); // Update state in camionStore
   };
 
   return (
@@ -108,17 +101,13 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
               onBlur={() => updateCantidad(cantidad)}
               editable={!aplicado && item.status === 'Pendiente'}
             />
+            <CheckBox
+              checked={aplicado}
+              disabled={aplicado}
+              onChange={onCheckedChange}
+              style={styles.checkbox}
+            />
             <View>
-              <CheckBox
-                checked={aplicado}
-                disabled={aplicado}
-                onChange={onCheckedChange}
-                style={styles.checkbox}
-              />
-            </View>
-
-            <View>
-              {/* <Text style={styles.cellGrde}>Bahía: {item.bahia}</Text> */}
               <Text style={styles.cellExGrde}>Código: {item.codigoMaterial}</Text>
               <Text style={styles.cellExGrde}>{item.descripcion}</Text>
             </View>
@@ -130,18 +119,12 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 5, paddingTop: 5, backgroundColor: '#011b56' },
-  cellGrde: {
-    marginRight: 20,
-    width: 100,
-    color: 'white',
-    fontSize: 18
-  },
+  container: { flex: 1, padding: 5, backgroundColor: '#011b56' },
   cellExGrde: {
     marginRight: 20,
     width: 250,
     color: 'white',
-    fontSize: 18
+    fontSize: 18,
   },
   checkbox: {
     margin: 8,

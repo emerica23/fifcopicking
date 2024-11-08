@@ -16,15 +16,22 @@ import { useShallow } from 'zustand/react/shallow';
 interface Props
   extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}
 
+
+
 export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
   const nomUsuario = route.params.nomUsuario;
-  const dataDetalle = useCamionStore(useShallow(state => state.products));
+  const {item} = route.params;
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
+
+  const { getDetallesPorGuia } = useCamionStore();
+  const dataDetalle = getDetallesPorGuia(item.guia);
+
+  // Estado para almacenar la sección expandida  
+  const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   const actualizarCantidad = useCamionStore(useShallow (state => state.actualizarCantidad));
   const totalCantidades = useCamionStore(useShallow (state => state.getTotalUnidades));
   let productos = useCamionStore(useShallow (state => state.products));
-  const {item} = route.params;
 
   const [jsonData, setJsonData] = useState<any[]>([]);
   const [encabezado, setEncabezado] = useState(item);
@@ -210,14 +217,12 @@ export const DetalleTiqueteScreen = ({navigation, route}: Props) => {
     // Función para manejar la expansión o colapso de una sección
     const toggleSection = (sectionTitle: string) => {
       // Si la sección ya está expandida, la colapsamos. Si no, la expandimos y colapsamos cualquier otra.
-      setExpandedSections(prev => ({
-        ...prev,
-        [sectionTitle]: !prev[sectionTitle]
-      }));
+      setExpandedSection(prev => (prev === sectionTitle ? null : sectionTitle));
     };
 
     const renderItem = ({ item, section }) => {
-      if (!expandedSections[section.title]) return null; // Only render expanded sections
+      // if (!expandedSections[section.title]) return null; // Only render expanded sections
+      if (expandedSection !== section.title) return null; // Solo renderiza los ítems de la sección expandida
       return (
         <View style={styles.itemContainer}>
           <CustomRowCamiones
