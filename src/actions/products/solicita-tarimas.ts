@@ -51,10 +51,10 @@ export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima
             if (bahiaComparison !== 0) {
               return bahiaComparison;
             }
-            // Si `BAHIA` es igual, ordenar por `DESCRIPCION`
-            return a.DESCRIPCION.localeCompare(b.DESCRIPCION);
+            // Si `BAHIA` es igual, ordenar por `CANTIDAD`
+            return b.CANTIDAD - a.CANTIDAD;
           });
-                    
+
           return result; // Retorna la lista de guías
         } else {
           return null; // Si no hay guías, retorna null

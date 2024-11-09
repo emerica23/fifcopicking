@@ -20,10 +20,10 @@ export const obtenerUserIdsap = async (
           return '00000769'
         }
         else if (nomUsuario.toLowerCase() === 'jeuder.parra'){
-          return '00001854';
+          return '00018454';
         }
         else if (nomUsuario.toLowerCase() === 'ricky.martinez'){
-          return '00031123';
+          return '00013331';
         }
         else if (nomUsuario.toLowerCase() === 'marvin.vega'){
           return '00005339';

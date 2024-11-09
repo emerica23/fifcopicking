@@ -8,11 +8,12 @@ import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParams } from '../../navigation/StackNavigator';
 import { useAuthStore } from '../../store/auth/useAuthStore';
 import { colors } from '../../../utils/colors';
+// import { logout } from 'react-native-app-auth';
 
 interface Props extends StackScreenProps<RootStackParams, 'LoginScreen'>{}
 
 export const LoginScreen = ({navigation}:Props)=> {
-    const { login } = useAuthStore();
+    const { login, logout } = useAuthStore();
     const [isPosting, setIsPosting] = useState(false);
 
     const { height } = useWindowDimensions();
@@ -27,9 +28,11 @@ export const LoginScreen = ({navigation}:Props)=> {
         if (wasSuccessful) {
             console.log('Resultado del Login:', wasSuccessful);
             return;
+        }else{
+            logout();
+            Alert.alert('Error','Usuario o contraseña incorrectos');
         }
 
-        Alert.alert('Error','Usuario o contrasena incorrectos');
     }
 
     

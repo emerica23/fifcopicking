@@ -21,6 +21,7 @@ import { StorageAdapter } from './src/config/adapters/storage-adapter';
 import { PaperProvider } from 'react-native-paper';
 import { authCheckStatus } from './src/actions/auth/auth';
 import { DetalleTiqueteCamionScreen } from './src/presentation/screens/fifco/DetalleTiqueteCamionScreen';
+import DespachoCamionScreen from './src/presentation/screens/fifco/DespachoCamionScreen';
 // import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
@@ -45,6 +46,12 @@ const LectorCodigoBarrasNavigator = () => (
 const ChequeoTiquetesNavigator = () => (
   <Stack.Navigator>
     <Stack.Screen name="Asignacion Automatica" component={AsignacionAutomaticaScreen} />
+  </Stack.Navigator>
+);
+
+const PruebaNavigator = () => (
+  <Stack.Navigator>
+    <Stack.Screen name="Probando" component={DespachoCamionScreen} />
   </Stack.Navigator>
 );
 
@@ -115,7 +122,7 @@ const SideMenuNavigator = () => {
               </Text>              
             </View>
         <DrawerItemList { ...props} />
-        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0</Text>
+        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.2</Text>
         </DrawerContentScrollView>
     );
   };
@@ -140,6 +147,7 @@ const SideMenuNavigator = () => {
           <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesNavigator} />
           <Drawer.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasNavigator} />
           <Drawer.Screen name="Chequeo de Tiquetes" component={ChequeoTiquetesNavigator} />
+          <Drawer.Screen name="Pruebas" component={PruebaNavigator}/>
           <Drawer.Screen
                 name="Cerrar Sesion"
                 component={HomeScreen}

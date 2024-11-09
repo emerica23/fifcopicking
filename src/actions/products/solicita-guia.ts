@@ -56,8 +56,8 @@ export const solicitaGuias = async (nomUsuario:string): Promise<InfoItem[]> => {
             if (bahiaComparison !== 0) {
               return bahiaComparison;
             }
-            // Si `BAHIA` es igual, ordenar por `DESCRIPCION`
-            return a.MAKTX.localeCompare(b.MAKTX);
+            // Si `BAHIA` es igual, ordenar por `CANTIDAD`
+            return b.CANTIDAD - a.CANTIDAD;
           });
 
           return result; // Retorna la lista de guías
