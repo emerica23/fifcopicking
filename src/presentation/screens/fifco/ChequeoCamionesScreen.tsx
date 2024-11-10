@@ -78,14 +78,21 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
 
   const [dataDetalle, setDataDetalle] = useState([])
 
-  const filterDataByGuia = (guia: string) => {    
-    return dataDetalle.filter(item => item.guia === guia);
+  const filterDataByGuia = (datos, guia: string) => {    
+    return datos.filter(item => item.guia === guia);
   };
 
   const showProductos = (item: DetalleItem) => {
     if (item){
-      const detalle = filterDataByGuia(item.guia);
-      navigation.navigate('DetalleTiqueteScreen', 
+      console.log("GUIA SELECCIONADA", item.guia);
+      console.log("DETALLES", item.detalles);
+
+      const detalle = filterDataByGuia(item.detalles,item.guia);
+      // navigation.navigate('DetalleTiqueteScreen', 
+      //   {nomUsuario, item ,dataDetalle:detalle}
+      // );
+      console.log("DATOS QUE SE VAN A ENVIAR", detalle);
+      navigation.navigate('ChequeoCamionDetalleScreen',
         {nomUsuario, item ,dataDetalle:detalle}
       );
     } else {

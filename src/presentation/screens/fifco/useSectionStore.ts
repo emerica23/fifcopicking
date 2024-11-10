@@ -1,16 +1,23 @@
 // useSectionStore.ts
 import {create} from 'zustand';
-// import data from './data.json';
 
 type Item = {
     id: string;
+    bahia: string;
+    guia: string;
+    codigoMaterial: number;
     descripcion: string;
     cantidad: number;
+    cantidadConfirmada: number;
+    color: string;
     checked: boolean;
+    // pernr: string;
+    werks: string;
+    status: string;
   };
   
   type Section = {
-    BAHIA: string;
+    bahia: string;
     data: Item[];
     totalCantidad: number;
   };
@@ -26,25 +33,32 @@ type Item = {
     sections: [],
     
     loadSections: (data) => {
-      const sectionsData: Section[] = data.reduce((acc: Section[], item: any) => {
-        const bahia = item.BAHIA;
-        const sectionIndex = acc.findIndex((section) => section.BAHIA === bahia);
+      console.log('DATOS ITEM', data);
+      const sectionsData: Section[] = data.reduce((acc: Section[], item: any) => {        
+        const bahia = item.bahia;
+        const sectionIndex = acc.findIndex((section) => section.bahia === bahia);
   
         const itemData: Item = {
-          id: item.MATNR,
-          descripcion: item.DESCRIPCION,
-          cantidad: item.CANTIDAD,
+          id: `${item.bahia}-${parseInt(item.codigoMaterial,10)}`,
+          bahia: item.bahia,
+          guia: item.guia,
+          // pernr: item.pernr,
+          werks: item.werks,
+          codigoMaterial: parseInt(item.codigoMaterial,10),
+          descripcion: item.descripcion,
+          cantidad: parseInt(item.cantidad,10),
+          cantidadConfirmada: parseInt(item.cantidad,10),
           checked: false,
         };
   
         if (sectionIndex >= 0) {
           acc[sectionIndex].data.push(itemData);
-          acc[sectionIndex].totalCantidad += item.CANTIDAD;
+          acc[sectionIndex].totalCantidad += parseInt(item.cantidad,10);
         } else {
           acc.push({
-            BAHIA: bahia,
+            bahia: bahia,
             data: [itemData],
-            totalCantidad: item.CANTIDAD,
+            totalCantidad: parseInt(item.cantidad,10),
           });
         }
         return acc;
@@ -56,7 +70,7 @@ type Item = {
     toggleCheckbox: (bahia, itemId) => {
       set((state) => ({
         sections: state.sections.map((section) =>
-          section.BAHIA === bahia
+          section.bahia === bahia
             ? {
                 ...section,
                 data: section.data.map((item) =>
@@ -71,7 +85,7 @@ type Item = {
     updateCantidad: (bahia, itemId, cantidad) => {
       set((state) => ({
         sections: state.sections.map((section) =>
-          section.BAHIA === bahia
+          section.bahia === bahia
             ? {
                 ...section,
                 data: section.data.map((item) =>

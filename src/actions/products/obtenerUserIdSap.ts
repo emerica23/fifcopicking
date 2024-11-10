@@ -17,7 +17,7 @@ export const obtenerUserIdsap = async (
     ): Promise<any> => {
     try{
         if (nomUsuario === 'uidext1156'){
-          return '00000769'
+          return '00000769';
         }
         else if (nomUsuario.toLowerCase() === 'jeuder.parra'){
           return '00018454';

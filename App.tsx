@@ -22,6 +22,7 @@ import { PaperProvider } from 'react-native-paper';
 import { authCheckStatus } from './src/actions/auth/auth';
 import { DetalleTiqueteCamionScreen } from './src/presentation/screens/fifco/DetalleTiqueteCamionScreen';
 import DespachoCamionScreen from './src/presentation/screens/fifco/DespachoCamionScreen';
+import { ChequeoCamionDetalleScreen } from './src/presentation/screens/fifco/ChequeoCamionDetalleScreen';
 // import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
@@ -31,6 +32,7 @@ const Stack = createStackNavigator();
 const ChequeoCamionesNavigator = () => (
   <Stack.Navigator>
     <Stack.Screen name="ChequeoCamionesScreen" component={ChequeoCamionesScreen} />
+    <Stack.Screen name="ChequeoCamionDetalleScreen" component={ChequeoCamionDetalleScreen} />
     <Stack.Screen name="DetalleTiqueteScreen" component={DetalleTiqueteScreen} />
     <Stack.Screen name="MarchamosScreen" component={MarchamosScreen} />
   </Stack.Navigator>
@@ -51,7 +53,7 @@ const ChequeoTiquetesNavigator = () => (
 
 const PruebaNavigator = () => (
   <Stack.Navigator>
-    <Stack.Screen name="Probando" component={DespachoCamionScreen} />
+    <Stack.Screen name="Chequeo de Tiquetes" component={DespachoCamionScreen} />
   </Stack.Navigator>
 );
 
