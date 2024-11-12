@@ -25,6 +25,8 @@ import DespachoCamionScreen from './src/presentation/screens/fifco/DespachoCamio
 import { ChequeoCamionDetalleScreen } from './src/presentation/screens/fifco/ChequeoCamionDetalleScreen';
 import GuiasScreen from './src/presentation/screens/fifco/GuiasScreen';
 import DetallesScreen from './src/presentation/screens/fifco/DetallesScreen';
+import CamionesScreen from './src/presentation/screens/fifco/GuiasScreen';
+import CamionesDetallesScreen from './src/presentation/screens/fifco/CamionesDetallesScreen';
 // import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
@@ -50,6 +52,14 @@ const LectorCodigoBarrasNavigator = () => (
 const ChequeoTiquetesNavigator = () => (
   <Stack.Navigator>
     <Stack.Screen name="Asignacion Automatica" component={AsignacionAutomaticaScreen} />
+  </Stack.Navigator>
+);
+
+const CamionesNavigator = () => (
+  <Stack.Navigator>
+    {/* <Stack.Screen name="Chequeo de Tiquetes" component={DespachoCamionScreen} /> */}
+    <Stack.Screen name="Camiones" component={CamionesScreen} />
+    <Stack.Screen name="Detalles" component={CamionesDetallesScreen} />
   </Stack.Navigator>
 );
 
@@ -154,6 +164,7 @@ const SideMenuNavigator = () => {
           <Drawer.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasNavigator} />
           <Drawer.Screen name="Chequeo de Tiquetes" component={ChequeoTiquetesNavigator} />
           <Drawer.Screen name="Pruebas" component={PruebaNavigator}/>
+          <Drawer.Screen name="Camiones" component={CamionesNavigator}/>
           <Drawer.Screen
                 name="Cerrar Sesion"
                 component={HomeScreen}

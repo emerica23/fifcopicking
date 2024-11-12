@@ -76,6 +76,8 @@ const DetallesScreen: React.FC<Props> = ({ route }) => {
   };
 
   return (
+    <>
+    <View><Text>Pruebas</Text></View>
     <SectionList
       sections={groupedData}
       keyExtractor={(item) => item.MATNR}
@@ -109,6 +111,7 @@ const DetallesScreen: React.FC<Props> = ({ route }) => {
         ) : null
       }
     />
+    </>
   );
 };
 
