@@ -1,5 +1,25 @@
 // store.js
 import {create} from 'zustand';
+import { solicitaTarimas } from '../../../actions/products/solicita-tarimas';
+import { InfoItem, InfoItemTarima } from '../../../interfaces/appInterfaces';
+import { solicitaGuias } from '../../../actions/products/solicita-guia';
+
+// Definir tipos para los datos
+type ItemGuia = {
+  id: string;
+  bahia: string;
+  guia: string;
+  codigoMaterial: number;
+  descripcion: string;
+  cantidad: number;
+  cantidadConfirmada: number;
+  color: string;
+  checked: boolean;
+  // pernr: string;
+  werks: string;
+  status: string;
+};
+
 
 // Definir tipos para los datos
 interface Item {
@@ -14,8 +34,14 @@ interface Item {
   }
 
   interface StoreState {
-    data: Item[];
-    updateCantidadConfirmada: (guia: string, bahia: string, matnr: string, cantidadConfirmada: number) => void;
+    // data: InfoItemTarima[];
+    data: InfoItem[];
+    updateCantidadConfirmada: (guia: string, bahia: number, codigoMaterial: string, cantidadConfirmada: number) => void;
+
+    // nuevos cambios
+    // setData: (data: InfoItemTarima[]) => void;
+    setData: (data: InfoItem[]) => void;
+    fetchData: (userId: string) => Promise<void>;
   }
 
 // Estructura inicial de los datos del JSON
@@ -74,11 +100,24 @@ const initialData = [
 
 // Crear el store usando Zustand y TypeScript
 export const useStore = create<StoreState>((set) => ({
-    data: initialData,
-    updateCantidadConfirmada: (guia, bahia, matnr, cantidadConfirmada) =>
+    // data: initialData,
+    data: [],
+    setData: (data) => set({data}),
+    fetchData: async(userId:string) => {
+      try{
+        // const response = await solicitaTarimas('00000769');
+        const response = await solicitaGuias(userId);
+        set({ data: response });
+
+      } catch (error) {
+        console.log('Error fetching data:', error);
+      }
+
+    },
+    updateCantidadConfirmada: (guia, bahia, codigoMaterial, cantidadConfirmada) =>
       set((state) => ({
         data: state.data.map((item) =>
-          item.GUIA === guia && item.BAHIA === bahia && item.MATNR === matnr
+          item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
             ? { ...item, CANTIDADCONFIRMADA: cantidadConfirmada }
             : item
         ),

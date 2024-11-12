@@ -193,7 +193,7 @@ export interface InfoItem {
   MUELLE?: string;
   TIPO_TARIMA?: string;
   OT?: string;
-  cantidadConfirmada: Number | 0;
+  CANTIDADCONFIRMADA: Number | 0;
 }
 
 export interface InfoItemTarima {

@@ -36,23 +36,23 @@ const DetallesScreen: React.FC<Props> = ({ route }) => {
     setExpandedSection(expandedSection === bahia ? null : bahia); // Alterna entre expandir y contraer la sección
   };
 
-  const handleCantidadChange = (item: any, nuevaCantidad: number) => {
-    if (nuevaCantidad < item.CANTIDAD) {
-      Alert.alert(
-        'Advertencia',
-        'La cantidad ingresada es menor a la cantidad original. ¿Desea continuar?',
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          {
-            text: 'Aceptar',
-            onPress: () => updateCantidadConfirmada(item.GUIA, item.BAHIA, item.MATNR, nuevaCantidad),
-          },
-        ]
-      );
-    } else {
-      updateCantidadConfirmada(item.GUIA, item.BAHIA, item.MATNR, nuevaCantidad);
-    }
-  };
+//   const handleCantidadChange = (item: any, nuevaCantidad: number) => {
+//     if (nuevaCantidad < item.CANTIDAD) {
+//       Alert.alert(
+//         'Advertencia',
+//         'La cantidad ingresada es menor a la cantidad original. ¿Desea continuar?',
+//         [
+//           { text: 'Cancelar', style: 'cancel' },
+//           {
+//             text: 'Aceptar',
+//             onPress: () => updateCantidadConfirmada(item.GUIA, item.BAHIA, item.MATNR, nuevaCantidad),
+//           },
+//         ]
+//       );
+//     } else {
+//       updateCantidadConfirmada(item.GUIA, item.BAHIA, item.MATNR, nuevaCantidad);
+//     }
+//   };
 
   const handleConfirmQuantity = (item: typeof data[0], newQuantity: number) => {
     if (newQuantity < item.CANTIDAD) {

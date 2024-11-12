@@ -18,6 +18,7 @@ export class GuiaMapper {
             RUTA:          informaticaGuia.RUTA,
             LGNUM:         informaticaGuia.LGNUM,
             CANTIDAD:      parseInt(informaticaGuia.CANTIDAD,10),
+            CANTIDADCONFIRMADA:      parseInt(informaticaGuia.CANTIDAD,10),
             MATNR:         informaticaGuia.MATNR,
             MAKTX:         informaticaGuia.MAKTX,
             AUXILIAR:      informaticaGuia.AUXILIAR,

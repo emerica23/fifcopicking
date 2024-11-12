@@ -57,7 +57,7 @@ export const solicitaGuias = async (nomUsuario:string): Promise<InfoItem[]> => {
               return bahiaComparison;
             }
             // Si `BAHIA` es igual, ordenar por `CANTIDAD`
-            return b.CANTIDAD - a.CANTIDAD;
+            return b.CANTIDADCONFIRMADA - a.CANTIDADCONFIRMADA;
           });
 
           return result; // Retorna la lista de guías

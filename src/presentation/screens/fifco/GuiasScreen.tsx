@@ -11,12 +11,13 @@ type RootStackParamList = {
 type Props = NativeStackScreenProps<RootStackParamList, 'Detalles'>;
 
 const GuiasScreen: React.FC<Props> = ({ navigation }) => {
-  const { data } = useStore();
+  const { data, fetchData } = useStore();
 
   // Agregar un useEffect para escuchar cambios en el store
   useEffect(() => {
-    console.log('Estado del store:', data); // Muestra el contenido actual del store en la consola
-  }, [data]); // Ejecuta cada vez que `data` cambia
+      fetchData('00000769');
+      console.log('Estado del store:', data); // Muestra el contenido actual del store en la consola
+  }, []); // Ejecuta cada vez que `data` cambia
   
   
   // Agrupar datos por GUIA
