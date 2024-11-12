@@ -7,9 +7,11 @@ import { encode } from 'base-64';
 import axios from 'axios';
 import { useSectionStore } from './useSectionStore';
 import { ProductsStackParams } from '../../navigation/ProductsNavigator';
+import { globalStyles } from '../../theme/global.styles';
+import { MyIcon } from '../../components/ui/MyIcon';
 
 // Simulación de carga de datos desde el archivo JSON
-const jsonData = require('./data.json');  // Asegúrate de que la ruta sea correcta
+// const jsonData = require('./data.json');  // Asegúrate de que la ruta sea correcta
 
 
 const procesarTiquete =async (im_status:string,im_bahia:string, 
@@ -80,13 +82,16 @@ const confirmarProcesarTiquete = (im_status:string,im_bahia:string,
     }
   };
 
+
 interface Props
 extends StackScreenProps<ProductsStackParams, 'DetalleTiqueteScreen'> {}  
 
+
 export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {  
   const {nomUsuario} = route.params.nomUsuario;
-  const {item} = route.params.item;
+  const {guia,cam,viajes,zona,mj} = route.params.item;
   const dataDetalle = route.params.dataDetalle;
+  const [cantidad, setCantidad] = useState(0);
 
   const [loading, setLoading] = useState(false);
   const { sections, toggleCheckbox, updateCantidad, loadSections } = useSectionStore();
@@ -97,16 +102,89 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
     useEffect(() => {
       // Cargar los datos del archivo JSON al iniciar el componente
       // loadSections(jsonData.ZWM_SOLICITA_TARIMAS_V2_OUTPUT.Table_Output.TA_INFO);
-      console.log("dataDetalle", dataDetalle);
+      navigation.setOptions({title:'Detalle del Tiquete' });      
       loadSections(dataDetalle);
 
     }, [loadSections]);
+    
   
     const handleToggleSection = (sectionBahia: string) => {
       setExpandedSection((prevSection) => (prevSection === sectionBahia ? null : sectionBahia));
     };
         
+    const handleCantidadChange = (bahia:string, id: string, cantidad: number, cantidadConfirmada: number) => {
+      // Verificar si la cantidad confirmada es menor que la cantidad original
+      if (cantidadConfirmada < cantidad) {
+          Alert.alert(
+              'Confirmación',
+              'La cantidad confirmada es menor a la cantidad inicial. ¿Desea continuar?',
+              [
+                  { text: 'Cancelar', style: 'cancel' },
+                  { text: 'Aceptar', onPress: () => updateCantidad(bahia, id, cantidadConfirmada) },
+              ]
+          );
+      } else {
+          // Si no es menor, se puede actualizar la cantidad
+          updateCantidad(bahia, id, cantidadConfirmada);
+      }
+    };
+
+    const actualizarCantidad = (item:any, newCantidad: number) => {
+      const parsedCantidad = newCantidad;
+      if (isNaN(parsedCantidad)) return;
+  
+      if (parsedCantidad < item.cantidad && item.status === 'Pendiente') {
+        Alert.alert(
+          'Confirmación',
+          `La cantidad ingresada (${parsedCantidad}) es menor que la original (${item.cantidad})`,
+          [
+            { text: 'Cancelar', style: 'cancel' },
+            { text: 'Aceptar', onPress: () => {
+                item.cantidadConfirmada = parsedCantidad;
+                // actualizarCantidad(item, parsedCantidad);
+            }}         
+          ]
+        );
+      } else {
+        // handleUpdateCantidad(item.guia, parsedCantidad);
+        // actualizarCantidad(item, parsedCantidad);
+      }
+    };
+      
     return (
+      <>
+      <View style={{backgroundColor:'#011b56'}}>
+          <View flexDirection="row">
+            <View style={{marginLeft:10}}>
+              <Text style={{fontSize: 20, color:"white", alignContent:'center'}}>
+                Número de Tiquete: {guia}
+              </Text>
+              <View flexDirection="row" style={{alignContent:'center'}}>
+                  <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
+                      Camion: {cam}
+                  </Text>
+                  <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
+                    Viaje: {viajes}
+                  </Text>
+              </View>
+              <View flexDirection="row" style={{alignContent:'center'}}>
+                <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
+                  Muelle: {mj}
+                </Text>
+                <Text style={{...globalStyles.cellExGrde, fontSize: 18}}>
+                  Zona: {zona}
+                </Text>
+              </View>
+              {/* <View flexDirection="row" style={{alignContent:'center'}}>
+                <Text
+                  style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
+                  Total de Cantidades: {getTotalUnidades(item.guia)}
+                </Text>
+              </View> */}
+            </View>
+          </View>
+      </View>
+      <View style={{backgroundColor:'#011b56'}}>
       <SectionList
         sections={sections}
         keyExtractor={(item, index) => item.id + index}
@@ -114,15 +192,16 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
           expandedSection === section.bahia ? (
             <View style={styles.itemContainer}>
                 <View style={{flexDirection:'row', padding:3, flex:1}}>
+                    <MyIcon name={item.checked ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={item.checked ? 'green' : 'yellow'} />
                     <Text style={{...styles.itemText, paddingRight:30}}>Bahía: {section.bahia}</Text>
-                    <Text style={{...styles.itemText, paddingRight:30}}>Codigo: {item.codigo}</Text>
+                    <Text style={{...styles.itemText, paddingRight:30}}>Codigo: {item.codigoMaterial}</Text>
                 </View>
                 <View>
-                <Text style={styles.itemText}>Descripción: {item.descripcion}</Text>
+                  <Text style={styles.itemText}>Descripción: {item.descripcion}</Text>
                 </View>
                 <View style={{flexDirection:'row', padding:3, flex:1, alignSelf:'center', alignItems:'center'}}>
                     <Button
-                        style={{marginRight:20}}
+                        style={{...styles.button, marginRight:20}}
                         status='success'
                         onPress={()=>{confirmarProcesarTiquete('3',item.bahia,nomUsuario,item.guia,'S',item.werks)}}
                     >
@@ -131,20 +210,20 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
                     <TextInput
                         style={{...styles.input, paddingRight:5, marginRight:20}}
                         keyboardType="numeric"
-                        value={String(item.cantidad)}
+                        defaultValue={item.cantidadConfirmada.toString()}
+                        value={cantidad}
+                        onChangeText={setCantidad}
                         editable={!item.checked}  // Deshabilitar cuando el checkbox esté marcado
-                        onChangeText={(text) =>
-                        updateCantidad(section.bahia, item.id, parseInt(text, 10) || 0)
-                        }
+                        onBlur={() => actualizarCantidad(item, cantidad)}
                     />
                     <Button
-                        style={{marginRight:20}}
+                        style={{...styles.button, marginRight:20}}
                         status='warning'
                     >
                         I
                     </Button>
                     <Button
-                        style={{marginRight:10}}
+                        style={{...styles.button, marginRight:10}}
                         status='danger'
                     >
                         R
@@ -170,6 +249,13 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
           </TouchableOpacity>
         )}
       />
+      </View>
+      <View>
+        <TouchableOpacity onPress={()=> {console.log("CONTENIDO DEL STORE", dataDetalle)}}>
+          <Text>Cerrar</Text>
+        </TouchableOpacity>
+      </View>
+    </>      
     );
   };
   
@@ -177,11 +263,13 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
   const styles = StyleSheet.create({
     sectionHeader: {
       padding: 10,
-      backgroundColor: '#f2f2f2',
+      backgroundColor: 'blue',
+      // backgroundColor: '#f2f2f2',
     },
     sectionTitle: {
       fontSize: 20,
       fontWeight: 'bold',
+      color:'yellow',      
     },
     itemContainer: {
       padding: 10,
@@ -190,7 +278,7 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
     },
     itemText: {
       fontSize: 16,
-      color:'black'
+      color:'white',
     },
     input: {
       borderWidth: 1,
@@ -200,5 +288,11 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
       textAlign:'right',
       fontSize:18,
       width: 80,
+      color:'white',
+    },
+    button:{
+      borderRadius:10,
+      margin:2,
+      fontWeight:'bold',
     },
   });

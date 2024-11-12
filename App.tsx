@@ -23,6 +23,8 @@ import { authCheckStatus } from './src/actions/auth/auth';
 import { DetalleTiqueteCamionScreen } from './src/presentation/screens/fifco/DetalleTiqueteCamionScreen';
 import DespachoCamionScreen from './src/presentation/screens/fifco/DespachoCamionScreen';
 import { ChequeoCamionDetalleScreen } from './src/presentation/screens/fifco/ChequeoCamionDetalleScreen';
+import GuiasScreen from './src/presentation/screens/fifco/GuiasScreen';
+import DetallesScreen from './src/presentation/screens/fifco/DetallesScreen';
 // import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
@@ -53,7 +55,9 @@ const ChequeoTiquetesNavigator = () => (
 
 const PruebaNavigator = () => (
   <Stack.Navigator>
-    <Stack.Screen name="Chequeo de Tiquetes" component={DespachoCamionScreen} />
+    {/* <Stack.Screen name="Chequeo de Tiquetes" component={DespachoCamionScreen} /> */}
+    <Stack.Screen name="Guias" component={GuiasScreen} />
+    <Stack.Screen name="Detalles" component={DetallesScreen} />
   </Stack.Navigator>
 );
 

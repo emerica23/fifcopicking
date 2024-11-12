@@ -24,14 +24,18 @@ type Item = {
   
   type SectionStore = {
     sections: Section[];
+    totalCantidadConfirmada: number;
     toggleCheckbox: (bahia: string, itemId: string) => void;
-    updateCantidad: (bahia: string, itemId: string, cantidad: number) => void;
+    updateCantidad: (bahia: string, itemId: string, cantidadConfirmada: number) => void;
     loadSections: (data: any) => void;
+    calculateTotalCantidadConfirmada: () => void;
   };
   
-  export const useSectionStore = create<SectionStore>((set) => ({
+  export const useSectionStore = create<SectionStore>((set, get) => ({
     sections: [],
-    
+
+    totalCantidadConfirmada: 0,
+
     loadSections: (data) => {
       console.log('DATOS ITEM', data);
       const sectionsData: Section[] = data.reduce((acc: Section[], item: any) => {        
@@ -49,22 +53,25 @@ type Item = {
           cantidad: parseInt(item.cantidad,10),
           cantidadConfirmada: parseInt(item.cantidad,10),
           checked: false,
+          color:item.color,
+          status:item.status,
         };
   
         if (sectionIndex >= 0) {
           acc[sectionIndex].data.push(itemData);
-          acc[sectionIndex].totalCantidad += parseInt(item.cantidad,10);
+          acc[sectionIndex].totalCantidad += parseInt(item.cantidadConfirmada,10);
         } else {
           acc.push({
             bahia: bahia,
             data: [itemData],
-            totalCantidad: parseInt(item.cantidad,10),
+            totalCantidad: parseInt(item.cantidadConfirmada,10),
           });
         }
         return acc;
       }, []);
   
       set({ sections: sectionsData });
+      get().calculateTotalCantidadConfirmada(); // Calcular el total inicial
     },
     
     toggleCheckbox: (bahia, itemId) => {
@@ -82,22 +89,30 @@ type Item = {
       }));
     },
   
-    updateCantidad: (bahia, itemId, cantidad) => {
+    updateCantidad: (bahia, itemId, cantidadConfirmada) => {      
       set((state) => ({
         sections: state.sections.map((section) =>
           section.bahia === bahia
             ? {
                 ...section,
                 data: section.data.map((item) =>
-                  item.id === itemId ? { ...item, cantidad } : item
+                  item.id === itemId ? { ...item, cantidadConfirmada } : item
                 ),
                 totalCantidad: section.data.reduce(
-                  (total, item) => total + (item.id === itemId ? cantidad : item.cantidad),
+                  (total, item) => total + (item.id === itemId ? cantidadConfirmada : item.cantidadConfirmada),
                   0
                 ),
               }
             : section
         ),
       }));
+      get().calculateTotalCantidadConfirmada(); // Recalcula el total
     },
+
+    calculateTotalCantidadConfirmada: () => {
+      const total = get().sections.reduce((sum, section) => {
+        return sum + section.data.reduce((sectionSum, item) => sectionSum + (item.cantidadConfirmada || 0), 0);
+      }, 0);
+      set({ totalCantidadConfirmada: total });
+    }    
   }));
