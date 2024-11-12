@@ -66,12 +66,12 @@ const DetallesScreen: React.FC<Props> = ({ route }) => {
           },
           {
             text: 'Confirmar',
-            onPress: () => updateCantidadConfirmada(item.GUIA,  item.BAHIA, item.MATNR, newQuantity),
+            onPress: () => updateCantidadConfirmada(item.CAMION, item.GUIA,  item.BAHIA, item.MATNR, newQuantity),
           },
         ]
       );
     } else {
-      updateCantidadConfirmada(item.GUIA, item.BAHIA, item.MATNR, newQuantity);
+      updateCantidadConfirmada(item.CAMION, item.GUIA, item.BAHIA, item.MATNR, newQuantity);
     }
   };
 

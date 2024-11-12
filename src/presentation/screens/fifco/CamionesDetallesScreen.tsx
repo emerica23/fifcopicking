@@ -10,7 +10,7 @@ type RootStackParamList = {
 type Props = NativeStackScreenProps<RootStackParamList, 'CamionesDetalles'>;
 
 const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
-  const { guia } = route.params;
+  const { guia, camion } = route.params;
   const { data, updateCantidadConfirmada } = useStore();
 
   // Estado para manejar la sección expandida
@@ -36,24 +36,6 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
     setExpandedSection(expandedSection === bahia ? null : bahia); // Alterna entre expandir y contraer la sección
   };
 
-//   const handleCantidadChange = (item: any, nuevaCantidad: number) => {
-//     if (nuevaCantidad < item.CANTIDAD) {
-//       Alert.alert(
-//         'Advertencia',
-//         'La cantidad ingresada es menor a la cantidad original. ¿Desea continuar?',
-//         [
-//           { text: 'Cancelar', style: 'cancel' },
-//           {
-//             text: 'Aceptar',
-//             onPress: () => updateCantidadConfirmada(item.GUIA, item.BAHIA, item.MATNR, nuevaCantidad),
-//           },
-//         ]
-//       );
-//     } else {
-//       updateCantidadConfirmada(item.GUIA, item.BAHIA, item.MATNR, nuevaCantidad);
-//     }
-//   };
-
   const handleConfirmQuantity = (item: typeof data[0], newQuantity: number) => {
     if (newQuantity < item.CANTIDAD) {
       Alert.alert(
@@ -66,16 +48,21 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
           },
           {
             text: 'Confirmar',
-            onPress: () => updateCantidadConfirmada(item.GUIA,  item.BAHIA, item.MATNR, newQuantity),
+            onPress: () => updateCantidadConfirmada(item.CAMION, item.GUIA,  item.BAHIA, item.MATNR, newQuantity),
           },
         ]
       );
     } else {
-      updateCantidadConfirmada(item.GUIA, item.BAHIA, item.MATNR, newQuantity);
+      updateCantidadConfirmada(item.CAMION, item.GUIA, item.BAHIA, item.MATNR, newQuantity);
     }
   };
 
   return (
+    <>
+    <View style={{flexDirection:'row', padding:10, alignSelf:'center'}}>
+      <Text style={{...styles.sectionTitle, marginRight:30}}>CAMION: {camion}</Text>
+      <Text style={styles.sectionTitle}>GUIA: {guia}</Text>
+    </View>
     <SectionList
       sections={groupedData}
       keyExtractor={(item) => item.MATNR}
@@ -109,6 +96,7 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
         ) : null
       }
     />
+    </>
   );
 };
 

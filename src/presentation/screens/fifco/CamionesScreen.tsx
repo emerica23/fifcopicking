@@ -25,9 +25,13 @@ const CamionesScreen: React.FC<Props> = ({ navigation }) => {
     data.reduce((acc, item) => {
       if (!acc[item.GUIA]) {
         acc[item.GUIA] = {
+          CAMION: item.CAMION,
           GUIA: item.GUIA,
           ZONA: item.ZONA,
-          BAHIA: item.BAHIA,
+          // BAHIA: item.BAHIA,
+          MUELLE: item.MUELLE,
+          VIAJE: item.VIAJE,
+          RUTA: item.RUTA,
           totalCantidad: 0,
           totalCantidadConfirmada: 0,
         };
@@ -35,7 +39,8 @@ const CamionesScreen: React.FC<Props> = ({ navigation }) => {
       acc[item.GUIA].totalCantidad += item.CANTIDAD;
       acc[item.GUIA].totalCantidadConfirmada += item.CANTIDADCONFIRMADA;
       return acc;
-    }, {} as { [key: string]: { GUIA: string; ZONA: string; BAHIA: string; totalCantidad: number; totalCantidadConfirmada: number } })
+    }, {} as { [key: string]: { CAMION: string; GUIA: string; ZONA: string; MUELLE: string; RUTA: string; VIAJE: string; totalCantidad: number; totalCantidadConfirmada: number } })
+  // }, {} as { [key: string]: { CAMION: string; GUIA: string; ZONA: string; BAHIA: string; totalCantidad: number; totalCantidadConfirmada: number } })
   );
 
   return (
@@ -45,11 +50,14 @@ const CamionesScreen: React.FC<Props> = ({ navigation }) => {
       renderItem={({ item }) => (
         <TouchableOpacity
           style={styles.itemContainer}
-          onPress={() => navigation.navigate('CamionesDetalles', { guia: item.GUIA })}
+          onPress={() => navigation.navigate('CamionesDetalles', { guia: item.GUIA, camion: item.CAMION, total: item.totalCantidadConfirmada })}
         >
+          <Text style={styles.title}>Camion: {item.CAMION}</Text>
           <Text style={styles.title}>Guía: {item.GUIA}</Text>
           <Text>ZONA: {item.ZONA}</Text>
-          <Text>BAHIA: {item.BAHIA}</Text>
+          <Text>MUELLE: {item.MUELLE}</Text>
+          <Text>RUTA: {item.RUTA}</Text>
+          <Text>VIAJE: {item.VIAJE}</Text>
           <Text>Total CANTIDAD: {item.totalCantidad}</Text>
           <Text>Total CANTIDAD CONFIRMADA: {item.totalCantidadConfirmada}</Text>
         </TouchableOpacity>
