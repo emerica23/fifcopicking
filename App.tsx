@@ -139,7 +139,7 @@ const SideMenuNavigator = () => {
               </Text>              
             </View>
         <DrawerItemList { ...props} />
-        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.2</Text>
+        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.5</Text>
         </DrawerContentScrollView>
     );
   };
@@ -161,11 +161,11 @@ const SideMenuNavigator = () => {
       {userLoaded ? (
         <>
           <Drawer.Screen name="Menu" component={HomeScreen} />
-          <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesNavigator} />
+          {/* <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesNavigator} /> */}
+          <Drawer.Screen name="Chequeo Camiones" component={CamionesNavigator}/>
           <Drawer.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasNavigator} />
           <Drawer.Screen name="Chequeo de Tiquetes" component={ChequeoTiquetesNavigator} />
-          <Drawer.Screen name="Pruebas" component={PruebaNavigator}/>
-          <Drawer.Screen name="Chequeo Camiones" component={CamionesNavigator}/>
+          {/* <Drawer.Screen name="Pruebas" component={PruebaNavigator}/> */}
           <Drawer.Screen
                 name="Cerrar Sesion"
                 component={HomeScreen}

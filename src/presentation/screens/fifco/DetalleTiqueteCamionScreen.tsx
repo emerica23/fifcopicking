@@ -290,7 +290,7 @@ export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
       </View>
         <TableDetail />
         {/* <View style={{height:150}}> */}
-      <View>
+      {/* <View>
         <Text
           style={{color: 'white', fontSize: 20, marginTop: 5, marginBottom: 0}}>
           Total de Cantidades: {totalCantidad}
@@ -303,7 +303,7 @@ export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
             label='Registrar Marchamos'
           />
         </View>
-      </View>
+      </View> */}
     </View>    
   </KeyboardAvoidingView>    
   );
