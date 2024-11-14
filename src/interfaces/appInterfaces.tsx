@@ -186,7 +186,7 @@ export interface InfoItem {
   AUXILIAR?: string;
   GUIA?: string;
   SNAME?: string;
-  STATUS_TIQ?: any;
+  STATUS_TIQ?: string;
   IND_CHEQUEO?: string;
   IND_PICKING?: string;
   VIAJE?: string;
@@ -194,6 +194,7 @@ export interface InfoItem {
   TIPO_TARIMA?: string;
   OT?: string;
   CANTIDADCONFIRMADA: Number | 0;
+  isSelected: boolean | false;
 }
 
 export interface InfoItemTarima {

@@ -59,16 +59,16 @@ export const authCheckStatus = async() => {
             const respuesta = returnUserToken(authResponse);
             return respuesta;
         } else {
-            //   const authResponse: AuthResponse = {
-            //     id: '',
-            //     upn: '',
-            //     name: '',
-            //     idtyp: '',
-            //     token: '',
-            // };
-            // const respuesta = returnUserToken(authResponse);
-            // return respuesta;
-            return null;
+              const authResponse: AuthResponse = {
+                id: '',
+                upn: '',
+                name: '',
+                idtyp: '',
+                token: '',
+            };
+            const respuesta = returnUserToken(authResponse);
+            return respuesta;
+            // return null;
 
         }
 
