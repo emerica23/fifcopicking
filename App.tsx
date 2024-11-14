@@ -60,6 +60,7 @@ const CamionesNavigator = () => (
     {/* <Stack.Screen name="Chequeo de Tiquetes" component={DespachoCamionScreen} /> */}
     <Stack.Screen name="Chequeo de Camiones" component={CamionesScreen} />
     <Stack.Screen name="CamionesDetalles" component={CamionesDetallesScreen} />
+    <Stack.Screen name="MarchamosScreen" component={MarchamosScreen} />
   </Stack.Navigator>
 );
 

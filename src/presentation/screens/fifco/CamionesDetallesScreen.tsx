@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, SectionList, TextInput, Alert, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, SectionList, TextInput, Alert, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import { useStore } from './store';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { MyIcon } from '../../components/ui/MyIcon';
 import { CheckBox } from '@ui-kitten/components';
+import { useFocusEffect } from '@react-navigation/native';
+import { globalStyles } from '../../theme/global.styles';
+import { gu } from 'date-fns/locale';
 
 type RootStackParamList = {
   CamionesDetalles: { guia: string };
@@ -11,12 +14,18 @@ type RootStackParamList = {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CamionesDetalles'>;
 
-const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
-  const { guia, camion } = route.params;
+const CamionesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
+  const { guia, nomUsuario, camion, viaje, muelle, zona } = route.params;
   const { data, updateCantidadConfirmada, toggleItemSelected } = useStore();
 
   // Estado para manejar la sección expandida
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
+
+
+  useEffect(() =>{
+    navigation.setOptions({ title:'Detalle de la guia' });      
+  },[]);
+
 
   // Filtrar datos por la guía seleccionada y agrupar por BAHIA
   const groupedData = Object.values(
@@ -38,11 +47,27 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
     setExpandedSection(expandedSection === bahia ? null : bahia); // Alterna entre expandir y contraer la sección
   };
 
+  const validarDetalleTiquete = () => {
+    const lineasPendientes = data.some(item => item.isSelected === false && item.GUIA === guia);
+    if (lineasPendientes) {
+      Alert.alert("Error", "Hay líneas sin Aprobar!");
+    } else {
+      const dataDetalle = data.filter(item => item.GUIA === guia);
+      const encabezado = {
+        'werks': dataDetalle[0].WERKS,
+        'lgnum': dataDetalle[0].LGNUM,
+        'guia': guia,
+        'cam': dataDetalle[0].CAMION,
+      }
+      navigation.navigate('MarchamosScreen', { nomUsuario, encabezado, dataDetalle });
+    }
+  };
+
   const handleConfirmQuantity = (item: typeof data[0], newQuantity: number) => {
     if (newQuantity < item.CANTIDAD) {
       Alert.alert(
-        'Confirmación',
-        'La cantidad ingresada es menor a la cantidad original. ¿Desea continuar?',
+        `Confirmación del producto \n ${item.MAKTX}`,
+        `La cantidad ingresada: ${newQuantity} \n Es menor a la cantidad original ${item.CANTIDAD}. \n ¿Desea continuar?`,
         [
           {
             text: 'Cancelar',
@@ -79,10 +104,27 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
   };  
   return (
     <>
-    <View style={{flexDirection:'row', padding:10, alignSelf:'center', backgroundColor:'blue', color:'white'}}>
+    <View style={{width:400}}>
+      <View style={{flexDirection:'row', padding:10, alignSelf:'center', backgroundColor:'blue', color:'white', justifyContent:'space-around'}}>
       <Text style={{...styles.sectionTitle, marginRight:30}}>CAMION: {camion}</Text>
-      <Text style={styles.sectionTitle}>GUIA: {guia}</Text>
+      <Text style={{...styles.sectionTitle, marginRight:30}}>GUIA: {guia}</Text>      
+      </View>
+      <View style={{flexDirection:'row', padding:10, alignSelf:'center', backgroundColor:'blue', color:'white', justifyContent:'space-around'}}>
+        <Text style={{...styles.sectionTitle, marginRight:30}}>VIAJE: {viaje}</Text>
+        <Text style={{...styles.sectionTitle, marginRight:30}}>MUELLE: {muelle}</Text>      
+        <Text style={{...styles.sectionTitle, marginRight:30}}>ZONA: {zona}</Text>      
+      </View>
+      <Pressable
+                style={{...globalStyles.fabC, width:300, marginTop:20, marginBottom:0}} 
+
+                onPress={()=> validarDetalleTiquete()}
+              >
+                <Text style={globalStyles.buttonText}>Registrar Marchamos</Text>
+      </Pressable>
+
     </View>
+    
+
     <SectionList
       sections={groupedData}
       keyExtractor={(item) => item.MATNR}
@@ -94,9 +136,9 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
               style={styles.sectionHeader}
               onPress={() => handleToggleSection(section.BAHIA)}
             >
-              <Text style={styles.sectionTitle}>BAHIA: {section.BAHIA}</Text>
-              <Text style={styles.sectionTitle}>Total CANTIDADCONFIRMADA: {section.totalCantidadConfirmada}</Text>
-              <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>PRODUCTOS SIN CHEQUEAR: {uncheckedCount}
+              <Text style={styles.sectionTitle}>NUMERO DE BAHIA: {section.BAHIA}</Text>
+              <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR HABIA: { section.totalCantidadConfirmada}</Text>
+              <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>LINEAS SIN CHEQUEAR: {uncheckedCount}
               </Text>              
             </TouchableOpacity>
           </View>          

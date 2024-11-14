@@ -20,18 +20,16 @@ export const statusLineaTarima = async (
         // const nomUsuario = '00000769';
         // console.log("LISTA",lista);
         lista.forEach(async (item)=>{
-          console.log(`Bahia:${item.bahia}`);
-
           const parametros = JSON.stringify({
             ZWM_STATUS_LINEA_TARIMA_V2_INPUT: {
               Import:{
-                IM_CANTIDAD_CONFIRMADA: item.cantidadConfirmada ?? item.cantidad,
-                IM_CANTIDAD_TIQUETE: item.cantidad,
+                IM_CANTIDAD_CONFIRMADA: item.CANTIDADCONFIRMADA,
+                IM_CANTIDAD_TIQUETE: item.CANTIDAD,
                 IM_STATUS: '0003',
-                IM_BAHIA: item.bahia,
-                IM_MATNR: item.codigoMaterial,
-                IM_GUIA: item.guia,
-                IM_WERKS: item.werks,
+                IM_BAHIA: item.BAHIA,
+                IM_MATNR: item.MATNR,
+                IM_GUIA: item.GUIA,
+                IM_WERKS: item.WERKS,
                 },
             },
           });
@@ -48,9 +46,7 @@ export const statusLineaTarima = async (
           };
   
           console.log("ZWM_STATUS_LINEA_TARIMA_V2_INPUT",config);
-          // OJOOOOOOO ESTOS NO HAY QUE BORRARLO SOLO DESCOMENTARLO CUANDO SE VAYA A PROBAR LA APLICACION
-          // Usa await directamente en la llamada de la API
-          // const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
+
           const { data } = await informaticaApi.request(config);
           console.log('Respuesta en data Status Linea: ', data);
 
