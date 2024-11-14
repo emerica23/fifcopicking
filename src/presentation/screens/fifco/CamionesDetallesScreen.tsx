@@ -64,7 +64,7 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
     if (item.isSelected !== false) return; // Solo activar si el estado es Pendiente
     Alert.alert(
       'Confirmación',
-      `Confirmar chequeo del producto Codigo: ${item.MATNR} Descripcion: ${item.MAKTX} Cantidad: ${item.CANTIDADCONFIRMADA}`,
+      `Confirmar chequeo del producto \n Codigo: ${parseInt(item.MATNR)} \n Descripcion: ${item.MAKTX} \n Cantidad: ${item.CANTIDADCONFIRMADA}`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -96,7 +96,7 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route }) => {
             >
               <Text style={styles.sectionTitle}>BAHIA: {section.BAHIA}</Text>
               <Text style={styles.sectionTitle}>Total CANTIDADCONFIRMADA: {section.totalCantidadConfirmada}</Text>
-              <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'red' :'green'}}>PRODUCTOS SIN CHEQUEAR: {uncheckedCount}
+              <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>PRODUCTOS SIN CHEQUEAR: {uncheckedCount}
               </Text>              
             </TouchableOpacity>
           </View>          
