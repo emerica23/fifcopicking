@@ -25,6 +25,7 @@ interface Props
 let nomUsuario;
 export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
   const {item, dataDetalle} = route.params;
+  console.log('ITEM', item);
   const [state, dispatch] = useReducer(authInitialState);  
   const [jsonData, setJsonData] = useState<any[]>([]);
   const ambiente = "LOCAL";

@@ -21,6 +21,7 @@ import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 import { useTarimaStore } from '../../store/auth/tarimasStore';
 import { useShallow } from 'zustand/react/shallow';
 import { useFocusEffect } from '@react-navigation/native';
+import { RefreshControl } from 'react-native-gesture-handler';
 
 
 interface Props
@@ -36,9 +37,9 @@ const authInitialState: AuthState = {
 };
 
 
-export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
+export const AsignacionAutomaticaScreen = ({navigation}: Props) => {
   const [loading, setLoading] = useState(false);
-  
+  const [listData, setListData] = useState([]); // Estado local para los datos de la FlatList
   const loadCamiones = useTarimaStore(useShallow( state => state.loadCamiones));
   const camiones = useTarimaStore(useShallow(state => state.camiones));
   const getTotalUnidades = useTarimaStore(state => state.getTotalUnidades);
@@ -63,15 +64,26 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
 
   useFocusEffect(  
     useCallback(() => {
+      try{
+        const cargarDatos = async () =>{
+          setLoading(true);
+          setListData([]);
+  
+          nomUsuario = await StorageAdapter.getItem('userId');
+          setSelectedRow(null);
+          const data = await loadCamiones(nomUsuario);
+          setListData(data);
+          if (!data){
+            Alert.alert("Advertencia","No hay datos que mostrar!")
+          }
+          setLoading(false);
+        }    
+        cargarDatos();
+        
+      }catch (error){
+        Alert.alert("Error cargando los tiquetes", error);
+      }
       // Lógica para cargar los datos
-      const cargarDatos = async () =>{
-        setLoading(true);
-        nomUsuario = await StorageAdapter.getItem('userId');
-        setSelectedRow(null);
-        await loadCamiones(nomUsuario);
-        setLoading(false);
-      }    
-      cargarDatos();
     }
     , [loadCamiones]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
   );
@@ -94,7 +106,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
   const [poolTiquetes, setPoolTiquetes] = useState(null);
   const [selectedEstadoBoleta, setEstadoBoleta] = useState('');
   const [total, setTotal] = useState(0);
-
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const filterDataByGuia = (guia: string) => {
     const dataDetalle = getDetallesPorGuia(guia);
@@ -160,7 +172,7 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
         });  
       } catch (error) {
         setLoading(false);
-        console.log("Error AsignacionAutomaticaScree" , error);
+        console.log("Error AsignacionAutomaticaScreen" , error);
         dispatch({
           type: 'addError',
           payload: error || 'Información incorrecta',
@@ -288,10 +300,6 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
       </TouchableOpacity>
     );
 
-    // function buscarEstadoPorValor(valor: string): Estados | undefined {
-    //   return estados.find(estado => estado.value === valor);
-    // }
-
     // Función para mostrar un mensaje con el ID de la fila seleccionada
     const showRowTiquetesId = item => {
       console.log('Item: ', item);
@@ -307,13 +315,9 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
     return (
 
       <View style={styles.container}>
-        {loading && <ActivityIndicator size="large" color="#ffffff" />}
-        <ImageBackground
-          source={require('../../../assets/FifcoBackground2.png')}
-          resizeMode="contain"
-          style={styles.background}
-          >
-        <ScrollView horizontal>
+        {loading ? (<ActivityIndicator size="large" color="#ffffff" />)
+        :(
+          <ScrollView horizontal>
           {/* Encabezado de la tabla */}
           <View style={styles.header}>
             <Text style={styles.headerTextPeq}>ID</Text>
@@ -330,13 +334,12 @@ export const AsignacionAutomaticaScreen = ({navigation, route}: Props) => {
           {/* Cuerpo de la tabla */}
           <FlatList
             style={{marginTop: 30}}
-            // data={data}
-            data={camiones}
+            data={listData}
             renderItem={renderItem}
             keyExtractor={item => item.id}
           />
         </ScrollView>
-        </ImageBackground>        
+        )}
       </View>
     );
   };

@@ -3,7 +3,7 @@ import axios from 'axios';
 
 import {StackScreenProps} from '@react-navigation/stack';
 import {NavigationActions} from 'react-navigation';
-import React, {useEffect, useRef, useState, useContext, useReducer} from 'react';
+import React, {useEffect, useRef, useState, useContext, useReducer, useCallback} from 'react';
 import {
   FlatList,
   Keyboard,
@@ -21,15 +21,17 @@ import {MolidadStackParams} from '../navigator/ModalidadNavigator';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {loginStyles} from '../theme/loginTheme';
 import { encode } from 'base-64';
-
-import {useIsFocused} from '@react-navigation/native';
+import { DetalleItem, Estados, ITiquete, InfoItem } from '../interfaces/appInterfaces';
+import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import { TextInputAffix } from 'react-native-paper/lib/typescript/components/TextInput/Adornment/TextInputAffix';
 
-import { ITiquete, InfoItem, authInitialState } from '../interfaces/appInterfaces';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { USUARIO, CLAVE, RUTA } from "@env";
 import { styles } from '../../../theme/appTheme';
 import { StorageAdapter } from '../../../config/adapters/storage-adapter';
+import { useTarimaStore } from '../../store/auth/tarimasStore';
+import { useShallow } from 'zustand/react/shallow';
+import { useTiqueteStore } from '../../../store/tiquete-store';
 
 interface Props
   extends StackScreenProps<MolidadStackParams, 'ChequeoTiquetesScreen'> {}
@@ -47,15 +49,24 @@ interface Props
 
 
 export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
-  // const {nomUsuario} = route.params;
-  let nomUsuario = '00000769';
-  const barcodeValue = "840606526"; // Valor del código de barras
+ 
+  // let nomUsuario = '00000769';
+  // const barcodeValue = "840606526"; // Valor del código de barras
+  
+  const loadCamiones = useTarimaStore(useShallow( state => state.loadCamiones));
+  const{camiones} = useTarimaStore(useShallow(state => state.camiones));
+  const getTotalUnidades = useTarimaStore(state => state.getTotalUnidades);
+  const { getDetallesPorGuia } = useTarimaStore();
   const isFocused = useIsFocused();
   // const {user, logOut} = useContext(AuthContext);
+
   const [textValue, setTextValue] = useState('');
   const [loading, setLoading] = useState(false);
   const [poolTiquetes, setPoolTiquetes] = useState(null);
-  const [dataDetalle, setDataDetalle] = useState([])
+  const [filteredData, setFilteredData] = useState<DetalleItem[]>([]);
+  const [nomUsuario, setNomUsuario] = useState<string>('');
+
+  let changeLineasTiquete = useTiqueteStore(state => state.changeLineasTiquete)
 
   const ubicacionRef = useRef();
 
@@ -66,226 +77,72 @@ export const LectorCodigoBarrasScreen = ({navigation,route}: Props) => {
 
   useEffect(() => {
     navigation.setOptions({ headerShown: false }); 
-    const setUsuario = async() =>{
-      nomUsuario = await StorageAdapter.getItem('userId');
-
-    } 
-    setUsuario();
+    const cargarDatosUsuario = async () => {
+      const usuario = await StorageAdapter.getItem('userId');
+      setNomUsuario(usuario || '');
+      await loadCamiones(usuario);
+      setLoading(false);
+    };
+    cargarDatosUsuario();    
   }, []);
 
   useEffect(() => {    
     ClearData();
+    
   }, [isFocused]);
 
-  const ConfirmarLogout = () => {
-    return Alert.alert('Salir', 'Desea salir de la App de Fifco', [
-      {
-        text: 'No',
-        size: 18,
-        onPress: () => {
-          ubicacionRef.current.focus();
-        },
-      },
-      // The "Si" button
-      {
-        text: 'Si',
-        size: 18,
-        onPress: async () => {
-          logOut();
-          navigation.setOptions({title: 'Fifco'});
-          navigation.navigate('LoginScreen');
-        },
-      },
-    ]);
-  };
-
-  function obtenerEstructura(datos: ITiquete[]){
-    // Creamos un objeto para almacenar los datos maestros y detalles
-    
-    let detalle = [];
-    let maestro = [];
-    let indice = 1;
-    let indiceDetalle = 1;
-    let guia = '';
-
-    datos.forEach((item: InfoItem) => {
-      if (guia!=item.GUIA) {
-        console.log("DATOS DEL ITEM OJO..... ",item);
-        maestro.push(
-        {
-          id: indice,
-          color: 'yellow',
-          estado: 'Pendiente',
-          werks: item.WERKS,      
-          lgnum: item.LGNUM,
-          guia: item.GUIA,
-          cam: item.CAMION,
-          zona: item.ZONA,
-          status: item.STATUS_GUIA,
-          preparador: item.PERNR,
-          marchamo1: "",
-          marchamo2: "",
-          marchamo3: "",
-          marchamo4: "",
-          marchamo5: "",
-          marchamo6: "",
-          tpTarima: item.TIPO_TARIMA,
-          mj: item.RUTA,
-          responsable: item.SNAME,
-          viajes: item.VIAJE,
-        });
-        guia = item.GUIA;
-        indice +=1;
-      }
-      let cantidad = 0;
-      if (item.CANTIDAD<1){
-        cantidad = item.CANTIDAD*100;
-      }else{
-        cantidad = item.CANTIDAD;
-      }
-      detalle.push({
-        id:indiceDetalle,
-        guia: item.GUIA,
-        color: 'yellow',
-        cantidad: cantidad,
-        codigoMaterial: parseInt(item.MATNR),
-        descripcion: item.MAKTX,
-        estado:'Pendiente',
-        status: (item.STATUS_LINEA != null ? item.STATUS_LINEA !=  null : "Pendiente"),
-        bahia: item.BAHIA,
-        werks: item.WERKS,
-        preparador: item.PERNR
-      })
-      indiceDetalle +=1;
-
-    });
-    return {"maestro":maestro,"detalle":detalle};
-
-  }  
+  useFocusEffect(  
+    useCallback(() => {
+      // Lógica para cargar los datos
+      const cargarDatos = async () =>{
+        setLoading(true);
+        // nomUsuario = await StorageAdapter.getItem('userId');
+        await loadCamiones(nomUsuario);
+        setLoading(false);
+      }    
+      cargarDatos();
+    }
+    , [loadCamiones]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
+  );
 
 
   const onSearch = async () => {
     Keyboard.dismiss();
-    
-    try {
-  
-      let data = JSON.stringify({
-        ZWM_SOLICITA_TARIMAS_V2_INPUT: {
-          Import: {
-            IM_PERSNR: nomUsuario,
-          },
-        },
-      });
-      
-      const url = RUTA+'/ws_ZWM_SOLICITA_TARIMAS_V2'
 
-      let config = {
-        method: 'post',
-        maxBodyLength: Infinity,
-        url: url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
-        },
-        data: data,
-      };
-
-      setLoading(true);
-
-      axios.request(config)
-        .then(response => {
-          console.log("Encontro datos")
-          const resultado = response.data['ZWM_SOLICITA_TARIMAS_V2_OUTPUT'];
-          if (resultado["Export"]["EX_ERROR"] ==="X"){
-            Alert.alert(resultado["Export"]["EX_ERROR_TXT"])
-            setLoading(false);
-          }else{
-            if (resultado['Table_Output']['TA_INFO'] != null) {
-              console.log("RESULTADO", resultado);
-              const datos = resultado['Table_Output']['TA_INFO'];
-              const estructura: {
-                ID: number;
-                ESTATUS: string;
-                CAMION: string;
-                Zona: string;
-                tipoTarima: string;
-                Mj: string;
-                Guia: string;
-                Responsable: string;
-                Viajes: string;
-                Estado: string;
-                preparador: string;
-              }[] = obtenerEstructura(datos);
-              console.log("DATOS PARA CREAR ESTRUCTURA", datos);
-              setPoolTiquetes(estructura["maestro"]);
-              setDataDetalle(estructura["detalle"]);
-              showProductos(estructura, textValue);
-            } else {
-              console.log("ERROR CARGANDO LOS DATOS .......");
-              // dispatch({
-              //   type: 'addError',
-              //   payload: 'Información incorrecta',
-              // });
-            }
-            // dispatch({
-            //   type: 'loadPoolTiquetes',
-            //   payload: {data: resultado['Table_Output']['TA_INFO']},
-            // });
-            // await AsyncStorage.setItem('token', data.token);
-            setLoading(false);
-          }
-        })
-        .catch(error => {
-          Alert.alert("No hay datos para mostrar");
-          console.log('AsignacionAutomaticaScreen, Error validando el usuario: ', error);
-          setLoading(false);
-        });
-    } catch (error) {
-      setLoading(false);
-      console.log("Error AsignacionAutomaticaScree" , error);
-      // dispatch({
-      //   type: 'addError',
-      //   payload: error || 'Información incorrecta',
-      // });
+    if (textValue){
+      // setSelectedTicket(item.guia);
+      showProductos(textValue);
+    } else {
+      Alert.alert("Error", "Debe ingresar un numero de tiquete!")
     }
+    
   };  
 
-  const filterDataByGuia = (datos: any, guia: string) => {   
-    const encabezadoTiquetes = datos["maestro"];
-    const detalleTiquetes = datos["detalle"];
-    const encebezadoGuia = encabezadoTiquetes.filter(item => item.guia == guia); 
-    const detalleGuia = detalleTiquetes.filter(item => item.guia === guia);
-    console.log("DETALLE FILTRADO ",detalleGuia)
-    if (encebezadoGuia){
-      return {"encabezadoGuia": encebezadoGuia, "detalleGuia":detalleGuia};
-    } else{
-      return {"encabezadoGuia": null, "detalleGuia":null};
-    }
-
+  const filterCamionByGuia = async (guia: string) => {
+    const dataCamionFiltrado = camiones?.filter(item => item.guia === guia);
+    return dataCamionFiltrado;
   };
 
-  const showProductos = (estructura: any, guia:string) => {
-    console.log("GUIA RECIBIDA ", guia);
-    if (guia){
-      const resultado = filterDataByGuia(estructura,guia);
-      console.log("RESULTADO FILTRO", resultado);
-      const encabezado = resultado["encabezadoGuia"] 
-      console.log("RESULTADO ENCABEZADO", encabezado);
-      // TODO: PENDIENTE VALIDAR CUANDO NO ENCUENTRE LA GUIA INGRESADA
-      // TODO: VOY POR AQUI MIERCOLES 6/11/2024
-      if (encabezado.length>0){
-        const item = resultado["encabezadoGuia"];
-        const dataDetalle = resultado["detalleGuia"];
+  const filterDataByGuia = (guia: string) => {   
+    const dataDetalle = getDetallesPorGuia(guia);
+    return dataDetalle.filter(item => item.guia === guia);
+  };
+
+  const showProductos = (guia:string) => {    
+    if (guia){      
+      const item = filterCamionByGuia(guia);
+      const dataDetalle = filterDataByGuia(guia);
+      console.log('ITEM DESDE LECTOR', item);
+      if (item && dataDetalle){
         navigation.navigate('DetalleTiqueteCamionScreen',{nomUsuario, item, dataDetalle}); 
       }else{
-        Alert.alert("NO ENCONTRADO", "El número de tiquete ingresado no es válido!");
+        Alert.alert(`Tiquete ${guia}`,"No se encontro información asocida al tiquete");
       }
-
-    } else {
+    }
+    else {
       Alert.alert("Error", "Debe escanear un tiquete")
     }
   };
-
 
   return(
     <KeyboardAvoidingView>
