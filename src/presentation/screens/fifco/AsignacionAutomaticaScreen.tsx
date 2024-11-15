@@ -71,9 +71,10 @@ export const AsignacionAutomaticaScreen = ({navigation}: Props) => {
   
           nomUsuario = await StorageAdapter.getItem('userId');
           setSelectedRow(null);
-          const data = await loadCamiones(nomUsuario);
-          setListData(data);
-          if (!data){
+          await loadCamiones(nomUsuario);
+          console.log('DATA',camiones);
+          setListData(camiones);
+          if (!camiones){
             Alert.alert("Advertencia","No hay datos que mostrar!")
           }
           setLoading(false);
