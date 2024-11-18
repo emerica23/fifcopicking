@@ -29,14 +29,12 @@ const CamionesScreen: React.FC<Props> = ({ navigation }) => {
     useCallback(() => {
       // Lógica para cargar los datos
       const cargarDatos = async () =>{
-        console.log("NOMUSUARIO", nomUsuario);
         setLoading(true);
         await fetchData(nomUsuario);
         setLoading(false);
       }    
       cargarDatos();
     }
-    // , [fetchData]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
     , [fetchData, nomUsuario]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
   );  
   

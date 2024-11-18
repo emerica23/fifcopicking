@@ -130,8 +130,8 @@ export const useTarimaStore = create<camionStorage>()((set, get)=>({
 
     loadCamiones: async (userName) => {
         const datos = await solicitaTarimas(userName); // obtiene los datos del Store
-        console.log("TARIMASO", datos);
         const estructura = obtenerEstructura(datos);
+        console.log('DATOS RECIBISO DEL JSON', estructura.maestros);
         set({ camiones: estructura.maestros });
     },
 

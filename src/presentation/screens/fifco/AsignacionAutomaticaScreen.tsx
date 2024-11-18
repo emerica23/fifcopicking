@@ -45,7 +45,6 @@ export const AsignacionAutomaticaScreen = ({navigation}: Props) => {
   const getTotalUnidades = useTarimaStore(state => state.getTotalUnidades);
   const { getDetallesPorGuia } = useTarimaStore();
 
-
   const estadoActual = useTiqueteStore(state => state.estadoActual);
   const estadoNuevo = useTiqueteStore(state => state.estadoNuevo);  
   const cantidadStore = useTiqueteStore(state => state.cantidad);
@@ -55,8 +54,6 @@ export const AsignacionAutomaticaScreen = ({navigation}: Props) => {
   let changeLineasTiquete = useTiqueteStore(state => state.changeLineasTiquete)
   const changeCantidad = useTiqueteStore(state => state.changeCantidad);
   const [jsonData, setJsonData] = useState(null);
-
-  let nomUsuario = '';
 
   useEffect(() => {
     navigation.setOptions({ headerShown: false });      
@@ -68,12 +65,11 @@ export const AsignacionAutomaticaScreen = ({navigation}: Props) => {
         const cargarDatos = async () =>{
           setLoading(true);
           setListData([]);
-  
-          nomUsuario = await StorageAdapter.getItem('userId');
           setSelectedRow(null);
-          await loadCamiones(nomUsuario);
-          console.log('DATA',camiones);
+          const userName = await StorageAdapter.getItem('userId');
+          await loadCamiones(userName);
           setListData(camiones);
+          console.log('CAMIONES',camiones);
           if (!camiones){
             Alert.alert("Advertencia","No hay datos que mostrar!")
           }

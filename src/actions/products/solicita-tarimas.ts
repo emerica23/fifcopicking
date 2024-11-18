@@ -11,9 +11,11 @@ import { STAGE,
  } from '@env';
  import { encode } from 'base-64';
 import { InfoItemTarima } from '../../interfaces/appInterfaces';
+import { ZWM_SOLICITA_TARIMAS_V2_OUTPUT } from '../../data/dataTiquetes.json';
 
 export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima[]> => {
     try{
+        console.log("USUARIO RECIBIDO", nomUsuario);
         const url = `${RUTA}/ws_ZWM_SOLICITA_TARIMAS_V2`;
 
         const parametros = JSON.stringify({
@@ -38,9 +40,22 @@ export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima
         // Usa await directamente en la llamada de la API
         const { data } = await informaticaApi.request<InformaticaSolicitaTarimas[]>(config);
         const resultado = data['ZWM_SOLICITA_TARIMAS_V2_OUTPUT'];
+
         if (resultado["Export"]["EX_ERROR"] === "X") {
-          console.log(resultado["Export"]["EX_ERROR_TXT"]);
-          return null;
+          // console.log(resultado["Export"]["EX_ERROR_TXT"]);
+          // return null;
+
+          const tarimas = ZWM_SOLICITA_TARIMAS_V2_OUTPUT.Table_Output.TA_INFO as InformaticaSolicitaTarimas[];
+          const result = tarimas.map(TarimaMapper.informaticaTarimaToEntity);
+          result.sort((a, b) => {
+            const bahiaComparison = a.BAHIA - b.BAHIA;  // Comparación numérica
+            if (bahiaComparison !== 0) {
+              return bahiaComparison;
+            }
+            // Si `BAHIA` es igual, ordenar por `CANTIDAD`
+            return b.CANTIDAD - a.CANTIDAD;
+          });
+          return result;
         }
         else if (resultado['Table_Output']['TA_INFO'] != null) {
           const tarimas = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaTarimas[];
@@ -57,7 +72,9 @@ export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima
 
           return result; // Retorna la lista de guías
         } else {
+          // Cargar datos del archivo Json
           return null; // Si no hay guías, retorna null
+
         }
 
     }catch (error){
