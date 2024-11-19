@@ -218,6 +218,8 @@ export interface InfoItemTarima {
   LGNUM?: string;
   CANTIDAD: number;
   MATNR: string;
+  CANTIDADCONFIRMADA: Number | 0;
+  isSelected: boolean | false;
 }
 
 export interface ResumenItem {

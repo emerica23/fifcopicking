@@ -24,6 +24,7 @@ export class TarimaMapper {
             FECHA_IMPRESION: informaticaTarima.FECHA_IMPRESION,
             LGNUM:         informaticaTarima.LGNUM,
             CANTIDAD:      informaticaTarima.CANTIDAD,
+            CANTIDADCONFIRMADA:      parseInt(informaticaTarima.CANTIDAD,10),
             MATNR:         informaticaTarima.MATNR,
         };
     }

@@ -27,6 +27,8 @@ import GuiasScreen from './src/presentation/screens/fifco/GuiasScreen';
 import DetallesScreen from './src/presentation/screens/fifco/DetallesScreen';
 import CamionesScreen from './src/presentation/screens/fifco/CamionesScreen';
 import CamionesDetallesScreen from './src/presentation/screens/fifco/CamionesDetallesScreen';
+import TiquetesScreen from './src/presentation/screens/fifco/TiquetesScreen';
+import TiquetesDetallesScreen from './src/presentation/screens/fifco/TiquetesDetallesScreen';
 // import { StorageAdapter } from './src/config/adapters/storage-adapter';
 
 // Crear el StackNavigator
@@ -51,7 +53,9 @@ const LectorCodigoBarrasNavigator = () => (
 
 const ChequeoTiquetesNavigator = () => (
   <Stack.Navigator>
-    <Stack.Screen name="Asignacion Automatica" component={AsignacionAutomaticaScreen} />
+    {/* <Stack.Screen name="Asignacion Automatica" component={AsignacionAutomaticaScreen} /> */}
+    <Stack.Screen name="Chequeo Tiquetes" component={TiquetesScreen} />
+    <Stack.Screen name="DetallesTiquetes" component={TiquetesDetallesScreen} />
   </Stack.Navigator>
 );
 
@@ -139,7 +143,7 @@ const SideMenuNavigator = () => {
               </Text>              
             </View>
         <DrawerItemList { ...props} />
-        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.5</Text>
+        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.6</Text>
         </DrawerContentScrollView>
     );
   };

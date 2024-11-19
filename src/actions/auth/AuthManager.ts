@@ -9,7 +9,7 @@ import { CLIENTID, REDIRECTURL, AUTHORIZATIONENDPOINT, TOKENENDPOINT } from "@en
 import {AuthConfig} from './AuthConfig';
 
 
-const config: AuthConfiguration = {
+const config: AuthConfiguration = {  
   clientId: CLIENTID,
   redirectUrl: REDIRECTURL,
   scopes: AuthConfig.scopes,
@@ -33,6 +33,7 @@ const defaultAuthState = {
 export class AuthManager {
 
   static signInAsync = async () => {
+    console.log("CONFIGURATION", config);
     const result = await authorize(config);
 
     const setCurrentTime = () => {

@@ -42,9 +42,11 @@ export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima
         const resultado = data['ZWM_SOLICITA_TARIMAS_V2_OUTPUT'];
 
         if (resultado["Export"]["EX_ERROR"] === "X") {
+          
           // console.log(resultado["Export"]["EX_ERROR_TXT"]);
           // return null;
 
+          // Cuando el api no retorne datos, usar los datos quemados en el JSON
           const tarimas = ZWM_SOLICITA_TARIMAS_V2_OUTPUT.Table_Output.TA_INFO as InformaticaSolicitaTarimas[];
           const result = tarimas.map(TarimaMapper.informaticaTarimaToEntity);
           result.sort((a, b) => {
@@ -67,7 +69,9 @@ export const solicitaTarimas = async (nomUsuario:string): Promise<InfoItemTarima
               return bahiaComparison;
             }
             // Si `BAHIA` es igual, ordenar por `CANTIDAD`
-            return b.CANTIDAD - a.CANTIDAD;
+            // return b.CANTIDAD - a.CANTIDAD;
+            return b.CANTIDADCONFIRMADA - a.CANTIDADCONFIRMADA;
+
           });
 
           return result; // Retorna la lista de guías

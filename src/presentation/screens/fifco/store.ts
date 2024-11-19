@@ -26,6 +26,7 @@ export const useStore = create<StoreState>((set) => ({
     fetchData: async(userId:string) => {
       try{
         const response = await solicitaGuias(userId);
+        // const response = await solicitaTarimas(userId);
         const dataWithSelection = response.map((item: InfoItem) => ({
           ...item,
           isSelected: false, // Inicializamos el campo como false para todos los items
@@ -35,7 +36,6 @@ export const useStore = create<StoreState>((set) => ({
       } catch (error) {
         console.log('Error fetching data:', error);
       }
-
     },
     updateCantidadConfirmada: (camion, guia, bahia, codigoMaterial, cantidadConfirmada) =>
       set((state) => ({
