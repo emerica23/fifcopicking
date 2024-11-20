@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import { View, Text, SectionList, TextInput, Alert, StyleSheet, TouchableOpacity, Pressable, Modal, ScrollView, FlatList } from 'react-native';
 import { useTiqueteStore } from './storeTiquete';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -10,6 +10,7 @@ import { gu } from 'date-fns/locale';
 import { encode } from 'base-64';
 import { USUARIO, CLAVE, RUTA } from "@env";
 import axios from 'axios';
+import CausasRechazoModal from './CausasRechazoModal';
 
 type RootStackParamList = {
   TiquetesDetalles: { guia: string };
@@ -51,7 +52,6 @@ const procesarTiquete = async (im_status:string,im_bahia:string,
       .then(response => {
         // VERIFICAR LA RESPUESTA DE ESTE ENDPOINT
         const resultado = response.data['ZWM_CONFIRMA_TARIMA_V2_OUTPUT'];
-        console.log('RESULTADO',resultado);
         if (resultado['Export']['EX_ERROR'] === null) {
           const datos = resultado['Export']['EX_ERROR_TXT'];
           Alert.alert("linea procesada","Exitoso");
@@ -75,8 +75,10 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
   const [loading, setLoading] = useState(false);
   const [causaRechazoSelected, setCausaRechazoSelected] = useState("");
   const [miEstado, setMiEstado] = useState({key:'P',value:'Pendiente', color:'yellow'}); // estadoInicial es el estado inicial para cada fila
-  const [causaRechazo, setCausaRechazo] = useState();
+  const [causasRechazo, setCausasRechazo] = useState();
   const [iconColor, setIconColor] = useState('yellow');
+  const [modalData, setModalData] = useState({ codProducto: '', bahia: '', tiquete:'' });
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   // Estado para manejar la sección expandida
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
@@ -89,6 +91,10 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
 
   useEffect(() =>{
     navigation.setOptions({ title:'Detalle del Tiquete' });
+    const fetchCausasRechazo= async() =>{
+      await getCausasRechazo();
+    }
+    fetchCausasRechazo();
   },[]);
 
 
@@ -224,7 +230,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
             if (resultado["Table_Output"]["TA_INFO"]!=null){
                 const datos = (resultado["Table_Output"]["TA_INFO"])
                 const estructura: {ID:number; IDCAUSA: string; DESCRIPCION: string }[] = obtenerEstructura(datos);
-                setCausaRechazo(estructura);
+                setCausasRechazo(estructura);
             }
             setLoading(false);
         })
@@ -267,7 +273,6 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
         },
         data: data,
       };
-      console.log("CONFIGURACION ",config);
 
       axios.request(config)
         .then(response => {
@@ -289,19 +294,19 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
     }
   }
 
-  const CausasRechazo = () => {
+  const CausasRechazo = (codigo:string, bahia:string, tiquete:string) => {
       // Renderizar cada fila de la tabla
       // console.log("CausasRechazo en componente CustomRow");
       // console.log(item);
 
-      const renderItem = ({ item }) => (
+      const renderItem = memo(({ item }) => (
         <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
         <View style={{flexDirection:'row'}}>
             <Text style={{...styles.cellExGrde, color:'black', marginRight:10}}>{item.DESCRIPCION}</Text> 
             <Text style={styles.cellMed}>{item.IDCAUSA}</Text>
         </View>
         </TouchableOpacity>      
-      );
+      ));
 
       // Función para mostrar un mensaje con el ID de la fila seleccionada
       const showRowTiquetesId = (causaSeleccionada) => {        
@@ -336,7 +341,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
           {/* Cuerpo de la tabla */}
           <FlatList
           style={{marginTop: 25}}
-          data={causaRechazo}
+          data={causasRechazo}
           renderItem={item}
           keyExtractor={(item) => item.IDCAUSA}
           />
@@ -345,7 +350,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
       );
   };
 
-  const CausasRechazoModal = () => (
+  const CausasRechazoModal = (codProducto:string, bahia:string, tiquete:string) => (
       <View style={{ height:500, marginTop:75, justifyContent: 'center', alignItems: 'center', backgroundColor:'#01a7e1'}}>
         <Text style={{...styles.cellExGrde, fontSize:20,marginTop:25, marginBottom:30}}>Causas de Rechazo:</Text>
         <View>
@@ -360,39 +365,17 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
       </View>
   );
 
-  const showCausaRechazo = async () => {
+  const showCausaRechazo = async (codProducto:string, bahia:string, tiquete:string) => {
     await getCausasRechazo();
     setModalCausaRechazoVisible(true);
-    CausasRechazoModal();
+    CausasRechazoModal(codProducto, bahia, tiquete);
   };
 
-  // const handleRechazo = async (item:DetalleItem) => {   
-  //   if (item){
-  //     setLoading(true);
-  //     await showCausaRechazo();
-  //     console.log("handleRechazo CAUSARECHAZO ................", causaRechazoSelected);
-  //     item.CAUSARECHAZO=causaRechazoSelected;
-  //     console.log("ITEM RECIBIDO ", item);
-  //     if (causaRechazoSelected != ''){
-  //       setIconColor('red'); 
-  //       item.estado = "Rechazado";
-  //       setMiEstado({key:'R',value:'Rechazado', color:'red'});
-  //     }else{
-  //       item.estado = "Pendiente";
-  //       setMiEstado({key:'P',value:'Pendiente', color:'yellow'});
-  //     }
-  //     setLoading(false);
-  //   } else{
-  //     // item.estado = "Pendiente";
-  //     // setMiEstado({key:'P',value:'Pendiente', color:'yellow'});
-  //     console.log("Item es undefined")
-  //   }
-  // }
-
-  const handleSelectCausa = (codigo:string, causa: string, guia: string, codigoMaterial: string,  bahia: number) => {
-    console.log("handleSelectCausa", causa, guia, codigoMaterial, bahia);
-    useTiqueteStore.getState().setCausaRechazo(guia, bahia, codigoMaterial, codigo, causa);
-    console.log(data);
+  const handleSelectCausa = (codigo:string, causa: string, guia: string) => {
+    if (selectedProduct){
+      console.log("selectedProduct",selectedProduct);
+      useTiqueteStore.getState().setCausaRechazo(guia, selectedProduct.BAHIA, selectedProduct.MATNR, codigo, causa);
+    }
     setModalCausaRechazoVisible(false); // Cerrar el modal
   };
 
@@ -469,15 +452,15 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
                 onEndEditing={(e) =>
                   handleConfirmQuantity(item, parseFloat(e.nativeEvent.text))}
               />
-
               <Button 
-                style={{...styles.button, marginRight:20}} status='warning' onPress={async () => {
-                  console.log("ESTADO.........." , item.ESTADO);
+                style={{...styles.button, marginRight:20}} 
+                status='warning' 
+                onPress={async () => {
                   if (!item.isSelected){
                     setLoading(true);
-                    // setSelectedTicket(item);
-                    await showCausaRechazo();
-                    // await handleRechazo(item)
+                    setSelectedProduct(item);
+                    setModalCausaRechazoVisible(true);
+                    // handleSelectCausa(item.IDCAUSA, item.DESCRIPCION, guia, '000000000000000079',1 || '');
                     setLoading(false);
                     }
                   }
@@ -505,13 +488,11 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
               {/* <CausasRechazoModal/> */}
               <View style={styles.modalContainer}>
                 <FlatList
-                  data={causaRechazo || []} // Lista de causas
+                  data={causasRechazo || []} // Lista de causas
                   keyExtractor={(item) => item.ID.toString()}
                   renderItem={({ item }) => (
                     <TouchableOpacity
-                      style={styles.option}
-                      // onPress={() => handleSelectCausa(item.DESCRIPCION, guia, expandedSection || '')}
-                      
+                      style={styles.option}                      
                       onPress={() => handleSelectCausa(item.IDCAUSA, item.DESCRIPCION, guia, '000000000000000079',1 || '')}
                     >
                       <Text>{item.DESCRIPCION}</Text>
@@ -520,7 +501,6 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
                 />
                 <Button onPress={() => {
                   setModalCausaRechazoVisible(false)
-                  console.log(data);
                 }}>Cerrar</Button>
               </View>
 
