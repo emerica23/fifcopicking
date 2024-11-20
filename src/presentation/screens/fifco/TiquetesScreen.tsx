@@ -76,7 +76,7 @@ const TiquetesScreen: React.FC<Props> = ({ navigation }) => {
         <TouchableOpacity
           style={styles.itemContainer}
           onPress={() => navigation.navigate('DetallesTiquetes', 
-            { guia: item.GUIA, camion: item.CAMION, total: item.totalCantidadConfirmada, zona: item.ZONA})}
+            { guia: item.GUIA, nomUsuario: nomUsuario, camion: item.CAMION, total: item.totalCantidadConfirmada, zona: item.ZONA})}
         >
           <Text style={styles.title}>Tiquete: {item.GUIA}</Text>
           <View style={{justifyContent:'space-around', flexDirection:'row'}}>
