@@ -477,7 +477,11 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
               </Button>
             </View>
             <View>
-              <Text style={{color:'white'}}>Causa de Rechazo: {item.CAUSARECHAZO || 'No seleccionada'}</Text>              
+              {item.CAUSARECHAZO && (
+                <Text style={{ color: 'grey', fontWeight:'bold', marginTop:5 }}>
+                  Observación: {item.CAUSARECHAZO}
+                </Text>
+              )}              
             </View>
             <Modal
               animationType="slide"
