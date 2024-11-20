@@ -174,7 +174,7 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
 
                   //Procesar la lista de items de la guia
                   statusLineaTarima(dataDetalle);
-
+                  // falta redirigir a la pantalla de chequeo de camiones
                 }catch(error){
                   console.log(error);
                 }

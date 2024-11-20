@@ -8,9 +8,9 @@ import { solicitaGuias } from '../../../actions/products/solicita-guia';
   interface StoreTiqueteState {
     data: InfoItemTarima[];
     // data: InfoItem[];
-    updateCantidadConfirmada: (camion: string, guia: string, bahia: number, codigoMaterial: string, cantidadConfirmada: number) => void;
-    toggleItemSelected: (camion: string, guia: string, bahia: number, codigoMaterial: string) => void;
-
+    updateCantidadConfirmada: (guia: string, bahia: number, codigoMaterial: string, cantidadConfirmada: number) => void;
+    toggleItemSelected: (guia: string, bahia: number, codigoMaterial: string) => void;
+    setCausaRechazo: (guia: string, bahia: number, codigoMaterial: string, codigoCausaRechazo: string, causaRechazo: string) => void;
     // nuevos cambios
     setData: (data: InfoItemTarima[]) => void;
     // setData: (data: InfoItem[]) => void;
@@ -37,19 +37,56 @@ export const useTiqueteStore = create<StoreTiqueteState>((set) => ({
         console.log('Error fetching data:', error);
       }
     },
-    updateCantidadConfirmada: (camion, guia, bahia, codigoMaterial, cantidadConfirmada) =>
-      set((state) => ({
-        data: state.data.map((item) =>
-          item.CAMION === camion && item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
+    updateCantidadConfirmada: (guia, bahia, codigoMaterial, cantidadConfirmada) =>
+      set((state) => {
+        // Log para depurar los parámetros y el estado actual
+        // console.log("updateCantidadConfirmada called with:", {
+        //   guia,
+        //   bahia,
+        //   codigoMaterial,
+        //   cantidadConfirmada,
+        // });
+        // console.log("Current data:", state.data);
+    
+        // Actualización del estado
+        const updatedData = state.data.map((item) =>
+          item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
             ? { ...item, CANTIDADCONFIRMADA: cantidadConfirmada }
             : item
-        ),
-      })),
-      toggleItemSelected: (camion, guia, bahia, codigoMaterial) =>
+        );
+    
+        // Log para depurar los datos actualizados
+        console.log("Updated data:", updatedData);
+    
+        return { data: updatedData };
+      }),
+
+      toggleItemSelected: (guia, bahia, codigoMaterial) =>
       set((state) => ({
         data: state.data.map((item) =>
-          item.CAMION === camion && item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
+          item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
             ? { ...item, isSelected: !item.isSelected} : item
         ),
       })),
+      setCausaRechazo: (guia, bahia, codigoMaterial, codigoCausaRechazo, causaRechazo) =>
+        set((state) => {
+          console.log("setCausaRechazo called with:", {
+            guia,
+            bahia,
+            codigoMaterial,
+            causaRechazo,
+          });
+
+          console.log("Current data:", state.data);
+
+          const updatedData = state.data.map((item) =>
+            item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
+              ? { ...item, CAUSARECHAZO: causaRechazo, CODIGOCAUSARECHAZO: codigoCausaRechazo }
+              : item
+          );
+          // Log para depurar los datos actualizados
+          console.log("Updated data:", updatedData);
+
+          return { data: updatedData };
+        }),
   }));

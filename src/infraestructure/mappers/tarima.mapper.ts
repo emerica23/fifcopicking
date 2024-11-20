@@ -26,6 +26,8 @@ export class TarimaMapper {
             CANTIDAD:      informaticaTarima.CANTIDAD,
             CANTIDADCONFIRMADA:      parseInt(informaticaTarima.CANTIDAD,10),
             MATNR:         informaticaTarima.MATNR,
+            CODIGOCAUSARECHAZO: '',
+            CAUSARECHAZO: '',
         };
     }
 }

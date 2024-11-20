@@ -81,6 +81,7 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
       );
     } else {
       updateCantidadConfirmada(item.CAMION, item.GUIA, item.BAHIA, item.MATNR, newQuantity);
+      console.log("CamionesDetallesScreen", data);
     }
   };
 

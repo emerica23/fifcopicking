@@ -220,6 +220,8 @@ export interface InfoItemTarima {
   MATNR: string;
   CANTIDADCONFIRMADA: Number | 0;
   isSelected: boolean | false;
+  CODIGOCAUSARECHAZO: '';
+  CAUSARECHAZO: string;
 }
 
 export interface ResumenItem {

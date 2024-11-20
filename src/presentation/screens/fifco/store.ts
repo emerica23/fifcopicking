@@ -37,15 +37,41 @@ export const useStore = create<StoreState>((set) => ({
         console.log('Error fetching data:', error);
       }
     },
+    // updateCantidadConfirmada: (camion, guia, bahia, codigoMaterial, cantidadConfirmada) =>
+    //   set((state) => ({
+    //     data: state.data.map((item) =>
+    //       item.CAMION === camion && item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
+    //         ? { ...item, CANTIDADCONFIRMADA: cantidadConfirmada }
+    //         : item
+    //     ),
+    // })),
+
     updateCantidadConfirmada: (camion, guia, bahia, codigoMaterial, cantidadConfirmada) =>
-      set((state) => ({
-        data: state.data.map((item) =>
+      set((state) => {
+        // Log para depurar los parámetros y el estado actual
+        console.log("updateCantidadConfirmada called with:", {
+          camion,
+          guia,
+          bahia,
+          codigoMaterial,
+          cantidadConfirmada,
+        });
+        console.log("Current data:", state.data);
+    
+        // Actualización del estado
+        const updatedData = state.data.map((item) =>
           item.CAMION === camion && item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
             ? { ...item, CANTIDADCONFIRMADA: cantidadConfirmada }
             : item
-        ),
-      })),
-      toggleItemSelected: (camion, guia, bahia, codigoMaterial) =>
+        );
+    
+        // Log para depurar los datos actualizados
+        console.log("Updated data:", updatedData);
+    
+        return { data: updatedData };
+      }),
+    
+    toggleItemSelected: (camion, guia, bahia, codigoMaterial) =>
       set((state) => ({
         data: state.data.map((item) =>
           item.CAMION === camion && item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
