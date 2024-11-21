@@ -11,6 +11,8 @@ import { encode } from 'base-64';
 import { USUARIO, CLAVE, RUTA } from "@env";
 import axios from 'axios';
 import CausasRechazoModal from './CausasRechazoModal';
+import { confirmarTiquete } from '../../../actions/products/confirmarTiquete';
+import { statusLineaTarima } from '../../../actions/products/statusLineaTarima';
 
 type RootStackParamList = {
   TiquetesDetalles: { guia: string };
@@ -121,16 +123,29 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
   const validarDetalleTiquete = () => {
     const lineasPendientes = data.some(item => item.isSelected === false && item.GUIA === guia);
     if (lineasPendientes) {
-      Alert.alert("Error", "Hay líneas sin Aprobar!");
+      Alert.alert("Error", "No se puede procear el Tiquete ya que hay líneas sin Procesar!");
     } else {
-      const dataDetalle = data.filter(item => item.GUIA === guia);
-      const encabezado = {
-        'werks': dataDetalle[0].WERKS,
-        'lgnum': dataDetalle[0].LGNUM,
-        'guia': guia,
-        'cam': dataDetalle[0].CAMION,
-      }
-      navigation.navigate('MarchamosScreen', { nomUsuario, encabezado, dataDetalle });
+      Alert.alert(
+        `Confirmar Procesar el Tiquete \n Numero: ${guia}`,
+        `Desea procear el tiquete seleccionado`,
+        [
+          {
+            text: 'Cancelar',
+            style: 'cancel',
+          },
+          {
+            text: 'Confirmar',
+            onPress: () => {
+              const dataDetalle = data.filter(item => item.GUIA === guia);
+              if (dataDetalle){
+                confirmarTiquete('3', dataDetalle[0].BAHIA, nomUsuario, dataDetalle[0].GUIA, 'S', dataDetalle[0].WERKS)
+                statusLineaTarima(dataDetalle);
+              };        
+            }
+          },
+        ]
+      );
+
     }
   };
 
@@ -451,7 +466,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
             </View>
             <View>
               <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>DESCRIPCION: {item.MAKTX}</Text>
-              <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>CANTIDAD ORIGINAL: {item.CANTIDAD}</Text>
+              <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>CANTIDAD ORIGINAL: {parseInt(item.CANTIDAD)}</Text>
             </View>
             <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
               <Button
