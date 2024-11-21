@@ -70,7 +70,7 @@ const procesarTiquete = async (im_status:string,im_bahia:string,
 
 const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
   const { guia, nomUsuario, camion, zona } = route.params;
-  const { data, updateCantidadConfirmada, toggleItemSelected } = useTiqueteStore();
+  const { data, updateCantidadConfirmada, toggleItemSelected, toggleItemRechazado } = useTiqueteStore();
   const [modalCausaRechazoVisible, setModalCausaRechazoVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [causaRechazoSelected, setCausaRechazoSelected] = useState("");
@@ -176,18 +176,32 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
   };
 
 
-  const confirmarProcesarLinea = (cantidadConfirmada, cantidad, estatus, bahia, codigoProducto, guia, werks, item) => {
+  const confirmarProcesarLinea = (cantidadConfirmada, cantidad, estatus, bahia, codigoProducto, guia, werks, item, tipoProceso:string) => {
     // setLoading(true);
-    const mensaje: string=`Desea procesar la linea seleccionada?`;
+    let mensaje = '';
+    let titulo = '';
+    if (tipoProceso ==='A'){
+      titulo = 'APROBAR';
+      mensaje = `Desea Aprobar la linea seleccionada? \n Producto: ${parseInt(codigoProducto,10)}`;
+    }else{
+      titulo = 'RECHAZAR';
+      mensaje = `Desea Rechazar la linea seleccionada? \n Producto: ${parseInt(codigoProducto,10)}`;
+    }
+
     try {    
-      const respuesta = Alert.alert('Confirmación', mensaje, [
+      const respuesta = Alert.alert(titulo, mensaje, [
                         {
                           text: 'Cancelar',
                           onPress: () => console.log('Cancelo el proceso'),
                           style: 'cancel',
                         },
-                        {text: 'Si', onPress: () => {                            
-                            procesarLinea(cantidadConfirmada, cantidad, estatus, bahia, codigoProducto, guia, werks)
+                        {text: 'Si', onPress: () => {
+
+                            // procesarLinea(cantidadConfirmada, cantidad, estatus, bahia, codigoProducto, guia, werks)
+                            toggleItemSelected(guia, bahia, codigoProducto);
+                            if (tipoProceso ==='R'){
+                              toggleItemRechazado(guia, bahia, codigoProducto);
+                            }
                           }
                         }                                  
                       ]);   
@@ -317,7 +331,6 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
           // setMiEstado({key:'R',value:'Rechazado', color:'red'});
           setCausaRechazoSelected(causaSeleccionada.DESCRIPCION);
           console.log('CAUSA RECHAZO SELECCIONADA', causaSeleccionada.DESCRIPCION);
-          <MyIcon name={'alert-triangle-outline'} color={'red'} />
           //COMENTADO TEMPORALMENTE
           // procesarLinea(item.cantidadConfirmada, item.cantidad, causaSeleccionada.IDCAUSA, item.bahia, item.codigoMaterial, item.guia,item.werks);          
           // procesarTiquete('2',item.bahia,item.preparador,item.guia, "S",item.werks)
@@ -420,7 +433,20 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
         expandedSection === section.BAHIA ? ( // Mostrar solo si la sección está expandida
           <View style={styles.itemContainer}>
             <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
-              <Text style={{fontWeight:'bold', color:'white'}}>Estado: </Text><MyIcon name={item.isSelected ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={item.isSelected ? 'green' : 'yellow'} />
+              <Text style={{fontWeight:'bold', color:'white'}}>Estado: </Text>
+              {/* <MyIcon name={item.isSelected ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={item.isSelected ? 'green' : 'yellow'} /> */}              
+              <MyIcon 
+                name={
+                  item.isSelected 
+                    ? (item.isRechazada ? 'close-circle-outline' : 'checkmark-square-outline')
+                    : 'alert-triangle-outline'
+                } 
+                color={
+                  item.isSelected 
+                    ? (item.isRechazada ? 'red' : 'green')
+                    : 'yellow'
+                } 
+              />              
               <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>Codigo: {parseInt(item.MATNR)}</Text>
             </View>
             <View>
@@ -431,13 +457,14 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
               <Button
                   style={{...styles.button, marginRight:20}}
                   status='success'
+                  disabled={item.isSelected}
                   onPress={()=>{
                     // eSTO SE LLAMA AL FINAL CUANDO SE PROCESARON TODAS LAS LINEAS
                     // confirmarProcesarTiquete('3',item.BAHIA,nomUsuario,item.GUIA,'S',item.WERKS)
 
                     // procesarLinea(item.cantidadConfirmada, item.cantidad, causaSeleccionada.IDCAUSA, item.bahia, item.codigoMaterial, item.guia,item.werks);          
                     // procesarLinea(item.CANTIDADCONFIRMADA, item.CANTIDAD, '', item.BAHIA, item.MATNR, item.GUIA,item.WERKS);          
-                    confirmarProcesarLinea(item.CANTIDADCONFIRMADA, item.CANTIDAD, item.CAUSARECHAZO, item.BAHIA, item.MAKTX, item.GUIA, item.WERKS, item);
+                    confirmarProcesarLinea(item.CANTIDADCONFIRMADA, item.CANTIDAD, item.CODIGOCAUSARECHAZO, item.BAHIA, item.MATNR, item.GUIA, item.WERKS, item, 'A');
                   }}
               >
                   A
@@ -455,12 +482,12 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
               <Button 
                 style={{...styles.button, marginRight:20}} 
                 status='warning' 
+                disabled={item.isSelected}
                 onPress={async () => {
                   if (!item.isSelected){
                     setLoading(true);
                     setSelectedProduct(item);
                     setModalCausaRechazoVisible(true);
-                    // handleSelectCausa(item.IDCAUSA, item.DESCRIPCION, guia, '000000000000000079',1 || '');
                     setLoading(false);
                     }
                   }
@@ -468,10 +495,14 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
                 >
                   I
               </Button>
-              <Button style={{...styles.button, marginRight:10}} status='danger' onPress={()=>{
-                    // indicar la causa de rechazo
-                    confirmarProcesarLinea(item.CANTIDADCONFIRMADA, item.CANTIDAD, item.CAUSARECHAZO, item.BAHIA, item.MAKTX, item.GUIA, item.WERKS,item);
-                  }}
+              <Button 
+                style={{...styles.button, marginRight:10}} 
+                status='danger' 
+                disabled={item.isSelected}
+                onPress={()=>{
+                  // indicar la causa de rechazo
+                  confirmarProcesarLinea(item.CANTIDADCONFIRMADA, item.CANTIDAD, item.CODIGOCAUSARECHAZO, item.BAHIA, item.MATNR, item.GUIA, item.WERKS, item, 'R');
+                }}
               >
                   R
               </Button>
@@ -497,7 +528,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
                   renderItem={({ item }) => (
                     <TouchableOpacity
                       style={styles.option}                      
-                      onPress={() => handleSelectCausa(item.IDCAUSA, item.DESCRIPCION, guia, '000000000000000079',1 || '')}
+                      onPress={() => handleSelectCausa(item.IDCAUSA, item.DESCRIPCION, guia || '')}
                     >
                       <Text>{item.DESCRIPCION}</Text>
                     </TouchableOpacity>

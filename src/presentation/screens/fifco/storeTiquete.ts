@@ -10,6 +10,7 @@ import { solicitaGuias } from '../../../actions/products/solicita-guia';
     // data: InfoItem[];
     updateCantidadConfirmada: (guia: string, bahia: number, codigoMaterial: string, cantidadConfirmada: number) => void;
     toggleItemSelected: (guia: string, bahia: number, codigoMaterial: string) => void;
+    toggleItemRechazado: (guia: string, bahia: number, codigoMaterial: string) => void;
     setCausaRechazo: (guia: string, bahia: number, codigoMaterial: string, codigoCausaRechazo: string, causaRechazo: string) => void;
     // nuevos cambios
     setData: (data: InfoItemTarima[]) => void;
@@ -68,14 +69,25 @@ export const useTiqueteStore = create<StoreTiqueteState>((set) => ({
             ? { ...item, isSelected: !item.isSelected} : item
         ),
       })),
+      toggleItemRechazado: (guia, bahia, codigoMaterial) =>
+        set((state) => {
+          console.log(guia, bahia, codigoMaterial);
+          const updatedData = state.data.map((item) =>
+            item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
+              ? { ...item, isRechazada: !item.isRechazada} 
+              : item
+          );
+          console.log("Updated data:", updatedData);
+          return { data: updatedData };
+        }),
       setCausaRechazo: (guia, bahia, codigoMaterial, codigoCausaRechazo, causaRechazo) =>
         set((state) => {
-          console.log("setCausaRechazo called with:", {
-            guia,
-            bahia,
-            codigoMaterial,
-            causaRechazo,
-          });
+          // console.log("setCausaRechazo called with:", {
+          //   guia,
+          //   bahia,
+          //   codigoMaterial,
+          //   causaRechazo,
+          // });
 
           console.log("Current data:", state.data);
 
