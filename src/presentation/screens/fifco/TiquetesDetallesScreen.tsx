@@ -437,7 +437,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
               onPress={() => handleToggleSection(section.BAHIA)}
             >
               <Text style={styles.sectionTitle}>NUMERO DE BAHIA: {section.BAHIA}</Text>
-              <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR HABIA: { section.totalCantidadConfirmada}</Text>
+              <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR BAHIA: { section.totalCantidadConfirmada}</Text>
               <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>LINEAS SIN PROCESAR: {uncheckedCount}
               </Text>              
             </TouchableOpacity>
@@ -553,9 +553,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
                   setModalCausaRechazoVisible(false)
                 }}>Cerrar</Button>
               </View>
-
             </Modal>        
-
           </View>          
         ) : null
       }

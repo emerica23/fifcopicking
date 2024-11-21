@@ -65,8 +65,6 @@ const CamionesScreen: React.FC<Props> = ({ navigation }) => {
       {loading ? (
         <ActivityIndicator size="large" color="#ffffff" />
         
-      ) : groupedData.length === 0 ? (
-        <Text style={styles.noDataText}>No hay datos disponibles!</Text>
       ) : (    
     <FlatList
       data={groupedData}
