@@ -139,14 +139,8 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
             >
               <Text style={styles.sectionTitle}>NUMERO DE BAHIA: {section.BAHIA}</Text>
               <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR HABIA: { section.totalCantidadConfirmada}</Text>
-              <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>LINEAS SIN CHEQUEAR: {uncheckedCount}</Text>
-              <CheckBox
-                  checked={item.isSelected}
-                  // disabled={item.isSelected}
-                  onChange={()=> onCheckedChange(item)}
-                  // style={styles.checkbox}
-                  />
-
+              <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>LINEAS SIN CHEQUEAR: {uncheckedCount}
+              </Text>              
             </TouchableOpacity>
           </View>          
         )
@@ -173,6 +167,12 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
                 onEndEditing={(e) =>
                   handleConfirmQuantity(item, parseFloat(e.nativeEvent.text))}
               />
+              <CheckBox
+                  checked={item.isSelected}
+                  // disabled={item.isSelected}
+                  onChange={()=> onCheckedChange(item)}
+                  // style={styles.checkbox}
+                  />
             </View>            
           </View>
         ) : null
