@@ -58,12 +58,12 @@ export const confirmarTiquete = async (
           return false; // Manejo de error si se recibe un código de error
         }
 
-        // TODO: no se tiene claro la respuesta hasta no hacer la prueba
-        if (resultado['Table_Output']['TA_INFO'] !== null) {
-          return true;
-        } else {
-          return false; // Si no hay guías, retorna null
-        }
+        // // TODO: no se tiene claro la respuesta hasta no hacer la prueba
+        // if ('TA_INFO' in resultado && resultado['Table_Output']['TA_INFO'] !== null) {
+        //   return true;
+        // } else {
+        //   return false; // Si no hay guías, retorna null
+        // }
 
     }catch (error){
         console.log("Error confirmarTarima: ",error);

@@ -128,11 +128,20 @@ export const useTarimaStore = create<camionStorage>()((set, get)=>({
         return 0;
     },
 
-    loadCamiones: async (userName) => {
-        const datos = await solicitaTarimas(userName); // obtiene los datos del Store
-        const estructura = obtenerEstructura(datos);
-        console.log('DATOS RECIBISO DEL JSON', estructura.maestros);
-        set({ camiones: estructura.maestros });
+    loadCamiones: async (userName:string) => {
+
+        try {
+            const response = await solicitaTarimas(userName);
+            // console.log('Datos cargados:', response); // Verifica que obtienes datos
+            set({ camiones: response });
+            } catch (error) {
+            console.error('Error cargando camiones:', error);
+            }
+
+        // const datos = await solicitaTarimas(userName); // obtiene los datos del Store
+        // const estructura = obtenerEstructura(datos);
+        // console.log('DATOS RECIBISO DEL JSON', estructura.maestros);
+        // set({ camiones: estructura.maestros });
     },
 
     // Nueva función para obtener detalles de una guía específica

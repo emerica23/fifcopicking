@@ -1,115 +1,112 @@
-import Barcode from 'react-native-barcode-builder';
-import axios from 'axios';
-
-import { StackScreenProps } from '@react-navigation/stack';
-import { NavigationActions } from 'react-navigation';
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import {
-  FlatList,
-  Keyboard,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  View,
-  Alert,
-  KeyboardAvoidingView,
-} from 'react-native';
-import { Divider } from 'react-native-paper';
-import { MolidadStackParams } from '../navigator/ModalidadNavigator';
-import Icon from 'react-native-vector-icons/Ionicons';
-import { loginStyles } from '../theme/loginTheme';
-import { encode } from 'base-64';
-import { DetalleItem } from '../interfaces/appInterfaces';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { USUARIO, CLAVE, RUTA } from "@env";
-import { styles } from '../../../theme/appTheme';
+// GuiasScreen.tsx
+import React, { useEffect, useCallback, useState } from 'react';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Keyboard, Alert, TextInput } from 'react-native';
+// import { useStore } from './store';
+// import { useTiqueteStore } from './storeTiquete';
+import { useTarimaCbStore } from './storeTarimasCb';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { StorageAdapter } from '../../../config/adapters/storage-adapter';
-import { useTarimaStore } from '../../store/auth/tarimasStore';
-import { useShallow } from 'zustand/react/shallow';
-import { useTiqueteStore } from '../../../store/tiquete-store';
 
-interface Props
-  extends StackScreenProps<MolidadStackParams, 'ChequeoTiquetesScreen'> {}
+type RootStackParamList = {
+  DetallesTiquetesCb: { data: any[] };
+};
 
-export const LectorCodigoBarrasScreen = ({ navigation, route }: Props) => {
-  const loadCamiones = useTarimaStore(useShallow(state => state.loadCamiones));
-  const { camiones } = useTarimaStore(useShallow(state => state.camiones));
-  const getTotalUnidades = useTarimaStore(state => state.getTotalUnidades);
-  const { getDetallesPorGuia } = useTarimaStore();
-  const isFocused = useIsFocused();
+type Props = NativeStackScreenProps<RootStackParamList, 'DetallesTiquetesCb'>;
 
-  const [textValue, setTextValue] = useState('');
+const LectorCodigoBarrasScreen: React.FC<Props> = ({ navigation }) => {
+  const { data, mensaje, fetchData } = useTarimaCbStore();
+  // const { fetchData } = useTarimaCbStore();
   const [loading, setLoading] = useState(false);
-  const [filteredData, setFilteredData] = useState<DetalleItem[]>([]);
   const [nomUsuario, setNomUsuario] = useState<string>('');
-
-  let changeLineasTiquete = useTiqueteStore(state => state.changeLineasTiquete);
-  const ubicacionRef = useRef();
-
-  const clearData = () => setTextValue('');
-
-  const cargarDatosUsuario = async () => {
-    const usuario = await StorageAdapter.getItem('userId');
-    setNomUsuario(usuario || '');
-    await loadCamiones(usuario);
-    setLoading(false);
-  };
+  const [textValue, setTextValue] = useState('');
+  const [nuevoMensaje, setNuevoMensaje] = useState(''); // Nuevo estado para mensaje
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    navigation.setOptions({ headerShown: false });
+    const cargarDatosUsuario = async () => {
+      const usuario = await StorageAdapter.getItem('userId');
+      setNomUsuario(usuario || '');
+
+    };
     cargarDatosUsuario();
-  }, []);
+    const cargarDatos = async () =>{
+      if (submitted){
+        await showProductos(textValue.trim());
+        setSubmitted(false);
+      }
+    }
+    cargarDatos();
+    
+  }, [submitted, showProductos]);
 
-  useFocusEffect(
-    useCallback(() => {
-      const cargarDatos = async () => {
-        setLoading(true);
-        await loadCamiones(nomUsuario);
-        setLoading(false);
-      };
-      cargarDatos();
-    }, [loadCamiones])
-  );
+  const showProductos = async (guia: string) => {
+    setLoading(true);
+    try {
+      // Llama al fetchData y obtén el mensaje y los datos
+      // const { mensaje, data: datosRespuesta } = await fetchData(nomUsuario, guia);
 
-  const onSearch = async () => {
-    Keyboard.dismiss();
-    if (textValue) {
-      showProductos(textValue);
-    } else {
-      Alert.alert("Error", "Debe ingresar un numero de tiquete!");
+
+      const {mensaje:cosa1, data:cosa2} = await fetchData(nomUsuario, guia);
+
+      setNuevoMensaje(mensaje); // Guarda el mensaje
+      if (!cosa2 || cosa2.length === 0) {
+        Alert.alert('Error', mensaje || 'No se encontraron datos para este tiquete.');
+        return;
+      }
+      else if(cosa1==='Este tiquete ya está asignado'){
+        Alert.alert(cosa1, `Asignado a : ${cosa2[0].ENAME}`);
+        setTextValue('');
+      }
+      else{
+        console.log('DATA', cosa2);
+        // navigation.navigate('DetallesTiquetesCb', {
+        //   guia: cosa2[0].GUIA,
+        //   nomUsuario: nomUsuario,
+        //   camion: cosa2[0].CAMION,
+        //   total: cosa2[0].CANTIDADCONFIRMADA,
+        //   zona: cosa2[0].ZONA
+        // });  
+        navigation.navigate('DetallesTiquetesCb', {
+          data:cosa2,
+        });  
+
+      }
+    } catch (error) {
+      // Alert.alert('Error', 'Ocurrió un error al procesar la solicitud.');
+      setNuevoMensaje(error);
+      console.error("Error",error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const filterCamionByGuia = async (guia: string) => camiones?.filter(item => item.guia === guia);
-  const filterDataByGuia = (guia: string) => getDetallesPorGuia(guia).filter(item => item.guia === guia);
-
-  const showProductos = async (guia: string) => {
-    const item = await filterCamionByGuia(guia);
-    const dataDetalle = filterDataByGuia(guia);
-    if (item && dataDetalle) {
-      navigation.navigate('DetalleTiqueteCamionScreen', { nomUsuario, item, dataDetalle });
+  const onSearch = async () => {
+    Keyboard.dismiss();
+    if (textValue.trim()) {
+      setSubmitted(true);
+      // await showProductos(textValue.trim());
     } else {
-      Alert.alert(`Tiquete ${guia}`, "No se encontró información asociada al tiquete");
+      Alert.alert('Error', 'Debe ingresar un número de tiquete!');
     }
   };
 
   return (
-    <KeyboardAvoidingView>
-      <ScrollView>
+    <View style={styles.container}>
+      {loading ? (
+        <ActivityIndicator size="large" color="#ffffff" />
+      ) : (
         <View style={styles.globalMargin}>
           <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            {/* Colocar componente de código de barras aquí */}
+            {/* Componente de código de barras */}
           </View>
-          <View style={myStyle.codigoBarrasInput}>
-            <Text style={myStyle.label}>Código de barras:</Text>
+          <View style={styles.codigoBarrasInput}>
+            <Text style={styles.label}>Código de barras:</Text>
             <TextInput
               keyboardType="numeric"
               style={{ fontSize: 20, textAlign: 'center' }}
               maxLength={15}
-              autoFocus={true}
+              autoFocus
               autoCapitalize="none"
               autoCorrect={false}
               value={textValue}
@@ -117,13 +114,35 @@ export const LectorCodigoBarrasScreen = ({ navigation, route }: Props) => {
               onSubmitEditing={onSearch}
             />
           </View>
+          {nuevoMensaje ? <Text style={{ color: 'red', textAlign: 'center' }}>{nuevoMensaje}</Text> : null}
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      )}
+    </View>
   );
 };
 
-const myStyle = StyleSheet.create({
+const styles = StyleSheet.create({
+  itemContainer: {
+    padding: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: 'blue',
+    backgroundColor:'white',
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color:'black',
+  },
+  texto: {
+    fontSize: 15,
+    color:'black',
+  },
+  noDataText: {
+    fontSize: 16,
+    color: 'gray',
+    textAlign: 'center',
+    marginTop: 20,
+  },
   textInput: {
     marginTop: 10,
     fontSize: 18,
@@ -147,4 +166,8 @@ const myStyle = StyleSheet.create({
     marginTop: 5,
     textAlign: 'center',
   },
+
 });
+
+export default LectorCodigoBarrasScreen;
+
