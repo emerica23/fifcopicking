@@ -10,7 +10,7 @@ import { DetalleTiqueteScreen } from './src/presentation/screens/fifco/DetalleTi
 import { HomeScreen } from './src/presentation/screens/home/HomeScreen';
 import { Alert, Text, useColorScheme, View } from 'react-native';
 import { AsignacionAutomaticaScreen } from './src/presentation/screens/fifco/AsignacionAutomaticaScreen';
-import { LectorCodigoBarrasScreen } from './src/presentation/screens/fifco/LectorCodigoBarrasScreen';
+import LectorCodigoBarrasScreen from './src/presentation/screens/fifco/LectorCodigoBarrasScreen';
 import { MarchamosScreen } from './src/presentation/screens/fifco/MarchamosScreen';
 import { ApplicationProvider, IconRegistry } from '@ui-kitten/components';
 import { AuthProvider } from './src/context/AuthContext';
@@ -22,12 +22,11 @@ import { authCheckStatus } from './src/actions/auth/auth';
 import { DetalleTiqueteCamionScreen } from './src/presentation/screens/fifco/DetalleTiqueteCamionScreen';
 import DespachoCamionScreen from './src/presentation/screens/fifco/DespachoCamionScreen';
 import { ChequeoCamionDetalleScreen } from './src/presentation/screens/fifco/ChequeoCamionDetalleScreen';
-import GuiasScreen from './src/presentation/screens/fifco/GuiasScreen';
-import DetallesScreen from './src/presentation/screens/fifco/DetallesScreen';
 import CamionesScreen from './src/presentation/screens/fifco/CamionesScreen';
 import CamionesDetallesScreen from './src/presentation/screens/fifco/CamionesDetallesScreen';
 import TiquetesScreen from './src/presentation/screens/fifco/TiquetesScreen';
 import TiquetesDetallesScreen from './src/presentation/screens/fifco/TiquetesDetallesScreen';
+import TiquetesDetallesCbScreen from './src/presentation/screens/fifco/TiquetesDetallesCbScreen';
 
 // Crear el StackNavigator
 const Stack = createStackNavigator();
@@ -44,15 +43,15 @@ const ChequeoCamionesNavigator = () => (
 
 const LectorCodigoBarrasNavigator = () => (
   <Stack.Navigator>
-    <Stack.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasScreen} />
-    <Stack.Screen name="DetalleTiqueteCamionScreen" component={DetalleTiqueteCamionScreen} />
+    <Stack.Screen name="LectorCodigoBarras" component={LectorCodigoBarrasScreen} />
+    <Stack.Screen name="DetallesTiquetesCb" component={TiquetesDetallesCbScreen} />
   </Stack.Navigator>
 );
 
 const ChequeoTiquetesNavigator = () => (
   <Stack.Navigator>
     {/* <Stack.Screen name="Asignacion Automatica" component={AsignacionAutomaticaScreen} /> */}
-    <Stack.Screen name="Chequeo Tiquetes" component={TiquetesScreen} />
+    <Stack.Screen name="ChequeoTiquetes" component={TiquetesScreen} />
     <Stack.Screen name="DetallesTiquetes" component={TiquetesDetallesScreen} />
   </Stack.Navigator>
 );
@@ -62,15 +61,7 @@ const CamionesNavigator = () => (
     {/* <Stack.Screen name="Chequeo de Tiquetes" component={DespachoCamionScreen} /> */}
     <Stack.Screen name="Chequeo de Camiones" component={CamionesScreen} />
     <Stack.Screen name="CamionesDetalles" component={CamionesDetallesScreen} />
-    <Stack.Screen name="MarchamosScreen" component={MarchamosScreen} />
-  </Stack.Navigator>
-);
-
-const PruebaNavigator = () => (
-  <Stack.Navigator>
-    {/* <Stack.Screen name="Chequeo de Tiquetes" component={DespachoCamionScreen} /> */}
-    <Stack.Screen name="Guias" component={GuiasScreen} />
-    <Stack.Screen name="Detalles" component={DetallesScreen} />
+    {/* <Stack.Screen name="MarchamosScreen" component={MarchamosScreen} /> */}
   </Stack.Navigator>
 );
 
@@ -141,7 +132,7 @@ const SideMenuNavigator = () => {
               </Text>              
             </View>
         <DrawerItemList { ...props} />
-        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.6</Text>
+        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.9</Text>
         </DrawerContentScrollView>
     );
   };

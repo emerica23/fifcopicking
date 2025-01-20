@@ -15,7 +15,6 @@ import { Alert, Text, View } from 'react-native';
 import { useAuthStore } from '../store/auth/useAuthStore';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { ChequeoCamionesScreen } from '../screens/fifco/ChequeoCamionesScreen';
-import { LectorCodigoBarrasScreen } from '../screens/fifco/LectorCodigoBarrasScreen';
 import { AsignacionAutomaticaScreen} from '../screens/fifco/AsignacionAutomaticaScreen';
 import { ChequeoCamionesStackNavigator } from '../Navigators/Fifco/ChequeoCamionesStackNavigator';
 
@@ -77,11 +76,6 @@ export const DrawerNavigator = ({navigation}:{navigation:any}) => {
                 component={StackNavigator}
                 />
             )} */}
-            {userLoaded && (
-                <Drawer.Screen name="Lector Codigos de Barras"
-                component={LectorCodigoBarrasScreen}
-                />
-            )}
             {userLoaded && (
                 <Drawer.Screen name="Asignacion Automatica" 
                 component={AsignacionAutomaticaScreen}

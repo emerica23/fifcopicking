@@ -42,6 +42,7 @@ const CamionesScreen: React.FC<Props> = ({ navigation }) => {
   const groupedData = Object.values(
     data.reduce((acc, item) => {
       if (!acc[item.GUIA]) {
+        console.log("DATOS DEL CAMION",item);
         acc[item.GUIA] = {
           CAMION: item.CAMION,
           GUIA: item.GUIA,

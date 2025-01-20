@@ -79,6 +79,7 @@ const TiquetesScreen: React.FC<Props> = ({ navigation }) => {
             { guia: item.GUIA, nomUsuario: nomUsuario, camion: item.CAMION, total: item.totalCantidadConfirmada, zona: item.ZONA})}
         >
           <Text style={styles.title}>Tiquete: {item.GUIA}</Text>
+          <Text style={styles.title}>Camion: {item.CAMION}</Text>
           <View style={{justifyContent:'space-around', flexDirection:'row'}}>
             <Text style={styles.texto}>ZONA: {item.ZONA}</Text>
             <Text style={styles.texto}>RUTA: {item.RUTA}</Text>

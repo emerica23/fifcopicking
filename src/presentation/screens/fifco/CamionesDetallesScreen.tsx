@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, SectionList, TextInput, Alert, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, SectionList, TextInput, Alert, StyleSheet, TouchableOpacity, Pressable, Modal, ActivityIndicator} from 'react-native';
 import { useStore } from './store';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { MyIcon } from '../../components/ui/MyIcon';
@@ -17,15 +17,15 @@ type Props = NativeStackScreenProps<RootStackParamList, 'CamionesDetalles'>;
 const CamionesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
   const { guia, nomUsuario, camion, viaje, muelle, zona } = route.params;
   const { data, updateCantidadConfirmada, toggleItemSelected } = useStore();
+  const [loading, setLoading] = useState(false);
 
   // Estado para manejar la sección expandida
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
-
+  const [checked, setChecked] = useState(false);
 
   useEffect(() =>{
-    navigation.setOptions({ title:'Detalle de la guia' });      
+    navigation.setOptions({ title:'Detalle de la guia del camion' });      
   },[]);
-
 
   // Filtrar datos por la guía seleccionada y agrupar por BAHIA
   const groupedData = Object.values(
@@ -33,12 +33,17 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
       if (!acc[item.BAHIA]) {
         acc[item.BAHIA] = {
           BAHIA: item.BAHIA,
+          ZONA: item.ZONA,
+          AUXILIAR: item.AUXILIAR,
+          TIPOTARIMA:item.TIPO_TARIMA,
+          CHEQUEADOR:item.PERNR,
           data: [],
           totalCantidadConfirmada: 0,
         };
       }
       acc[item.BAHIA].data.push(item);
       acc[item.BAHIA].totalCantidadConfirmada += item.CANTIDADCONFIRMADA;
+      console.log("DATOS CAMION FILTRADO",acc);
       return acc;
     }, {} as { [key: string]: { BAHIA: string; data: any[]; totalCantidadConfirmada: number } })
   );
@@ -63,121 +68,122 @@ const CamionesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
     }
   };
 
-  const handleConfirmQuantity = (item: typeof data[0], newQuantity: number) => {
-    if (newQuantity < item.CANTIDAD) {
-      Alert.alert(
-        `Confirmación del producto \n ${item.MAKTX}`,
-        `La cantidad ingresada: ${newQuantity} \n Es menor a la cantidad original ${item.CANTIDAD}. \n ¿Desea continuar?`,
-        [
-          {
-            text: 'Cancelar',
-            style: 'cancel',
-          },
-          {
-            text: 'Confirmar',
-            onPress: () => updateCantidadConfirmada(item.CAMION, item.GUIA,  item.BAHIA, item.MATNR, newQuantity),
-          },
-        ]
-      );
-    } else {
-      updateCantidadConfirmada(item.CAMION, item.GUIA, item.BAHIA, item.MATNR, newQuantity);
-      console.log("CamionesDetallesScreen", data);
-    }
-  };
-
-  const onCheckedChange = (item: typeof data[0]) => {
-    console.log(item.MAKTX, item.isSelected)
-    if (item.isSelected !== false) return; // Solo activar si el estado es Pendiente
+  const onCheckedChange = async (bahia: any) => {
     Alert.alert(
-      'Confirmación',
-      `Confirmar chequeo del producto \n Codigo: ${parseInt(item.MATNR)} \n Descripcion: ${item.MAKTX} \n Cantidad: ${item.CANTIDADCONFIRMADA}`,
+      `Confirmación chequeo Bahia: ${parseInt(bahia['data'][0].BAHIA)}`,
+      `Total Cantidad: ${bahia.totalCantidadConfirmada}`,
       [
         { text: 'Cancelar', style: 'cancel' },
         {
           text: 'Aceptar',
-          onPress: () => {
-            // setAplicado(true);
-            toggleItemSelected(item.CAMION, item.GUIA, item.BAHIA, item.MATNR);
+          onPress: async () => {
+            try {
+              setLoading(true); // Mostrar el Modal de carga              
+              Alert.alert("Procesando la bahia.....")
+              for (const item of bahia['data']) {
+                // Procesar cada elemento asincrónicamente
+                await toggleItemSelected(item.CAMION, item.GUIA, item.BAHIA, item.MATNR);
+              }
+              Alert.alert("Éxito", "Todos los ítems fueron chequeados correctamente.");
+              setLoading(false);
+            } catch (error) {
+              console.error('Error al procesar los elementos:', error);
+              Alert.alert("Error", "Hubo un problema al procesar los datos.");
+            } finally {
+              setLoading(false); // Ocultar el Modal de carga
+            }
           },
         },
       ]
     );
   };  
+
   return (
     <>
-    <View style={{width:400}}>
-      <View style={{flexDirection:'row', padding:10, alignSelf:'center', backgroundColor:'blue', color:'white', justifyContent:'space-around'}}>
-      <Text style={{...styles.sectionTitle, marginRight:30}}>CAMION: {camion}</Text>
-      <Text style={{...styles.sectionTitle, marginRight:30}}>GUIA: {guia}</Text>      
-      </View>
-      <View style={{flexDirection:'row', padding:10, alignSelf:'center', backgroundColor:'blue', color:'white', justifyContent:'space-around'}}>
-        <Text style={{...styles.sectionTitle, marginRight:30}}>VIAJE: {viaje}</Text>
-        <Text style={{...styles.sectionTitle, marginRight:30}}>MUELLE: {muelle}</Text>      
-        <Text style={{...styles.sectionTitle, marginRight:30}}>ZONA: {zona}</Text>      
-      </View>
-      <Pressable
-                style={{...globalStyles.fabC, width:300, marginTop:20, marginBottom:0}} 
+      <Modal
+        visible={loading}
+        transparent={true}
+        animationType="fade"
+      >
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#0000ff" />
+          <Text style={styles.loadingText}>Procesando...</Text>
+        </View>
+      </Modal>            
 
-                onPress={()=> validarDetalleTiquete()}
-              >
-                <Text style={globalStyles.buttonText}>Registrar Marchamos</Text>
-      </Pressable>
+      <View style={{width:400}}>
+        <View style={{flexDirection:'row', padding:10, alignSelf:'center', backgroundColor:'blue', color:'white', justifyContent:'space-around'}}>
+        <Text style={{...styles.sectionTitle, marginRight:30}}>CAMION: {camion}</Text>
+        <Text style={{...styles.sectionTitle, marginRight:30}}>GUIA: {guia}</Text>      
+        </View>
+        <View style={{flexDirection:'row', padding:10, alignSelf:'center', backgroundColor:'blue', color:'white', justifyContent:'space-around'}}>
+          <Text style={{...styles.sectionTitle, marginRight:30}}>VIAJE: {viaje}</Text>
+          <Text style={{...styles.sectionTitle, marginRight:30}}>MUELLE: {muelle}</Text>      
+          <Text style={{...styles.sectionTitle, marginRight:30}}>ZONA: {zona}</Text>      
+        </View>
+        <Pressable
+                  style={{...globalStyles.fabC, width:300, marginTop:20, marginBottom:0}} 
 
-    </View>
+                  onPress={()=> validarDetalleTiquete()}
+                >
+                  <Text style={globalStyles.buttonText}>Registrar Marchamos</Text>
+        </Pressable>
+
+      </View>
     
-
-    <SectionList
-      sections={groupedData}
-      keyExtractor={(item) => item.MATNR}
-      renderSectionHeader={({ section }) => {
-        const uncheckedCount = section.data.filter((item) => !item.isSelected).length;
-        return(
-          <View>
-            <TouchableOpacity
-              style={styles.sectionHeader}
-              onPress={() => handleToggleSection(section.BAHIA)}
-            >
-              <Text style={styles.sectionTitle}>NUMERO DE BAHIA: {section.BAHIA}</Text>
-              <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR HABIA: { section.totalCantidadConfirmada}</Text>
-              <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>LINEAS SIN CHEQUEAR: {uncheckedCount}
-              </Text>              
-            </TouchableOpacity>
-          </View>          
-        )
-      }}
-      renderItem={({ item, section }) =>
-        expandedSection === section.BAHIA ? ( // Mostrar solo si la sección está expandida
-          <View style={styles.itemContainer}>
-            <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
-              <Text style={{fontWeight:'bold', color:'white'}}>Estado: </Text><MyIcon name={item.isSelected ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={item.isSelected ? 'green' : 'yellow'} />
-              <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>Codigo: {parseInt(item.MATNR)}</Text>
-            </View>
+      <SectionList
+        sections={groupedData}
+        keyExtractor={(item) => item.MATNR}
+        renderSectionHeader={({ section }) => {
+          const uncheckedCount = section.data.filter((item) => !item.isSelected).length;
+          const isChecked = uncheckedCount === 0;
+          const isDisabled = isChecked;
+          return(
             <View>
-              <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>DESCRIPCION: {item.MAKTX}</Text>
-              <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>CANTIDAD ORIGINAL: {item.CANTIDAD}</Text>
+              <TouchableOpacity
+                style={styles.sectionHeader}
+                onPress={() => handleToggleSection(section.BAHIA)}
+              >
+                <Text style={styles.sectionTitle}>NUMERO DE BAHIA: {section.BAHIA}</Text>
+                <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR HABIA: { section.totalCantidadConfirmada}</Text>
+                <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>LINEAS SIN CHEQUEAR: {uncheckedCount}</Text>
+                <CheckBox
+                    // checked={item.isSelected}
+                    checked={isChecked}
+                    disabled={isDisabled}
+                    onChange={()=> onCheckedChange(section)}>
+                    {evaProps => <Text style={{...styles.sectionTitle, marginLeft:10}}>CHEQUEADO</Text>}
+                </CheckBox>
+                <Text style={styles.sectionTitle}>ALISTADOR: {section.AUXILIAR}</Text>
+                <Text style={styles.sectionTitle}>CHEQUEADOR: {section.SNAME}</Text>
+              </TouchableOpacity>
             </View>
-            <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
-              <TextInput
-                style={styles.input}
-                defaultValue={item.CANTIDADCONFIRMADA.toString()} // Cambiado a como estaba antes
-                keyboardType="numeric"
-                editable={!item.isSelected}
-              //   value={String(item.CANTIDADCONFIRMADA)}
-              //   onChangeText={(value) => handleCantidadChange(item, Number(value))}
-                onEndEditing={(e) =>
-                  handleConfirmQuantity(item, parseFloat(e.nativeEvent.text))}
-              />
-              <CheckBox
-                  checked={item.isSelected}
-                  // disabled={item.isSelected}
-                  onChange={()=> onCheckedChange(item)}
-                  // style={styles.checkbox}
-                  />
-            </View>            
-          </View>
-        ) : null
-      }
-    />
+          );
+        }}
+
+        renderItem={({ item, section }) =>
+          expandedSection === section.BAHIA ? ( // Mostrar solo si la sección está expandida
+            <View style={styles.itemContainer}>
+              <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
+                <Text style={{fontWeight:'bold', color:'white'}}>Estado: </Text><MyIcon name={item.isSelected ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={item.isSelected ? 'green' : 'yellow'} />
+                <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>Codigo: {parseInt(item.MATNR)}</Text>
+              </View>
+              <View>
+                <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>DESCRIPCION: {item.MAKTX}</Text>
+                <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>CANTIDAD ORIGINAL: {item.CANTIDAD}</Text>
+              </View>
+              <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
+                <TextInput
+                  style={styles.input}
+                  defaultValue={item.CANTIDADCONFIRMADA.toString()} // Cambiado a como estaba antes
+                  keyboardType="numeric"
+                  editable={false}
+                />
+              </View>            
+            </View>
+          ) : null
+        }
+      />
     </>
   );
 };
@@ -212,6 +218,18 @@ const styles = StyleSheet.create({
     fontSize:18,
     textAlign:'right',
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Fondo semitransparente
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#fff',
+  },  
 });
 
 export default CamionesDetallesScreen;

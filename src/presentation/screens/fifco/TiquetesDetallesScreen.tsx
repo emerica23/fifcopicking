@@ -93,6 +93,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
 
   useEffect(() =>{
     navigation.setOptions({ title:'Detalle del Tiquete' });
+    console.log("TIQUETE ", guia);
     const fetchCausasRechazo= async() =>{
       await getCausasRechazo();
     }
@@ -138,14 +139,41 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
             onPress: () => {
               const dataDetalle = data.filter(item => item.GUIA === guia);
               if (dataDetalle){
-                confirmarTiquete('3', dataDetalle[0].BAHIA, nomUsuario, dataDetalle[0].GUIA, 'S', dataDetalle[0].WERKS)
+                confirmarTiquete('3', dataDetalle[0].BAHIA, dataDetalle[0].PERNR, dataDetalle[0].GUIA, 'S', dataDetalle[0].WERKS)
                 statusLineaTarima(dataDetalle);
               };        
             }
           },
         ]
       );
+    }
+  };
 
+  const procesarBahia = (bahia:string) => {
+    const lineasPendientes = data.some(item => item.isSelected === false && item.GUIA === guia && item.BAHIA === bahia);
+    if (lineasPendientes) {
+      Alert.alert("Error", "No se puede procesar la bahia ya que hay líneas sin Procesar!");
+    } else {
+      Alert.alert(
+        `Confirmar Procesar la bahia \n Numero: ${bahia}`,
+        ` Desea procear la bahia seleccionada?`,
+        [
+          {
+            text: 'Cancelar',
+            style: 'cancel',
+          },
+          {
+            text: 'Confirmar',
+            onPress: () => {
+              const dataDetalle = data.filter(item => item.GUIA === guia && item.BAHIA === parseInt(bahia, 10));              
+              if (dataDetalle !== undefined){
+                confirmarTiquete('3', dataDetalle[0].BAHIA.toString(), dataDetalle[0].PERNR, dataDetalle[0].GUIA, 'S', dataDetalle[0].WERKS);
+                statusLineaTarima(dataDetalle);
+              };
+            }
+          },
+        ]
+      );
     }
   };
 
@@ -324,10 +352,6 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
   }
 
   const CausasRechazo = (codigo:string, bahia:string, tiquete:string) => {
-      // Renderizar cada fila de la tabla
-      // console.log("CausasRechazo en componente CustomRow");
-      // console.log(item);
-
       const renderItem = memo(({ item }) => (
         <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
         <View style={{flexDirection:'row'}}>
@@ -346,10 +370,6 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
           // setMiEstado({key:'R',value:'Rechazado', color:'red'});
           setCausaRechazoSelected(causaSeleccionada.DESCRIPCION);
           console.log('CAUSA RECHAZO SELECCIONADA', causaSeleccionada.DESCRIPCION);
-          //COMENTADO TEMPORALMENTE
-          // procesarLinea(item.cantidadConfirmada, item.cantidad, causaSeleccionada.IDCAUSA, item.bahia, item.codigoMaterial, item.guia,item.werks);          
-          // procesarTiquete('2',item.bahia,item.preparador,item.guia, "S",item.werks)
-
 
           // setSelectedRow(causaSeleccionada);
           setModalCausaRechazoVisible(false);  
@@ -409,22 +429,6 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
 
   return (
     <>
-    <View style={{width:400}}>
-      <View style={{flexDirection:'row', padding:10, alignSelf:'center', backgroundColor:'blue', color:'white', justifyContent:'space-around'}}>
-        <Text style={{...styles.sectionTitle, marginRight:30}}>TIQUETE: {guia}</Text>      
-        <Text style={{...styles.sectionTitle, marginRight:30}}>ZONA: {zona}</Text>      
-      </View>
-      <Pressable
-                style={{...globalStyles.fabC, width:300, marginTop:20, marginBottom:0}} 
-
-                onPress={()=> validarDetalleTiquete()}
-              >
-                <Text style={globalStyles.buttonText}>Procesar Tiquete</Text>
-      </Pressable>
-
-    </View>
-    
-
     <SectionList
       sections={groupedData}
       keyExtractor={(item) => item.MATNR}
@@ -439,7 +443,27 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
               <Text style={styles.sectionTitle}>NUMERO DE BAHIA: {section.BAHIA}</Text>
               <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR BAHIA: { section.totalCantidadConfirmada}</Text>
               <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>LINEAS SIN PROCESAR: {uncheckedCount}
-              </Text>              
+              </Text>
+              <View style={{width:400}}>
+              {/* Condicional para mostrar el botón solo si uncheckedCount es 0 */}
+              {uncheckedCount === 0 && (
+                <View style={{ width: 400 }}>
+                  <Pressable
+                    style={{
+                      ...globalStyles.fabC,
+                      width: 300,
+                      marginTop: 15,
+                      marginBottom: 0,
+                    }}
+                    onPress={() => procesarBahia(section.BAHIA)}
+                  >
+                    <Text style={globalStyles.buttonText}>
+                      Procesar Bahia {section.BAHIA}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
             </TouchableOpacity>
           </View>          
         )
@@ -467,6 +491,7 @@ const TiquetesDetallesScreen: React.FC<Props> = ({ route,navigation }) => {
             <View>
               <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>DESCRIPCION: {item.MAKTX}</Text>
               <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>CANTIDAD ORIGINAL: {parseInt(item.CANTIDAD)}</Text>
+              <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>ALISTADO POR: {item.ENAME}</Text>
             </View>
             <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
               <Button

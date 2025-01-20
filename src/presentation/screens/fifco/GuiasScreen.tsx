@@ -11,6 +11,7 @@ type RootStackParamList = {
 type Props = NativeStackScreenProps<RootStackParamList, 'Detalles'>;
 
 const GuiasScreen: React.FC<Props> = ({ navigation }) => {
+  
   const { data, fetchData } = useStore();
 
   // Agregar un useEffect para escuchar cambios en el store
