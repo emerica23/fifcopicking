@@ -10,6 +10,7 @@ import { solicitaGuias } from '../../../actions/products/solicita-guia';
     data: InfoItem[];
     updateCantidadConfirmada: (camion: string, guia: string, bahia: number, codigoMaterial: string, cantidadConfirmada: number) => void;
     toggleItemSelected: (camion: string, guia: string, bahia: number, codigoMaterial: string) => void;
+    toggleBahiaItemsSelected: (camion: string, guia: string, bahia: number, seleccionado: boolean) => void;
 
     // nuevos cambios
     // setData: (data: InfoItemTarima[]) => void;
@@ -32,7 +33,7 @@ export const useStore = create<StoreState>((set) => ({
           isSelected: false, // Inicializamos el campo como false para todos los items
         }));        
         set({ data: dataWithSelection });
-
+        //console.log("DATOS", dataWithSelection);
       } catch (error) {
         console.log('Error fetching data:', error);
       }
@@ -49,14 +50,14 @@ export const useStore = create<StoreState>((set) => ({
     updateCantidadConfirmada: (camion, guia, bahia, codigoMaterial, cantidadConfirmada) =>
       set((state) => {
         // Log para depurar los parámetros y el estado actual
-        console.log("updateCantidadConfirmada called with:", {
-          camion,
-          guia,
-          bahia,
-          codigoMaterial,
-          cantidadConfirmada,
-        });
-        console.log("Current data:", state.data);
+        // console.log("updateCantidadConfirmada called with:", {
+        //   camion,
+        //   guia,
+        //   bahia,
+        //   codigoMaterial,
+        //   cantidadConfirmada,
+        // });
+        // console.log("Current data:", state.data);
     
         // Actualización del estado
         const updatedData = state.data.map((item) =>
@@ -66,7 +67,7 @@ export const useStore = create<StoreState>((set) => ({
         );
     
         // Log para depurar los datos actualizados
-        console.log("Updated data:", updatedData);
+        //console.log("Updated data:", updatedData);
     
         return { data: updatedData };
       }),
@@ -78,5 +79,12 @@ export const useStore = create<StoreState>((set) => ({
             ? { ...item, isSelected: !item.isSelected} : item
         ),
       })),
-  
+    toggleBahiaItemsSelected: (camion: string, guia: string, bahia: number, seleccionado: boolean) =>
+      set((state) => ({
+        data: state.data.map((item) =>
+          item.CAMION === camion && item.GUIA === guia && item.BAHIA === bahia
+            ? { ...item, isSelected: seleccionado }
+            : item
+        ),
+      })),      
   }));

@@ -19,4 +19,7 @@ export interface InformaticaSolicitaTarimas {
     LGNUM:         string;
     CANTIDAD:      number;
     MATNR:  string;
+    OT:           string;
+    REASIGNADO:    string;
+    CANTIDADCONFIRMADA: number;
 }

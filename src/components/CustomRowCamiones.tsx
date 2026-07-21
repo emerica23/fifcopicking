@@ -56,7 +56,7 @@ const CustomRowCamiones: React.FC<CustomRowProps> = ({ item, index, handleUpdate
   };
 
   const updateCantidad = (newCantidad: string) => {
-    const parsedCantidad = parseInt(newCantidad, 10);
+    const parsedCantidad = newCantidad;
     if (isNaN(parsedCantidad)) return;
 
     if (parsedCantidad < item.cantidad && item.status === 'Pendiente') {

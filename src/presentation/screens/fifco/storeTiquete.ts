@@ -1,6 +1,6 @@
 // store.js
 import {create} from 'zustand';
-import { solicitaTarimas } from '../../../actions/products/solicita-tarimas';
+import { solicitaTarimas, solicitaTarimasCbPendientes } from '../../../actions/products/solicita-tarimas';
 import { InfoItem, InfoItemTarima } from '../../../interfaces/appInterfaces';
 import { solicitaGuias } from '../../../actions/products/solicita-guia';
 
@@ -27,6 +27,7 @@ export const useTiqueteStore = create<StoreTiqueteState>((set) => ({
     fetchData: async(userId:string) => {
       try{
         // const response = await solicitaGuias(userId);
+        console.log("USUARIO RECIBIDO", userId);
         const response = await solicitaTarimas(userId);
         const dataWithSelection = response.map((item: InfoItemTarima) => ({
           ...item,
@@ -40,15 +41,6 @@ export const useTiqueteStore = create<StoreTiqueteState>((set) => ({
     },
     updateCantidadConfirmada: (guia, bahia, codigoMaterial, cantidadConfirmada) =>
       set((state) => {
-        // Log para depurar los parámetros y el estado actual
-        // console.log("updateCantidadConfirmada called with:", {
-        //   guia,
-        //   bahia,
-        //   codigoMaterial,
-        //   cantidadConfirmada,
-        // });
-        // console.log("Current data:", state.data);
-    
         // Actualización del estado
         const updatedData = state.data.map((item) =>
           item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
@@ -77,7 +69,7 @@ export const useTiqueteStore = create<StoreTiqueteState>((set) => ({
               ? { ...item, isRechazada: !item.isRechazada} 
               : item
           );
-          console.log("Updated data:", updatedData);
+          // console.log("Updated data:", updatedData);
           return { data: updatedData };
         }),
       setCausaRechazo: (guia, bahia, codigoMaterial, codigoCausaRechazo, causaRechazo) =>
@@ -89,7 +81,7 @@ export const useTiqueteStore = create<StoreTiqueteState>((set) => ({
           //   causaRechazo,
           // });
 
-          console.log("Current data:", state.data);
+          //console.log("Current data:", state.data);
 
           const updatedData = state.data.map((item) =>
             item.GUIA === guia && item.BAHIA === bahia && item.MATNR === codigoMaterial
@@ -97,8 +89,9 @@ export const useTiqueteStore = create<StoreTiqueteState>((set) => ({
               : item
           );
           // Log para depurar los datos actualizados
-          console.log("Updated data:", updatedData);
+          ///console.log("Updated data:", updatedData);
 
           return { data: updatedData };
         }),
   }));
+

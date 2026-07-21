@@ -17,7 +17,7 @@ export const obtenerUserIdsap = async (
     ): Promise<any> => {
     try{
         // if (nomUsuario === 'uidext1156'){
-        //   return '00000769';
+        //   return '00005339';
         // }
         // else if (nomUsuario.toLowerCase() === 'jeuder.parra'){
         //   return '00018454';
@@ -28,7 +28,7 @@ export const obtenerUserIdsap = async (
         // else if (nomUsuario.toLowerCase() === 'marvin.vega'){
         //   return '00005339';
         // }
-        if (nomUsuario ===''){
+        if (nomUsuario === ''){
           console.log('USUARIO VACIO');
         }
         else{
@@ -39,10 +39,11 @@ export const obtenerUserIdsap = async (
                   'Import': {
                       'PI_CLAVE': '769',
                       'PI_USUARIO': nomUsuario,
-                    }
+                    },
                   },
           });
-    
+
+
           const config = {
             method: 'post',
             maxBodyLength: Infinity,
@@ -54,9 +55,15 @@ export const obtenerUserIdsap = async (
             data: parametros,
           };
 
-          console.log('LLAMADA AL INFORMATICA OBTENER USERID DE SAP', config);
           // Usa await directamente en la llamada de la API
+          // COMENTADO TEMPORALMENTE PARA HACER PRUEBAS
           const { data } = await informaticaApi.request(config);
+          // descomentar cuando se vuelva a tener acceso a Informatica
+
+          // CUANDO INFORMATICA NO RESPONDE
+          // Este linea es temporal solo para usar mientras INformatica esta abajo
+          //const data = { "ZWM_VALIDA_USUARIO_V2_OUTPUT": {"Export":{"EX_ERROR":null,"EX_ERROR_TXT":"00005339"}}};
+
 
           console.log("Respuesta data con el Usuario Interno de SAP: ", data);
           const resultado = data['ZWM_VALIDA_USUARIO_V2_OUTPUT'];

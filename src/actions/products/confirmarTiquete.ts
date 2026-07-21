@@ -56,6 +56,8 @@ export const confirmarTiquete = async (
         if (resultado["Export"]["EX_ERROR"] === "X") {
           console.log(resultado["Export"]["EX_ERROR_TXT"]);
           return false; // Manejo de error si se recibe un código de error
+        }else if(resultado["Export"]["EX_ERROR"] === null) {
+          return true;
         }
 
         // // TODO: no se tiene claro la respuesta hasta no hacer la prueba

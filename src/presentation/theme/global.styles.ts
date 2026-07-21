@@ -134,6 +134,24 @@ export const globalStyles = StyleSheet.create({
     shadowOpacity: 0.9,
     shadowRadius: 5.5,
 },
+fabR:{
+    position: 'relative',
+    marginTop:5,
+    marginBottom:5,
+    bottom: 10, // Ajusta la distancia del fondo de la pantalla
+    alignSelf: 'center', // Centra horizontalmente
+    backgroundColor: 'green', // Color de fondo del botón
+    borderRadius: 15, // Hace que el botón sea redondo
+    width: 150,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 10, // Sombra en Android
+    shadowColor: '#000', // Sombra en iOS
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.9,
+    shadowRadius: 5.5,
+},
 fabD:{
       position:'absolute',
       // alignSelf:'center',

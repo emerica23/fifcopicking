@@ -1,120 +1,168 @@
-// GuiasScreen.tsx
-import React, { useEffect, useCallback, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator, Keyboard, Alert, TextInput } from 'react-native';
-// import { useStore } from './store';
-// import { useTiqueteStore } from './storeTiquete';
-import { useTarimaCbStore } from './storeTarimasCb';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import { View, Text, ActivityIndicator, Keyboard, Alert, TextInput, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useTiqueteCbPendientesStore } from './storeTiquetesPendientes';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useRoute } from '@react-navigation/native';
 import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 type RootStackParamList = {
-  DetallesTiquetesCb: { data: any[] };
+  DetallesPendientesCb: { data: any[] };
+  DetallesTiquetesCb: { dataRecibida: any[], ot: string, usuario?: string };
+  LectorCodigoBarras: { skipCheck?: boolean; ts?: number };
 };
 
-type Props = NativeStackScreenProps<RootStackParamList, 'DetallesTiquetesCb'>;
+type Props = NativeStackScreenProps<RootStackParamList, 'LectorCodigoBarras'>;
 
 const LectorCodigoBarrasScreen: React.FC<Props> = ({ navigation }) => {
-  const { data, mensaje, fetchData } = useTarimaCbStore();
-  // const { fetchData } = useTarimaCbStore();
-  const [loading, setLoading] = useState(false);
+  const { fetchData, loading, error, data } = useTiqueteCbPendientesStore();
+  const route = useRoute();
   const [nomUsuario, setNomUsuario] = useState<string>('');
   const [textValue, setTextValue] = useState('');
-  const [nuevoMensaje, setNuevoMensaje] = useState(''); // Nuevo estado para mensaje
-  const [submitted, setSubmitted] = useState(false);
+  const [mensaje, setMensaje] = useState('');
+  const codigoBarrasRef = useRef<TextInput>(null);
 
-  useEffect(() => {
-    const cargarDatosUsuario = async () => {
-      const usuario = await StorageAdapter.getItem('userId');
-      setNomUsuario(usuario || '');
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
 
-    };
-    cargarDatosUsuario();
-    const cargarDatos = async () =>{
-      if (submitted){
-        await showProductos(textValue.trim());
-        setSubmitted(false);
-      }
-    }
-    cargarDatos();
-    
-  }, [submitted, showProductos]);
+      const run = async () => {
+        const routeParams = (route as any).params;
+        setTextValue('');
 
-  const showProductos = async (guia: string) => {
-    setLoading(true);
-    try {
-      // Llama al fetchData y obtén el mensaje y los datos
-      // const { mensaje, data: datosRespuesta } = await fetchData(nomUsuario, guia);
+        const skip =
+          routeParams?.skipCheck === true ||
+          routeParams?.params?.skipCheck === true;
 
+        if (skip) {
+          navigation.setParams({ skipCheck: undefined });
+          setTextValue('');
+          setMensaje('');
+          codigoBarrasRef.current?.focus();
+          return;
+        }
 
-      const {mensaje:cosa1, data:cosa2} = await fetchData(nomUsuario, guia);
+        try {
+          const usuario = await StorageAdapter.getItem('userId');
+          if (!usuario) return;
 
-      setNuevoMensaje(mensaje); // Guarda el mensaje
-      if (!cosa2 || cosa2.length === 0) {
-        Alert.alert('Error', mensaje || 'No se encontraron datos para este tiquete.');
+          setNomUsuario(usuario);
+          codigoBarrasRef.current?.focus();
+
+          await fetchData(usuario);
+        } catch (e) {
+          console.error('Error al verificar tiquetes pendientes:', e);
+        }
+      };
+
+      run();
+
+      return () => {
+        isActive = false;
+      };
+    }, [fetchData, navigation, route])
+  );
+
+  const showProductos = useCallback(
+    async (guia: string) => {
+      setMensaje('');
+      const { mensaje: estado, data } = await fetchData(nomUsuario, guia);
+
+      if (!data || data.length === 0) {
+        Alert.alert('Error', estado || 'No se encontraron datos.');
+        setTextValue('');
         return;
       }
-      else if(cosa1==='Este tiquete ya está asignado'){
-        Alert.alert(cosa1, `Asignado a : ${cosa2[0].ENAME}`);
-        setTextValue('');
-      }
-      else{
-        console.log('DATA', cosa2);
-        // navigation.navigate('DetallesTiquetesCb', {
-        //   guia: cosa2[0].GUIA,
-        //   nomUsuario: nomUsuario,
-        //   camion: cosa2[0].CAMION,
-        //   total: cosa2[0].CANTIDADCONFIRMADA,
-        //   zona: cosa2[0].ZONA
-        // });  
-        navigation.navigate('DetallesTiquetesCb', {
-          data:cosa2,
-        });  
+      
+      const dataConOt = data.map((item: any) => ({
+        ...item,
+        OT: guia,
+      }));      
+      //navigation.navigate('DetallesPendientesCb', { data });
+      navigation.navigate('DetallesTiquetesCb', { dataRecibida:dataConOt, ot:guia, usuario:nomUsuario });
 
-      }
-    } catch (error) {
-      // Alert.alert('Error', 'Ocurrió un error al procesar la solicitud.');
-      setNuevoMensaje(error);
-      console.error("Error",error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [nomUsuario, fetchData, navigation]
+  );
 
   const onSearch = async () => {
     Keyboard.dismiss();
     if (textValue.trim()) {
-      setSubmitted(true);
-      // await showProductos(textValue.trim());
+      await showProductos(textValue.trim());
     } else {
       Alert.alert('Error', 'Debe ingresar un número de tiquete!');
     }
   };
 
+  const groupedData = Object.values(
+    data.reduce((acc, item) => {
+      if (!acc[item.OT]) {
+        acc[item.OT] = {
+          CAMION: item.CAMION,
+          GUIA: item.GUIA,
+          ZONA: item.ZONA,
+          OT: item.OT,
+          REASIGNADO: item.REASIGNADO,
+          VIAJE: item.VIAJE,
+          RUTA: item.RUTA,
+          totalCantidad: 0,
+          totalCantidadConfirmada: 0,
+        };
+      }
+      acc[item.OT].totalCantidad += item.CANTIDAD;
+      acc[item.OT].totalCantidadConfirmada += item.CANTIDADCONFIRMADA;
+      return acc;
+    }, {} as Record<string, any>)
+  );
+
   return (
     <View style={styles.container}>
       {loading ? (
-        <ActivityIndicator size="large" color="#ffffff" />
+        <ActivityIndicator size="large" color="#007AFF" />
       ) : (
         <View style={styles.globalMargin}>
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            {/* Componente de código de barras */}
-          </View>
-          <View style={styles.codigoBarrasInput}>
-            <Text style={styles.label}>Código de barras:</Text>
-            <TextInput
-              keyboardType="numeric"
-              style={{ fontSize: 20, textAlign: 'center' }}
-              maxLength={15}
-              autoFocus
-              autoCapitalize="none"
-              autoCorrect={false}
-              value={textValue}
-              onChangeText={setTextValue}
-              onSubmitEditing={onSearch}
-            />
-          </View>
-          {nuevoMensaje ? <Text style={{ color: 'red', textAlign: 'center' }}>{nuevoMensaje}</Text> : null}
+          <Text style={styles.label}>Código de Barras:</Text>
+          <TextInput
+            ref={codigoBarrasRef}
+            keyboardType="numeric"
+            style={styles.textInput}
+            maxLength={15}
+            autoFocus
+            autoCapitalize="none"
+            autoCorrect={false}
+            value={textValue}
+            onChangeText={setTextValue}
+            onSubmitEditing={onSearch}
+          />
+          {mensaje ? <Text style={styles.errorMessage}>{mensaje}</Text> : null}
+          {error ? <Text style={styles.errorMessage}>{error}</Text> : null}
+          <Text style={{ textAlign: 'center', marginBottom: 10, fontSize: 20 }}>
+            {groupedData.length > 0
+              ? `Ordenes Pendientes: ${groupedData.length}`
+              : 'No hay tiquetes pendientes'}
+          </Text>
+          <FlatList
+            data={groupedData}
+            keyExtractor={(item) => item.OT}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={styles.itemContainer}
+
+                onPress={() => {
+                  const tiquetesFiltrados = data.filter(tiquete => tiquete.OT === item.OT); 
+                  navigation.navigate('DetallesTiquetesCb', { dataRecibida:tiquetesFiltrados, ot: item.OT, usuario:nomUsuario })}
+                }
+              >
+                <Text style={styles.title}>Orden Transporte: {item.OT}</Text>
+                <Text style={styles.title}>Camión: {item.CAMION}</Text>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={styles.texto}>ZONA: {item.ZONA}</Text>
+                  <Text style={styles.texto}>RUTA: {item.RUTA}</Text>
+                </View>
+                <Text style={styles.texto}>Total: {item.totalCantidad}</Text>
+                <Text style={styles.texto}>Confirmado: {item.totalCantidadConfirmada}</Text>
+              </TouchableOpacity>
+            )}
+          />
         </View>
       )}
     </View>
@@ -122,52 +170,27 @@ const LectorCodigoBarrasScreen: React.FC<Props> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  container: { flex: 1, padding: 20, backgroundColor: '#fff' },
+  globalMargin: { padding: 10 },
+  textInput: {
+    fontSize: 20,
+    textAlign: 'center',
+    borderBottomWidth: 1,
+    borderColor: '#999',
+    padding: 10,
+    marginBottom: 20,
+  },
+  label: { fontSize: 20, color: '#007AFF', fontWeight: 'bold', textAlign: 'center', marginBottom: 10 },
+  errorMessage: { color: 'red', textAlign: 'center' },
   itemContainer: {
     padding: 15,
     borderBottomWidth: 1,
     borderBottomColor: 'blue',
-    backgroundColor:'white',
+    backgroundColor: 'white',
+    marginBottom: 10,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color:'black',
-  },
-  texto: {
-    fontSize: 15,
-    color:'black',
-  },
-  noDataText: {
-    fontSize: 16,
-    color: 'gray',
-    textAlign: 'center',
-    marginTop: 20,
-  },
-  textInput: {
-    marginTop: 10,
-    fontSize: 18,
-    borderRadius: 30,
-    borderWidth: 2,
-    margin: 12,
-  },
-  codigoBarrasInput: {
-    fontSize: 18,
-    height: 200,
-    alignItems: 'center',
-    borderRadius: 30,
-    borderWidth: 2,
-    marginTop: 10,
-    marginBottom: 30,
-  },
-  label: {
-    color: 'blue',
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginTop: 5,
-    textAlign: 'center',
-  },
-
+  title: { fontSize: 18, fontWeight: 'bold', color: 'black' },
+  texto: { fontSize: 15, color: 'black' },
 });
 
 export default LectorCodigoBarrasScreen;
-

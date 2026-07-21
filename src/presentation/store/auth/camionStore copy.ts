@@ -86,10 +86,10 @@ function obtenerEstructura(datos: InfoItem[]){
         
       }
       let cantidad = 0;
-      if (parseInt(item.CANTIDAD,10)<1){
-        cantidad = parseInt(item.CANTIDAD,10)*100;
+      if (item.CANTIDAD)<1){
+        cantidad = item.CANTIDAD;
       }else{
-        cantidad = parseInt(item.CANTIDAD,10);
+        cantidad = item.CANTIDAD;
       }
       detalle.push({
         id:indiceDetalle,

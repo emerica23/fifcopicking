@@ -58,28 +58,18 @@ export const confirmarGuia = async (
           data: parametros,
         };
 
-        console.log("ZWM_CONFIRMA_GUIA_INPUT",config);
         // Usa await directamente en la llamada de la API
         const { data } = await informaticaApi.request<InformaticaSolicitaGuia[]>(config);
         // const { data } = await informaticaApi.request(config);
-        console.log("Respuesta data Confirmar Guias: ", data);
-        const resultado = data['ZWM_CONFIRMA_GUIA_OUTPUT'];
-
+        const resultado = data['ZWM_CONFIRMA_GUIA_V2_OUTPUT'];
+        console.log('confirmarGuia - Resultado de la API:', resultado);
         if (resultado["Export"]["EX_ERROR"] === "X") {
-          console.log(resultado["Export"]["EX_ERROR_TXT"]);
+          console.log(resultado["Export"]["EX_ERROR_TXT"])
           return false; // Manejo de error si se recibe un código de error
+        }else{
+          console.log(resultado["Export"]["EX_ERROR_TXT"])
+          return true; // Manejo de error si se recibe un código de error
         }
-
-        // TODO: no se tiene claro la respuesta hasta no hacer la prueba
-        if (resultado['Table_Output']['TA_INFO'] !== null) {
-          return true;
-          // const guias = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaGuia[];
-          // const result = guias.map(GuiaMapper.informaticaGuiaToEntity);
-          // return result; // Retorna la lista de guías
-        } else {
-          return false // Si no hay guías, retorna null
-        }
-
     }catch (error){
         console.log("Error confirmarGuia: ",error);
         throw new Error('Error getting guias');

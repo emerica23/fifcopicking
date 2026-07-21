@@ -12,6 +12,7 @@ type Item = {
     color: string;
     checked: boolean;
     // pernr: string;
+    reasignado: string;
     werks: string;
     status: string;
   };
@@ -50,21 +51,22 @@ type Item = {
           werks: item.werks,
           codigoMaterial: parseInt(item.codigoMaterial,10),
           descripcion: item.descripcion,
-          cantidad: parseInt(item.cantidad,10),
-          cantidadConfirmada: parseInt(item.cantidad,10),
+          cantidad: item.cantidad,
+          cantidadConfirmada: item.cantidad,
           checked: false,
           color:item.color,
           status:item.status,
+          reasignado:item.reasignado,
         };
   
         if (sectionIndex >= 0) {
           acc[sectionIndex].data.push(itemData);
-          acc[sectionIndex].totalCantidad += parseInt(item.cantidadConfirmada,10);
+          acc[sectionIndex].totalCantidad += item.cantidadConfirmada;
         } else {
           acc.push({
             bahia: bahia,
             data: [itemData],
-            totalCantidad: parseInt(item.cantidadConfirmada,10),
+            totalCantidad: item.cantidadConfirmada,
           });
         }
         return acc;

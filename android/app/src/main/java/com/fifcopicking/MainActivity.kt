@@ -1,4 +1,4 @@
-package com.fifcopicking
+package com.fifcopicking.qa
 import android.os.Bundle;
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

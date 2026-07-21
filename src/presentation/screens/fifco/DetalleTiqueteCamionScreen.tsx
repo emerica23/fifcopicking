@@ -93,7 +93,7 @@ export const DetalleTiqueteCamionScreen = ({navigation, route}: Props) => {
     return sumaTotal;
   };
   const calcularTotal = (cantidades) => {
-    const nuevoTotal = cantidades.reduce((acumulador, cantidad) => acumulador + parseInt(cantidad), 0);
+    const nuevoTotal = cantidades.reduce((acumulador, cantidad) => acumulador + cantidad, 0);
     setTotal(nuevoTotal);
   };
 

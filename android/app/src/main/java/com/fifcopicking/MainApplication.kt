@@ -1,4 +1,4 @@
-package com.fifcopicking
+package com.fifcopicking.qa
 
 import android.app.Application
 import com.facebook.react.PackageList

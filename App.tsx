@@ -27,6 +27,7 @@ import CamionesDetallesScreen from './src/presentation/screens/fifco/CamionesDet
 import TiquetesScreen from './src/presentation/screens/fifco/TiquetesScreen';
 import TiquetesDetallesScreen from './src/presentation/screens/fifco/TiquetesDetallesScreen';
 import TiquetesDetallesCbScreen from './src/presentation/screens/fifco/TiquetesDetallesCbScreen';
+import TiquetesPendientesScreen from './src/presentation/screens/fifco/TiquetesPendientesScree';
 
 // Crear el StackNavigator
 const Stack = createStackNavigator();
@@ -43,8 +44,13 @@ const ChequeoCamionesNavigator = () => (
 
 const LectorCodigoBarrasNavigator = () => (
   <Stack.Navigator>
-    <Stack.Screen name="LectorCodigoBarras" component={LectorCodigoBarrasScreen} />
+    <Stack.Screen
+      name="LectorCodigoBarras"
+      component={LectorCodigoBarrasScreen}
+      options={{ unmountOnBlur: true }} // 👈 clave
+    />
     <Stack.Screen name="DetallesTiquetesCb" component={TiquetesDetallesCbScreen} />
+    <Stack.Screen name="DetallesPendientesCb" component={TiquetesPendientesScreen} />
   </Stack.Navigator>
 );
 
@@ -59,9 +65,9 @@ const ChequeoTiquetesNavigator = () => (
 const CamionesNavigator = () => (
   <Stack.Navigator>
     {/* <Stack.Screen name="Chequeo de Tiquetes" component={DespachoCamionScreen} /> */}
-    <Stack.Screen name="Chequeo de Camiones" component={CamionesScreen} />
+    <Stack.Screen name="ChequeoCamiones" component={CamionesScreen} />
     <Stack.Screen name="CamionesDetalles" component={CamionesDetallesScreen} />
-    {/* <Stack.Screen name="MarchamosScreen" component={MarchamosScreen} /> */}
+    <Stack.Screen name="MarchamosScreen" component={MarchamosScreen} />
   </Stack.Navigator>
 );
 
@@ -132,7 +138,7 @@ const SideMenuNavigator = () => {
               </Text>              
             </View>
         <DrawerItemList { ...props} />
-        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.9</Text>
+        <Text style={{alignContent:'center', alignItems:'center', alignSelf:'center'}}>Version 1.0.44</Text>
         </DrawerContentScrollView>
     );
   };
@@ -156,7 +162,21 @@ const SideMenuNavigator = () => {
           <Drawer.Screen name="Menu" component={HomeScreen} />
           {/* <Drawer.Screen name="Chequeo de Camiones" component={ChequeoCamionesNavigator} /> */}
           <Drawer.Screen name="Chequeo Camiones" component={CamionesNavigator}/>
-          <Drawer.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasNavigator} />
+          {/* <Drawer.Screen name="Lector Codigo Barras" component={LectorCodigoBarrasNavigator} /> */}
+          <Drawer.Screen
+            name="Lector Codigo Barras"
+            component={LectorCodigoBarrasNavigator}
+            listeners={({ navigation }) => ({
+              drawerItemPress: (e) => {
+                e.preventDefault(); // Evita que navegue sin parámetros
+                navigation.navigate('Lector Codigo Barras', {
+                  screen: 'LectorCodigoBarras', // 👈 nombre de la pantalla dentro del stack
+                  params: { skipCheck: false, ts: Date.now() }  // 👈 forzamos validación
+                });
+              },
+            })}
+          />
+
           <Drawer.Screen name="Chequeo de Tiquetes" component={ChequeoTiquetesNavigator} />
           {/* <Drawer.Screen name="Pruebas" component={PruebaNavigator}/> */}
           <Drawer.Screen
@@ -203,5 +223,5 @@ export const App = () => {
     </ApplicationProvider>
     </>    
   );
-}
+};
 

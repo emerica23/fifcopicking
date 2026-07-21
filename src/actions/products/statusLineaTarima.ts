@@ -17,7 +17,7 @@ export const statusLineaTarima = async (
     ): Promise<void> => {
     try{
         const url = `${RUTA}/ws_STATUS_LINEA_TARIMA_V2`;
-        // const nomUsuario = '00000769';
+        // const nomUsuario = '00005339';
         // console.log("LISTA",lista);
         lista.forEach(async (item)=>{
           const parametros = JSON.stringify({
@@ -25,7 +25,7 @@ export const statusLineaTarima = async (
               Import:{
                 IM_CANTIDAD_CONFIRMADA: item.CANTIDADCONFIRMADA,
                 IM_CANTIDAD_TIQUETE: item.CANTIDAD,
-                IM_STATUS: '0003',
+                IM_STATUS: item.CODIGOCAUSARECHAZO,
                 IM_BAHIA: item.BAHIA,
                 IM_MATNR: item.MATNR,
                 IM_GUIA: item.GUIA,
@@ -55,17 +55,9 @@ export const statusLineaTarima = async (
           if (resultado["Export"]["EX_ERROR"] === "X") {
             console.log(resultado["Export"]["EX_ERROR_TXT"]);
             return false; // Manejo de error si se recibe un código de error
-          }
-      
-        // TODO: no se tiene claro la respuesta hasta no hacer la prueba
-          if (resultado['Table_Output']['TA_INFO'] !== null) {
+          }else{
             return true;
-            // const guias = resultado['Table_Output']['TA_INFO'] as InformaticaSolicitaGuia[];
-            // const result = guias.map(GuiaMapper.informaticaGuiaToEntity);
-            // return result; // Retorna la lista de guías
-          } else {
-            return false // Si no hay guías, retorna null
-          }
+          }      
         });
 
     }catch (error){

@@ -1,0 +1,212 @@
+{
+    "ZWM_CAUSAS_RECHAZO_V2_OUTPUT": {
+        "Table_Output": {
+            "TA_INFO": [
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0001",
+                    "SEMAFORO": "V",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:30:03Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "APROBADO",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0002",
+                    "SEMAFORO": "R",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:37:03Z",
+                    "TIPO_ERROR": "S",
+                    "DESCRIPCION": "INCONTABLE",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0005",
+                    "SEMAFORO": "R",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:37:45Z",
+                    "TIPO_ERROR": "S",
+                    "DESCRIPCION": "CAJAS DE MAS",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0003",
+                    "SEMAFORO": "R",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:38:06Z",
+                    "TIPO_ERROR": "S",
+                    "DESCRIPCION": "CAJAS DE MENOS",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0004",
+                    "SEMAFORO": "R",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:38:48Z",
+                    "TIPO_ERROR": "S",
+                    "DESCRIPCION": "PRODUCTO DAÑADO",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0006",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:39:12Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "PENDIENTE DE REPOSICION",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0007",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:39:30Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "CARGA PARCIAL",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0008",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:39:56Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "SIN INVENTARIO",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0009",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:40:10Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "CAJA PASEANTE",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0010",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:40:32Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "PEDIDO EN BOLSA",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0011",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:41:35Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "PRONTO A VENCER",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0012",
+                    "SEMAFORO": "R",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:42:31Z",
+                    "TIPO_ERROR": "S",
+                    "DESCRIPCION": "REVERSIONES",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0015",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:42:53Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "PENDIENTE DE LICOR",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0013",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:43:13Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "MEZCLA EN TARIMA POR PLANEAMIENTO",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0014",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:43:37Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "PEGADO EN SISTEMA",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0016",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:43:57Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "PREPARANDO OTRO PEDIDO",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0017",
+                    "SEMAFORO": "N",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:44:19Z",
+                    "TIPO_ERROR": "N",
+                    "DESCRIPCION": "FUERA DE MATRIZ",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0018",
+                    "SEMAFORO": "R",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:44:37Z",
+                    "TIPO_ERROR": "S",
+                    "DESCRIPCION": "HUECOS EN CAJA",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0019",
+                    "SEMAFORO": "R",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:44:53Z",
+                    "TIPO_ERROR": "S",
+                    "DESCRIPCION": "PRODUCTO BAJO NIVEL",
+                    "USUARIO": "UIDCR00453"
+                },
+                {
+                    "MANDT": "700",
+                    "IDCAUSA": "0020",
+                    "SEMAFORO": "R",
+                    "FECHA": "2019-02-06Z",
+                    "HORA": "23:45:06Z",
+                    "TIPO_ERROR": "S",
+                    "DESCRIPCION": "PRODUCTO SIN ETIQUETA",
+                    "USUARIO": "UIDCR00453"
+                }
+            ]
+        },
+        "Export": {
+            "EX_ERROR": null,
+            "EX_ERROR_TXT": null
+        }
+    }
+}

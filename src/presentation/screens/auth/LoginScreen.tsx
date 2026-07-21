@@ -77,9 +77,11 @@ const styles = StyleSheet.create({
       marginTop:20,
     },  
     logo:{
-      height:100,
-      width:300,
-      marginVertical:10
+      height:150,
+      width:280,
+      resizeMode: 'contain',
+      marginVertical:10,
+      alignSelf:'center'
     },
     banner:{
         height:240,
@@ -97,7 +99,8 @@ const styles = StyleSheet.create({
         textAlign:'center',
         color:colors.secondary,
         fontFamily: 'Arial',
-        marginVertical:10
+        marginVertical:10,
+      alignSelf:'center'
     },
     buttonContainer:{
         marginTop:10,

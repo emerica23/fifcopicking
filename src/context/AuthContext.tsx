@@ -8,7 +8,7 @@ import {LoginData, LoginResponse, Usuario} from '../interfaces/appInterfaces';
 import {authReducer, AuthState} from './authReducer';
 import { encode } from 'base-64';
 import { useTiqueteStore } from '../store/tiquete-store';
-import { USUARIO, CLAVE, RUTA } from "@env";
+import { USUARIO, CLAVE, RUTA } from '@env';
 
 
 type AuthContextProps = {

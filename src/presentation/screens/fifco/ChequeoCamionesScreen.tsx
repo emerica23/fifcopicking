@@ -23,8 +23,8 @@ import { StorageAdapter } from '../../../config/adapters/storage-adapter';
 
 
 export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
-  const loadCamiones = useCamionStore(useShallow( state => state.loadCamiones));
-  const camiones = useCamionStore(useShallow(state => state.camiones));
+  const loadCamiones = useCamionStore(state => state.loadCamiones);
+  const camiones = useCamionStore(state => state.camiones);
   const getTotalUnidades = useCamionStore(state => state.getTotalUnidades);
 
   const [selectedTicket, setSelectedTicket] = useState('');
@@ -45,14 +45,14 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
   const [marchamo5,setMarchamo5] = useState('');
   const [marchamo6,setMarchamo6] = useState('');
 
-  let nomUsuario = '';
+  let nomUsuario = null;
 
   useEffect( () => {
     navigation.setOptions({ headerShown: false });      
   }, []);
 
 
-  useFocusEffect(  
+  useFocusEffect(
     useCallback(() => {
       // Lógica para cargar los datos
       // getPoolTiquetes();          
@@ -64,6 +64,9 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
         setLoading(false);
       }    
       cargarDatos();
+      return () => {
+        setSelectedRow(null); // Limpiar estado cuando se sale de la pantalla
+      };      
     }
     , [loadCamiones]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
   );
@@ -177,7 +180,7 @@ export const ChequeoCamionesScreen = ({navigation}:{navigation:any}) => {
 
   return (
     <>
-    <TablaTiquetes />       
+    <TablaTiquetes />
     <View
       style={{
         position:'absolute',

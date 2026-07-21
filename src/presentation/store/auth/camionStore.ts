@@ -25,6 +25,7 @@ interface CamionItem{
     zona: string;
     status: string;
     marchamo1: string;
+    reasignado: string;
     ot: string;
     marchamo2: string;
     marchamo3: string;
@@ -55,9 +56,9 @@ function obtenerEstructura(datos: InfoItem[]) {
 
     datos.forEach((item: InfoItem) => {
         const guia = item.GUIA;
-        const cantidad = parseInt(item.CANTIDAD, 10) < 1 
-            ? parseInt(item.CANTIDAD, 10) * 100 
-            : parseInt(item.CANTIDAD, 10);
+        const cantidad = item.CANTIDAD < 1 
+            ? item.CANTIDAD
+            : item.CANTIDAD;
 
         const detalleItem: DetalleItem = {
             id: `${item.GUIA}-${item.MATNR}`, // id único usando guia y material
@@ -92,6 +93,7 @@ function obtenerEstructura(datos: InfoItem[]) {
                 cam: item.CAMION,
                 zona: item.ZONA,
                 status: item.STATUS_GUIA,
+                reasignado: item.REASIGNADO,
                 marchamo1: '',
                 ot: item.OT,
                 marchamo2: '',

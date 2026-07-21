@@ -36,6 +36,7 @@ cantidadConfirmada:number;
 werks: string;
 bahia: string;
 preparador: string;
+reasignado: boolean;
 }
 
 
@@ -126,17 +127,17 @@ const CustomRow: React.FC<CustomRowProps> = ({ item, index, calcularTotal }) => 
     selectedTicket["color"]=miEstado.color;
   },[miEstado])
 
-  const updateCantidad = async (id, newCantidad: Int32) => {
+  const updateCantidad = async (id, newCantidad: number) => {
     const dato = item
     console.log('ITEM:', item);
     console.log("Cambio la cantidad por: ", cantidad);
-    item.cantidadConfirmada = parseInt(cantidad);
+    item.cantidadConfirmada = cantidad;
     console.log('ITEM ACTUALIZADO:', item);
 
     console.log("ID",id);
     // changeLineasTiquete[id]["cantidad"] = newCantidad;
     if (item.estado==="Pendiente"){
-      if (parseInt(item.cantidad) > parseInt(cantidad)) {
+      if (item.cantidad > cantidad) {
         const valorOriginal = item.cantidad;
         const mensaje = "La cantidad ingresada es menor. La cantidad actual es " + item.cantidad + " y usted ingresó " + cantidad;
 

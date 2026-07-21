@@ -17,7 +17,7 @@ export const statusLineaTiquete = async (
     ): Promise<void> => {
     try{
         const url = `${RUTA}/ws_STATUS_LINEA_TARIMA_V2`;
-        // const nomUsuario = '00000769';
+        // const nomUsuario = '00005339';
         // console.log("LISTA",lista);
         lista.forEach(async (item)=>{
           const parametros = JSON.stringify({
@@ -25,7 +25,7 @@ export const statusLineaTiquete = async (
               Import:{
                 IM_CANTIDAD_CONFIRMADA: item.CANTIDADCONFIRMADA,
                 IM_CANTIDAD_TIQUETE: item.CANTIDAD,
-                IM_STATUS: '0003',
+                IM_STATUS: '0000',
                 IM_BAHIA: item.BAHIA,
                 IM_MATNR: item.MATNR,
                 IM_GUIA: item.GUIA,

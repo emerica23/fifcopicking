@@ -148,14 +148,11 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
             
           <TouchableOpacity
             style={{...globalStyles.fabC, width:300}} 
-            onPress={()=> {
-              // TODO: Llamada a las funciones Z
-              // https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CONFIRMA_GUIA_V2
-              // https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_STATUS_LINEA_TARIMA_V2
+            onPress={ async ()=> {
               if (marchamo1 !== ''){
                 try{
                   //Procesar el encabezado de la guia
-                  confirmarGuia(
+                  const resultado = await confirmarGuia(
                     nomUsuario,
                     encabezado.werks,
                     encabezado.lgnum,
@@ -169,14 +166,18 @@ export const MarchamosScreen = ({navigation, route}: Props) => {
                     marchamo5,
                     marchamo6,
                   );
-
-                  //Procesar la lista de items de la guia
-                  statusLineaTarima(dataDetalle);
-                  // falta redirigir a la pantalla de chequeo de camiones
-                }catch(error){
-                  console.log(error);
+                  console.log('Resultado de confirmarGuia:', resultado);
+                  if (resultado === true) {
+                    Alert.alert("Éxito", "Cierre de Camión aplicado correctamente");
+                    await statusLineaTarima(dataDetalle);
+                    navigation.navigate('ChequeoCamiones');
+                  } else if (resultado === false) {
+                    Alert.alert("Error", "Error al procesar cierre del camión");
+                  }
+                } catch (error) {
+                  console.error("Error en la confirmación de guía:", error);
+                  Alert.alert("Error", "Hubo un problema al procesar la guía");
                 }
-
                 setModalMarchamosVisible(false);
                 setModalVisible(false);
               }

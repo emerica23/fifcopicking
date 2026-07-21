@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { View, Text, SectionList, TextInput, Alert, StyleSheet, TouchableOpacity, Pressable, Modal, ScrollView, FlatList } from 'react-native';
 import { useTiqueteStore } from './storeTiquete';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -14,19 +14,73 @@ import CausasRechazoModal from './CausasRechazoModal';
 import { confirmarTiquete } from '../../../actions/products/confirmarTiquete';
 import { statusLineaTarima } from '../../../actions/products/statusLineaTarima';
 import { useTarimaCbStore } from './storeTarimasCb';
-import { procesarTiquete } from './procesarTiquete';
+
+// import data_causa_rechazo from '../../../data/causa_rechazo.json';
 
 type RootStackParamList = {
-  TiquetesDetallesCb: { data: any[] };
+  //TiquetesDetalles: { guia: string };
+  TiquetesDetallesCb: { dataRecibida: any, ot: string, usuario?: string};
 };
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TiquetesDetallesCb'>;
 
-const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
-  const { data: initialData } = route.params; 
-  const [data, setData] = useState(initialData);
+const procesarTiquete = async (im_status:string,im_bahia:string,
+  im_preparador:string, im_guia:string, im_picking:string, im_werks:string) =>{
+  try{
 
-  const { updateCantidadConfirmada, toggleItemSelected, toggleItemRechazado } = useTarimaCbStore();
+    let data_procesada = JSON.stringify({
+      ZWM_CONFIRMA_TARIMA_V2_NPUT: {
+        'Import': {
+          'IM_STATUS': im_status,
+          'IM_BAHIA': im_bahia,
+          'IM_PREPARADOR': im_preparador,
+          'IM_GUIA': im_guia,
+          'IM_PICKING': im_picking,
+          'IM_WERKS': im_werks,
+        },
+      },
+    });
+
+    const url = RUTA + '/ws_ZWM_CONFIRMA_TARIMA_V2';
+
+    let config = {
+      method: 'post',
+      maxBodyLength: Infinity,
+      url: url,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
+      },
+      data: data_procesada,
+    };
+
+    axios.request(config)
+      .then(response => {
+        // VERIFICAR LA RESPUESTA DE ESTE ENDPOINT
+        const resultado = response.data['ZWM_CONFIRMA_TARIMA_V2_OUTPUT'];
+        if (resultado['Export']['EX_ERROR'] === null) {
+          const datos = resultado['Export']['EX_ERROR_TXT'];
+          Alert.alert("linea procesada","Exitoso");
+        } else {
+          Alert.alert('Fallo la aplicacion');
+        }
+      })
+      .catch(error => {
+        console.log('TiqueteDetallesCbScreen, Error validando el usuario: ', error);
+      });
+    } catch (error) {
+      console.log('Error TiqueteDetallesCbScreen' , error);
+    }
+  };
+
+
+const TiquetesDetallesCBScreen: React.FC<Props> = ({ route, navigation }) => {
+  const {dataRecibida, ot, usuario} = route.params;
+  const { data, setData, updateCantidadConfirmada, toggleItemSelected, toggleItemRechazado, setCausaRechazo } = useTarimaCbStore();
+
+  const [expandedSections, setExpandedSections] = useState<Record<number, boolean>>({});
+  console.log("DATA RECIBIDA EN EL DETALLE DEL TIQUETE", dataRecibida);
+
   const [modalCausaRechazoVisible, setModalCausaRechazoVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const [causaRechazoSelected, setCausaRechazoSelected] = useState("");
@@ -35,60 +89,74 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
   const [iconColor, setIconColor] = useState('yellow');
   const [modalData, setModalData] = useState({ codProducto: '', bahia: '', tiquete:'' });
   const [selectedProduct, setSelectedProduct] = useState(null);
-  const [ guia, setGuia] = useState(data[0].guia);
+  
+  const guia = data[0]?.GUIA;
+
   // Estado para manejar la sección expandida
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
-  useEffect(() =>{
-    navigation.setOptions({ title:'Detalle del Tiquete' });
-    setGuia(data[0].GUIA);
-    const fetchCausasRechazo= async() =>{
-      await getCausasRechazo();
-    }
-    fetchCausasRechazo();
-  },[]);
-
-
-  const handleDeleteItem = (bahia, itemId) => {
-    const updatedData = data.map(section => {
-      if (section.BAHIA === bahia) {
-        return {
-          ...section,
-          data: section.data.filter(item => item.id !== itemId),
-        };
-      }
-      return section;
-    });
-
-    useEffect(() => {
-      navigation.setParams({ data });
-    }, [data]);    
-  
-    // Filtrar secciones vacías
-    const filteredData = updatedData.filter(section => section.data.length > 0);
-  
-    // Actualiza el estado
-    setData(filteredData);
+  const colors = {
+    Pendiente: 'yellow',
+    Aprobado: 'green',
+    Rechazado:'red'
   };
 
+  useEffect(() => {
+    navigation.setOptions({ title:'Detalle de la Orden:' + ot });
+  });
+  // Cuando entra la pantalla, carga la data recibida en el store
+  useEffect(() => {    
+    const fetchCausasRechazo = async() =>{
+      await getCausasRechazo();      
+    };
+    fetchCausasRechazo();
+
+    //console.log("Data recibida en el detalle del tiquete", dataRecibida);
+
+    if (dataRecibida?.length > 0) {
+      setData(dataRecibida);
+    }
+  }, [setData]);
+  //}, [dataRecibida, setData]);
+
   // Filtrar datos por la guía seleccionada y agrupar por BAHIA
-  const groupedData = Object.values(
-    data.filter((item) => item.GUIA === guia).reduce((acc, item) => {
+  // const groupedData = Object.values(
+  //   dataRecibida.filter((item) => item.OT === ot).reduce((acc, item) => {
+  //     if (!acc[item.BAHIA]) {
+  //       acc[item.BAHIA] = {
+  //         BAHIA: item.BAHIA,
+  //         data: [],
+  //         totalCantidadConfirmada: 0,
+  //       };
+  //     }
+  //     acc[item.BAHIA].data.push(item);
+  //     acc[item.BAHIA].totalCantidadConfirmada += item.CANTIDADCONFIRMADA;      
+  //     return acc;
+  //   }, {} as { [key: string]: { BAHIA: string; dataRecibida: any[]; totalCantidadConfirmada: number } })
+  // );
+
+ // Agrupa por BAHIA
+  const groupData = useCallback((items: any[]) => {
+    const grouped = items.reduce((acc, item) => {
       if (!acc[item.BAHIA]) {
-        acc[item.BAHIA] = {
-          BAHIA: item.BAHIA,
-          data: [],
-          totalCantidadConfirmada: 0,
-        };
+        acc[item.BAHIA] = { title: `Bahía ${item.BAHIA}`, BAHIA: item.BAHIA,data: [], totalCantidadConfirmada: 0 };
       }
       acc[item.BAHIA].data.push(item);
       acc[item.BAHIA].totalCantidadConfirmada += item.CANTIDADCONFIRMADA;
       return acc;
-    }, {} as { [key: string]: { BAHIA: string; data: any[]; totalCantidadConfirmada: number } })
-  );
+    }, {} as Record<number, { title: string; data: any[] }>);
+
+    return Object.values(grouped);
+  }, []);
+
+  const groupedData = groupData(data);  
 
   const handleToggleSection = (bahia: string) => {
     setExpandedSection(expandedSection === bahia ? null : bahia); // Alterna entre expandir y contraer la sección
+  };
+
+  const handleToggleItem = (bahia: number, codigoMaterial: string) => {
+    toggleItemSelected(ot, bahia, codigoMaterial);
   };
 
   const validarDetalleTiquete = () => {
@@ -97,7 +165,7 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
       Alert.alert("Error", "No se puede procear el Tiquete ya que hay líneas sin Procesar!");
     } else {
       Alert.alert(
-        `Confirmar Procesar el Tiquete \n Numero: ${guia}`,
+        `Confirmar Procesar el OT \n Numero: ${ot}`,
         `Desea procear el tiquete seleccionado`,
         [
           {
@@ -106,13 +174,17 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
           },
           {
             text: 'Confirmar',
-            onPress: () => {
-              const dataDetalle = data.filter(item => item.GUIA === guia);
+            onPress: async () => {
+              const dataDetalle = dataRecibida.filter(item => item.OT === ot);
               if (dataDetalle){
-                confirmarTiquete('3', dataDetalle[0].BAHIA, dataDetalle[0].PERNR, dataDetalle[0].GUIA, 'S', dataDetalle[0].WERKS)
-                statusLineaTarima(dataDetalle);
-              };        
-            }
+                const resultado = await confirmarTiquete('3', dataDetalle[0].BAHIA?.toString(), 
+                  dataDetalle[0].PERNR, dataDetalle[0].GUIA, 'S', dataDetalle[0].WERKS);
+                await statusLineaTarima(dataDetalle);
+                if (resultado === true){
+                  Alert.alert("EXITO", "Se proceso correctamente el tiquete");
+                }
+              }
+            },
           },
         ]
       );
@@ -120,7 +192,7 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
   };
 
   const procesarBahia = (bahia:string) => {
-    const lineasPendientes = data.some(item => item.isSelected === false && item.GUIA === guia && item.BAHIA === bahia);
+    const lineasPendientes = dataRecibida.some(item => item.isSelected === false && item.GUIA === guia && item.BAHIA === bahia);
     if (lineasPendientes) {
       Alert.alert("Error", "No se puede procesar la bahia ya que hay líneas sin Procesar!");
     } else {
@@ -134,15 +206,20 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
           },
           {
             text: 'Confirmar',
-            onPress: () => {
-              
+            onPress: async () => {
+              // const dataDetalle = dataRecibida.filter(item => item.GUIA === guia && item.BAHIA === parseInt(bahia, 10));
               const dataDetalle = data.filter(item => item.GUIA === guia && item.BAHIA === parseInt(bahia, 10));
-              
               if (dataDetalle !== undefined){
-                confirmarTiquete('3', dataDetalle[0].BAHIA.toString(), dataDetalle[0].PERNR, dataDetalle[0].GUIA, 'S', dataDetalle[0].WERKS);
-                statusLineaTarima(dataDetalle);
-              };
-            }
+                //statusLineaTarima(dataDetalle);
+                const resultado = await confirmarTiquete('3', dataDetalle[0].BAHIA.toString(), dataDetalle[0].PERNR, dataDetalle[0].GUIA, 'S', dataDetalle[0].WERKS);
+                console.log("Detalle Tiquete a Procesar......:", dataDetalle);
+                await statusLineaTarima(dataDetalle);
+                if (resultado === true){
+                  Alert.alert(`La Bahia ${bahia} se proceso correctamente.`);
+                  navigation.navigate('LectorCodigoBarras');
+                }
+              }
+            },
           },
         ]
       );
@@ -181,10 +258,9 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
                           onPress: () => console.log('Cancelo el proceso'),
                           style: 'cancel',
                         },
-                        {text: 'Si', onPress: () => procesarTiquete(im_status,im_bahia,im_preparador, im_guia, im_picking, im_werks)},
-                        
-                      ]);   
-
+                        {text: 'Si', onPress: () => procesarTiquete(im_status,im_bahia,
+                          im_preparador, im_guia, im_picking, im_werks)},
+                      ]);
     } catch (error) {
       console.log("Error AsignacionAutomaticaScree" , error);
     }
@@ -194,7 +270,7 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
     // setLoading(true);
     let mensaje = '';
     let titulo = '';
-    if (tipoProceso === 'A'){
+    if (tipoProceso ==='A'){
       titulo = 'APROBAR';
       mensaje = `Desea Aprobar la linea seleccionada? \n Producto: ${parseInt(codigoProducto,10)}`;
     }else{
@@ -209,21 +285,49 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
                           onPress: () => console.log('Cancelo el proceso'),
                           style: 'cancel',
                         },
-                        {text: 'Si', onPress: async () => {
-
-                            await procesarLinea(cantidadConfirmada, cantidad, estatus, bahia, codigoProducto, guia, werks);
-                            // toggleItemSelected(guia, bahia, codigoProducto);
-                            if (tipoProceso ==='R'){                              
+                        {text: 'Si', onPress: () => {
+                            //await procesarLinea(cantidadConfirmada, cantidad, estatus, bahia, codigoProducto, guia, werks);
+                            toggleItemSelected(ot, bahia, codigoProducto);
+                            console.log("Respuesta del toggle",data);
+                            if (tipoProceso === 'R'){
                               toggleItemRechazado(guia, bahia, codigoProducto);
                             }
-                          }
-                        }                                  
-                      ]);   
+                          },
+                        },
+                      ]);
+    } catch (error) {
+      console.log('Error AsignacionAutomaticaScree', error);
+    }
+  };
 
+const confirmarIncidenteLinea = (codigoProducto,item) => {
+    // setLoading(true);
+
+    let mensaje = '';
+    let titulo = '';
+    titulo = 'INCIDENTE';
+    mensaje = `Desea agregar un Incidente la linea seleccionada? \n Producto: ${parseInt(codigoProducto,10)}`;
+
+    try {
+      Alert.alert(titulo, mensaje, [
+        {
+          text: 'Cancelar',
+          onPress: () => console.log('Cancelo el proceso'),
+          style: 'cancel',
+        },
+        {text: 'Si', onPress: () => {
+          setLoading(true);
+          setSelectedProduct(item);
+          setModalCausaRechazoVisible(true);
+          setLoading(false);
+          },
+        },
+      ]);
     } catch (error) {
       console.log("Error AsignacionAutomaticaScree" , error);
     }
   };
+
 
   function obtenerEstructura(datos: Causa[]): {ID: number;  IDCAUSA: string; DESCRIPCION: string }[] {    
     return datos.map((item,index) => ({
@@ -231,13 +335,14 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
         IDCAUSA: item.IDCAUSA,
         DESCRIPCION: item.DESCRIPCION,
     }));
-    }  
+  }
+
 
   const getCausasRechazo = async () => {
     setLoading(true);
     try{
 
-      const url = await `${RUTA}/ws_ZWM_CAUSAS_RECHAZO_V2`
+      const url = await `${RUTA}/ws_ZWM_CAUSAS_RECHAZO_V2`;
       // 'https://na1.ai.dm-us.informaticacloud.com/active-bpel/rt/ws_ZWM_CAUSAS_RECHAZO_V2'
       
       let config = {
@@ -247,14 +352,15 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
         headers: { 
           'Content-Type': 'application/json', 
           'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
-        }            
-    };
-                
-        await axios.request(config)
+        },
+      };
+
+      // COMENTADO TEMPORALMENTE PARA HACER PRUEBAS
+      await axios.request(config)
         .then((response) => {
             const resultado = response.data["ZWM_CAUSAS_RECHAZO_V2_OUTPUT"];        
             if (resultado["Table_Output"]["TA_INFO"]!=null){
-                const datos = (resultado["Table_Output"]["TA_INFO"])
+                const datos = (resultado["Table_Output"]["TA_INFO"]);
                 const estructura: {ID:number; IDCAUSA: string; DESCRIPCION: string }[] = obtenerEstructura(datos);
                 setCausasRechazo(estructura);
             }
@@ -267,26 +373,27 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
     } catch (error) {
         setLoading(false);
     }
-  }
+  };
+
 
   const procesarLinea = async (im_cantidad_confirmada:number, im_cantidad_tiquete: number, im_status:string,im_bahia:string, im_matnr: string,
     im_guia:string, im_werks:string) =>{
     try{
-      let data = JSON.stringify({
+      let data_procesada = JSON.stringify({
         ZWM_STATUS_LINEA_TARIMA_V2_INPUT: {
           "Import": {
             "IM_CANTIDAD_CONFIRMADA": im_cantidad_confirmada,
-            "IM_CANTIDAD_TIQUETE": im_cantidad_tiquete,            
+            "IM_CANTIDAD_TIQUETE": im_cantidad_tiquete,
             "IM_STATUS": im_status,
             "IM_BAHIA": im_bahia,
             "IM_MATNR": im_matnr,
             "IM_GUIA": im_guia,
             "IM_WERKS": im_werks,
-          }
+          },
         },
       });
 
-      const url = await `${RUTA}/ws_STATUS_LINEA_TARIMA_V2`
+      const url = await `${RUTA}/ws_STATUS_LINEA_TARIMA_V2`;
 
       let config = {
         method: 'post',
@@ -296,34 +403,31 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
           'Content-Type': 'application/json',
           'Authorization': `Basic ${encode(`${USUARIO}:${CLAVE}`)}`,
         },
-        data: data,
+        data: data_procesada,
       };
 
       axios.request(config)
         .then(response => {
           const resultado = response.data['ZWM_STATUS_LINEA_TARIMA_V2_OUTPUT'];
           if (resultado['Export']['EX_ERROR'] === null) {
-            toggleItemSelected(im_guia, parseInt(im_bahia,10), im_matnr)
             Alert.alert("Linea procesada","Se proceso correctamente")
             setLoading(false);
             return true;
-          } 
+          }
         })
         .catch(error => {
           console.log('TiquetesDetallesScreen, Error request: ', error);
           Alert.alert("Error",error);
           setLoading(false);
-          return false;
-        });  
+        });
     } catch (error) {
       setLoading(false);
-      console.log("Error Procesando la linea " , error);
-      return false;
+      console.log('Error Procesando la linea', error);
     }
-  }
+  };
 
   const CausasRechazo = (codigo:string, bahia:string, tiquete:string) => {
-      const renderItem = memo(({ item }) => (
+      const renderItem = (({ item }) => (
         <TouchableOpacity onPress={() => showRowTiquetesId(item)}>
         <View style={{flexDirection:'row'}}>
             <Text style={{...styles.cellExGrde, color:'black', marginRight:10}}>{item.DESCRIPCION}</Text> 
@@ -345,7 +449,6 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
           // setSelectedRow(causaSeleccionada);
           setModalCausaRechazoVisible(false);  
         }
-
       };    
 
       return (
@@ -369,20 +472,20 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
       );
   };
 
-  // const CausasRechazoModal = (codProducto:string, bahia:string, tiquete:string) => (
-  //     <View style={{ height:500, marginTop:75, justifyContent: 'center', alignItems: 'center', backgroundColor:'#01a7e1'}}>
-  //       <Text style={{...styles.cellExGrde, fontSize:20,marginTop:25, marginBottom:30}}>Causas de Rechazo:</Text>
-  //       <View>
-  //         {loading && <ActivityIndicator size="large" color="white" />}
-  //         <CausasRechazo/>
-  //       </View>
-  //       <View>
-  //       <TouchableOpacity onPress={() => setModalCausaRechazoVisible(false)}>
-  //         <Text style={{...styles.botonCerrar, marginTop:2, marginBottom:10}}>Cerrar</Text>
-  //         </TouchableOpacity>
-  //       </View>        
-  //     </View>
-  // );
+  const CausasRechazoModal = (codProducto:string, bahia:string, tiquete:string) => (
+      <View style={{ height:500, marginTop:75, justifyContent: 'center', alignItems: 'center', backgroundColor:'#01a7e1'}}>
+        <Text style={{...styles.cellExGrde, fontSize:20,marginTop:25, marginBottom:30}}>Causas de Rechazo:</Text>
+        <View>
+          {loading && <ActivityIndicator size="large" color="white" />}
+          <CausasRechazo/>
+        </View>
+        <View>
+        <TouchableOpacity onPress={() => setModalCausaRechazoVisible(false)}>
+          <Text style={{...styles.botonCerrar, marginTop:2, marginBottom:10}}>Cerrar</Text>
+          </TouchableOpacity>
+        </View>        
+      </View>
+  );
 
   const showCausaRechazo = async (codProducto:string, bahia:string, tiquete:string) => {
     await getCausasRechazo();
@@ -393,7 +496,9 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
   const handleSelectCausa = (codigo:string, causa: string, guia: string) => {
     if (selectedProduct){
       console.log("selectedProduct",selectedProduct);
-      useTiqueteStore.getState().setCausaRechazo(guia, selectedProduct.BAHIA, selectedProduct.MATNR, codigo, causa);
+      //useTiqueteStore.getState().setCausaRechazo(guia, selectedProduct.BAHIA, selectedProduct.MATNR, codigo, causa);
+      //useTarimaCbStore.getState().setCausaRechazo(guia, selectedProduct.BAHIA, selectedProduct.MATNR, codigo, causa);
+      setCausaRechazo(guia, selectedProduct.BAHIA, selectedProduct.MATNR, codigo, causa);
     }
     setModalCausaRechazoVisible(false); // Cerrar el modal
   };
@@ -402,8 +507,8 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
     <>
     <SectionList
       sections={groupedData}
-      keyExtractor={(item) => item.MATNR.toString()}
-      renderSectionHeader={({ section }) => {
+      keyExtractor={(item) => item.MATNR}
+      renderSectionHeader={({ section}) => {
         const uncheckedCount = section.data.filter((item) => !item.isSelected).length;
         return(
           <View>
@@ -412,105 +517,73 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
               onPress={() => handleToggleSection(section.BAHIA)}
             >
               <Text style={styles.sectionTitle}>NUMERO DE BAHIA: {section.BAHIA}</Text>
-              <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR BAHIA: { section.totalCantidadConfirmada}</Text>
+              <Text style={styles.sectionTitle}>TOTAL UNIDADES DE PRODUCTO POR BAHIA: { parseFloat(section.totalCantidadConfirmada).toFixed(2)}</Text>
               <Text style={{ fontSize: 16, color: uncheckedCount===0 ? 'green' :'red'}}>LINEAS SIN PROCESAR: {uncheckedCount}
               </Text>
-              <View style={{width:400}}>
-              {/* Condicional para mostrar el botón solo si uncheckedCount es 0 */}
-              {uncheckedCount === 0 && (
-                <View style={{ width: 400 }}>
-                  <Pressable
-                    style={{
-                      ...globalStyles.fabC,
-                      width: 300,
-                      marginTop: 15,
-                      marginBottom: 0,
-                    }}
-                    onPress={() => procesarBahia(section.BAHIA)}
-                  >
-                    <Text style={globalStyles.buttonText}>
-                      Procesar Bahia {section.BAHIA}
-                    </Text>
-                  </Pressable>
-                </View>
-              )}
-            </View>
             </TouchableOpacity>
-          </View>          
-        )
+          </View>
+        );
       }}
-      renderItem={({ item, section }) =>
-        expandedSection === section.BAHIA ? ( // Mostrar solo si la sección está expandida
+      renderItem={({ item, index, section }) => {
+        const isLastItem = index === section.data.length - 1;
+        const uncheckedCount = section.data.filter((item) => !item.isSelected).length; 
+        return expandedSection === section.BAHIA ? ( // Mostrar solo si la sección está expandida
           <View style={styles.itemContainer}>
             <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
               <Text style={{fontWeight:'bold', color:'white'}}>Estado: </Text>
               {/* <MyIcon name={item.isSelected ? 'checkmark-square-outline' : 'alert-triangle-outline'} color={item.isSelected ? 'green' : 'yellow'} /> */}              
               <MyIcon 
                 name={
-                  item.isSelected 
-                    ? (item.isRechazada ? 'close-circle-outline' : 'checkmark-square-outline')
+                  item.isSelected
+                    ? (item.isSelected ? 'close-circle-outline' : 'checkmark-square-outline')
                     : 'alert-triangle-outline'
-                } 
+                }
                 color={
-                  item.isSelected 
+                  item.isSelected
                     ? (item.isRechazada ? 'red' : 'green')
                     : 'yellow'
-                } 
-              />              
+                }
+              />
               <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>Codigo: {parseInt(item.MATNR)}</Text>
             </View>
             <View>
               <Text style={{fontWeight:'bold', color:'white', fontSize:16}}>DESCRIPCION: {item.MAKTX}</Text>
-              <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>CANTIDAD ORIGINAL: {parseInt(item.CANTIDAD)}</Text>
-              <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>ALISTADO POR: {item.PERNR}</Text>
+              <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>CANTIDAD ORIGINAL: {item.CANTIDAD.toFixed(2)}</Text>
+              <Text style={{fontWeight:'bold', color:'white', fontSize:14}}>ALISTADO POR: {item.ENAME}</Text>
             </View>
             <View style={{flexDirection:'row', flex:1, justifyContent:'space-around'}}>
               <Button
                   style={{...styles.button, marginRight:20}}
-                  status='success'
+                  status="success"
                   disabled={item.isSelected}
                   onPress={()=>{
-                    // eSTO SE LLAMA AL FINAL CUANDO SE PROCESARON TODAS LAS LINEAS
-                    // confirmarProcesarTiquete('3',item.BAHIA,nomUsuario,item.GUIA,'S',item.WERKS)
-
-                    // procesarLinea(item.cantidadConfirmada, item.cantidad, causaSeleccionada.IDCAUSA, item.bahia, item.codigoMaterial, item.guia,item.werks);          
-                    // procesarLinea(item.CANTIDADCONFIRMADA, item.CANTIDAD, '', item.BAHIA, item.MATNR, item.GUIA,item.WERKS);          
-
                     confirmarProcesarLinea(item.CANTIDADCONFIRMADA, item.CANTIDAD, item.CODIGOCAUSARECHAZO, item.BAHIA, item.MATNR, item.GUIA, item.WERKS, item, 'A');
-                    
                   }}
               >
                   A
               </Button>
               <TextInput
                 style={styles.input}
-                defaultValue={item.CANTIDADCONFIRMADA.toString()} // Cambiado a como estaba antes
+                defaultValue={item.CANTIDADCONFIRMADA.toFixed(2).toString()} // Cambiado a como estaba antes
                 keyboardType="numeric"
-                editable={!item.isSelected}
-              //   value={String(item.CANTIDADCONFIRMADA)}
-              //   onChangeText={(value) => handleCantidadChange(item, Number(value))}
-                onEndEditing={(e) =>
-                  handleConfirmQuantity(item, parseFloat(e.nativeEvent.text))}
+                editable={false}
               />
-              <Button 
+              <Button
                 style={{...styles.button, marginRight:20}} 
-                status='warning' 
+                status='warning'
                 disabled={item.isSelected}
                 onPress={async () => {
                   if (!item.isSelected){
-                    setLoading(true);
-                    setSelectedProduct(item);
-                    setModalCausaRechazoVisible(true);
-                    setLoading(false);
+                    confirmarIncidenteLinea(item.MATNR, item);
                     }
                   }
                 }
                 >
                   I
               </Button>
-              <Button 
-                style={{...styles.button, marginRight:10}} 
-                status='danger' 
+              <Button
+                style={{...styles.button, marginRight:10}}
+                status="danger"
                 disabled={item.isSelected}
                 onPress={()=>{
                   // indicar la causa de rechazo
@@ -522,14 +595,31 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
             </View>
             <View>
               {item.CAUSARECHAZO && (
-                <Text style={{ color: 'grey', fontWeight:'bold', marginTop:5 }}>
+                <Text style={{ color: "yellow", fontWeight:"bold", marginTop:5 }}>
                   Observación: {item.CAUSARECHAZO}
+                  Codigo: {item.CODIGOCAUSARECHAZO}
                 </Text>
-              )}              
+              )}
+
+              {isLastItem && uncheckedCount === 0 && (
+                <View style={{ alignItems: 'center', marginTop: 15 }}>
+                  <Pressable
+                    style={{
+                      ...globalStyles.fabC,
+                      width: 300,
+                      marginTop: 15,
+                      marginBottom: 0,
+                    }}
+                    onPress={() => procesarBahia(section.BAHIA.toString())}
+                  >
+                    <Text style={globalStyles.buttonText}>Procesar Bahia {section.BAHIA}</Text>
+                  </Pressable>
+                </View>
+              )}
             </View>
             <Modal
               animationType="slide"
-              transparent={true}          
+              transparent={true}
               visible={modalCausaRechazoVisible}
               onRequestClose={() => setModalCausaRechazoVisible(false)}
             >
@@ -540,23 +630,21 @@ const TiquetesDetallesCbScreen: React.FC<Props> = ({ route,navigation }) => {
                   keyExtractor={(item) => item.ID.toString()}
                   renderItem={({ item }) => (
                     <TouchableOpacity
-                      style={styles.option}                      
+                      style={styles.option}
                       onPress={() => handleSelectCausa(item.IDCAUSA, item.DESCRIPCION, guia || '')}
                     >
                       <Text>{item.DESCRIPCION}</Text>
                     </TouchableOpacity>
                   )}
                 />
-                <Button onPress={() => {
-                  setModalCausaRechazoVisible(false)
-                }}>Cerrar</Button>
+                <Button style={{width: 280, backgroundColor:'red'}} onPress={() => {
+                  setModalCausaRechazoVisible(false);
+                }}>SALIR SIN SELECCIONAR INCIDENTE</Button>
               </View>
-            </Modal>        
-          </View>          
-        ) : null
-      }
-      getItemLayout={(data, index) => ({ length: 50, offset: 50 * index, index })}
-      initialNumToRender={10}      
+            </Modal>
+          </View>
+        ) : null;
+      }}
     />
     </>
   );
@@ -608,7 +696,27 @@ const styles = StyleSheet.create({
   linkText: {
     color: 'blue',
     textDecorationLine: 'underline',
+  },
+  cellPeq: {
+    marginRight: 10,
+    width: 50,
+    color: 'white',
+  },
+  cellMed: {
+    marginRight: 10,
+    width: 75,
+    color: 'white',
+  },
+  cellGrde: {
+    marginRight: 10,
+    width: 100,
+    color: 'white',
+  },
+  cellExGrde: {
+    marginRight: 10,
+    width: 200,
+    color: 'white',
   },  
 });
 
-export default TiquetesDetallesCbScreen;
+export default TiquetesDetallesCBScreen;

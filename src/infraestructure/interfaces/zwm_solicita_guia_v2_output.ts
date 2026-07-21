@@ -18,12 +18,12 @@ export interface InformaticaSolicitaGuia {
     FECHA_ENTREGA: string;
     AUXILIAR:      string;
     GUIA:          string;
-    SNAME:         null;
-    STATUS_TIQ:    null;
+    SNAME:         string;
+    STATUS_TIQ:    string;
     IND_CHEQUEO:   string;
     IND_PICKING:   string;
     VIAJE:         string;
-    MUELLE:        null;
-    TIPO_TARIMA:   null;
+    MUELLE:        string;
+    TIPO_TARIMA:   string;
     OT: string;
 }

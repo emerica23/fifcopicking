@@ -31,7 +31,7 @@ const procesarTiquete =async (im_status:string,im_bahia:string,
         },
       });
 
-      const url = RUTA + '/ws_ZWM_CONFIRMA_TARIMA_V2'
+      const url = RUTA + '/ws_ZWM_CONFIRMA_TARIMA_V2';
 
       let config = {
         method: 'post',
@@ -102,7 +102,7 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
     useEffect(() => {
       // Cargar los datos del archivo JSON al iniciar el componente
       // loadSections(jsonData.ZWM_SOLICITA_TARIMAS_V2_OUTPUT.Table_Output.TA_INFO);
-      navigation.setOptions({title:'Detalle del Tiquete' });      
+      navigation.setOptions({title:'Detalle del Tiquete' });
       loadSections(dataDetalle);
 
     }, [loadSections]);
@@ -213,8 +213,9 @@ export const ChequeoCamionDetalleScreen = ({navigation, route}: Props) => {
                         defaultValue={item.cantidadConfirmada.toString()}
                         value={cantidad}
                         onChangeText={setCantidad}
-                        editable={!item.checked}  // Deshabilitar cuando el checkbox esté marcado
-                        onBlur={() => actualizarCantidad(item, cantidad)}
+                        // editable={!item.checked}  // Deshabilitar cuando el checkbox esté marcado
+                        editable={false}  // Deshabilitar cuando el checkbox esté marcado
+                        // onBlur={() => actualizarCantidad(item, cantidad)}
                     />
                     <Button
                         style={{...styles.button, marginRight:20}}

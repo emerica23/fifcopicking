@@ -16,7 +16,7 @@ const GuiasScreen: React.FC<Props> = ({ navigation }) => {
 
   // Agregar un useEffect para escuchar cambios en el store
   useEffect(() => {
-      fetchData('00000769');
+      fetchData('00005339');
       console.log('Estado del store:', data); // Muestra el contenido actual del store en la consola
   }, []); // Ejecuta cada vez que `data` cambia
   

@@ -173,6 +173,7 @@ export interface InfoItem {
   PERNR?: string;
   HORACREACION?: string;
   CAMION_REASIG?: string;
+  REASIGNADO?: string;
   MANDT?: string;
   STATUS_LINEA?: string;
   CAMION?: string;
@@ -202,6 +203,8 @@ export interface InfoItemTarima {
   ENAME?: string;
   BAHIA?: number;
   ZONA?: string;
+  REASIGNADO?: string;
+  CAMION_REASIG?: string;
   WERKS?: string;
   IDAREA?: string;
   PERNR?: string;
@@ -223,6 +226,7 @@ export interface InfoItemTarima {
   isRechazada: boolean | false;
   CODIGOCAUSARECHAZO: '';
   CAUSARECHAZO: string;
+  OT?: string;
 }
 
 export interface ResumenItem {

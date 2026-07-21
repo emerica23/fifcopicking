@@ -6,6 +6,8 @@ import { useTiqueteStore } from './storeTiquete';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { StorageAdapter } from '../../../config/adapters/storage-adapter';
+import { FAB } from 'react-native-paper';
+
 
 type RootStackParamList = {
   DetallesTiquetes: { guia: string };
@@ -25,20 +27,22 @@ const TiquetesScreen: React.FC<Props> = ({ navigation }) => {
     };
     cargarDatosUsuario();    
   }, []); // Ejecuta cada vez que `data` cambia
-  
-  useFocusEffect(  
+
+  useFocusEffect(
     useCallback(() => {
-      // Lógica para cargar los datos
-      const cargarDatos = async () =>{
+      const cargarTodo = async () => {
         setLoading(true);
-        await fetchData(nomUsuario);
+        const usuario = await StorageAdapter.getItem('userId');
+        setNomUsuario(usuario || '');
+        if (usuario) {
+          await fetchData(usuario);
+        }
         setLoading(false);
-      }    
-      cargarDatos();
-    }
-    , [fetchData, nomUsuario]) // El array vacío asegura que se ejecute cada vez que se vuelve a la pantalla
-  );  
-  
+      };
+      cargarTodo();
+    }, [fetchData])
+  );
+
   // Agrupar datos por GUIA
   const groupedData = Object.values(
     data.reduce((acc, item) => {
@@ -48,20 +52,38 @@ const TiquetesScreen: React.FC<Props> = ({ navigation }) => {
           GUIA: item.GUIA,
           ZONA: item.ZONA,
           // BAHIA: item.BAHIA,
-          ASIGNADO:item.PERNR,
+          REASIGNADO:item.REASIGNADO,          
           VIAJE: item.VIAJE,
           RUTA: item.RUTA,
           totalCantidad: 0,
           totalCantidadConfirmada: 0,
         };
       }
-      acc[item.GUIA].totalCantidad += parseInt(item.CANTIDAD,10);
+      acc[item.GUIA].totalCantidad += item.CANTIDAD;
       acc[item.GUIA].totalCantidadConfirmada += item.CANTIDADCONFIRMADA;
       return acc;
     }, {} as { [key: string]: { CAMION: string; GUIA: string; ZONA: string; MUELLE: string; RUTA: string; VIAJE: string; totalCantidad: number; totalCantidadConfirmada: number } })
   );
 
   return (
+    <>
+      <FAB 
+        style={{ 
+          position:'absolute',
+          right: 20,
+          bottom: 80,
+          backgroundColor:'#0056b3'
+        }}
+        label='Recargar'
+        theme={{ colors: { primary: 'white' } }}
+        color='white'
+        onPress={() => {
+          if (!nomUsuario) return;
+          setLoading(true);
+          fetchData(nomUsuario).finally(() => setLoading(false));
+        }}
+      />
+
     <View style={styles.container}>
       {loading ? (
         <ActivityIndicator size="large" color="#ffffff" />
@@ -92,7 +114,8 @@ const TiquetesScreen: React.FC<Props> = ({ navigation }) => {
       )}
     />
   )}
-    </View>    
+    </View>
+    </>
   );
 };
 
