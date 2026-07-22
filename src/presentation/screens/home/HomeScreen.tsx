@@ -29,9 +29,10 @@ const styles = StyleSheet.create({
   },
   logo:{
     alignSelf:'center',
-    height:100,
+    height:150,
     width:300,
-    marginVertical:10
+    marginVertical:10,
+    resizeMode:'contain'
   },
   banner:{
       alignSelf:'center',

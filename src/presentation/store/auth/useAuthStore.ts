@@ -64,7 +64,7 @@ export const useAuthStore = create<AuthState>()( (set, get)=>({
             }
         }catch(error){
             console.log({error});
-            Alert.alert("Error en el proceso de validacion del usuario:", error);
+            Alert.alert("Error en el proceso de validacion del usuario", error && error.message ? String(error.message) : "Ocurrió un error inesperado");
             set({ status: 'unauthenticated', token: undefined, user:undefined});
             return false;
         }
