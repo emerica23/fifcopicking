@@ -10,7 +10,7 @@ export const HomeScreen = ({ navigation }: { navigation: any }) => {
       <View>
         <Image source={require('../../../assets/FifcoLogo.png')} style={styles.logo}/>
         <Image source={require('../../../assets/BannerFifco.png')} style={styles.banner}/>
-        <Text style={{alignSelf:'center'}} category='h1'>Bienvenido!</Text>
+        <Text style={{alignSelf:'center'}} category='h1'>Bienvenido QA!</Text>
 
       </View>      
     </View>
